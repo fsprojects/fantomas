@@ -48,8 +48,18 @@
         themeVariables: {
             primaryColor: '#338cbb',
             primaryTextColor: '#FFF',
-            primaryBorderColor: '#5aacd6'
-        }
+            primaryBorderColor: '#5aacd6',
+            // The base theme derives these from the primary colour, which gives a green label and
+            // an orange subgraph.
+            textColor: '#1d3b4f',
+            edgeLabelBackground: '#e8f3f9',
+            clusterBkg: '#e8f3f9',
+            clusterBorder: '#5aacd6',
+            titleColor: '#1d3b4f'
+        },
+        // The flowchart styles give every span the white text meant for the boxes, the text of an
+        // arrow's label included, which no theme variable changes.
+        themeCSS: ".edgeLabel, .edgeLabel span, .edgeLabel p { color: #1d3b4f; }"
     });
 </script>
 <script type="module" src="{{root}}content/webcomponents.js"></script>
