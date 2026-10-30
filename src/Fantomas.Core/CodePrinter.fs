@@ -717,7 +717,7 @@ let genMultilineParenArg (position: ChainCallPosition) (parenNode: ExprParenNode
     // The argument on its own indented lines, with the closing `)` back at the method's column.
     let genArgumentBelow: Context -> Context =
         genExpr parenNode.Expr
-        +> unindent
+        +> unindentWithTriviaAwareness
         +> sepNlnUnlessLastEventIsNewline
         +> genSingleTextNode parenNode.ClosingParen
 
@@ -2648,7 +2648,7 @@ let genMultilineRecord (breakAfterOpeningBrace: bool) (node: ExprRecordNode) (ct
                     +> indent
                     +> sepNln
                     +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
-                    +> unindent
+                    +> unindentWithTriviaAwareness
                 else
                     // The fields go in by whole levels until they are past the copy expression:
                     // ({| source with
