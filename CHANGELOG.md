@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A multiline struct anonymous record with a copy expression produces invalid code. [#3431](https://github.com/fsprojects/fantomas/issues/3431)
+
 ## [8.1.3] - 2026-11-19
 
 ### Fixed
