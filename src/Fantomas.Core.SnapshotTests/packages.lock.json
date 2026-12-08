@@ -4,9 +4,9 @@
     "net10.0": {
       "altcover": {
         "type": "Direct",
-        "requested": "[9.0.145, )",
-        "resolved": "9.0.145",
-        "contentHash": "jVDhMWOTK4CE36yx7iUBx09nBD7Yv8KJzGptCwPPkoy+ibQCE6J+ns1wTMOn8TXz8YJTi8KK9XTKgrCfV6aMgA=="
+        "requested": "[9.1.2, )",
+        "resolved": "9.1.2",
+        "contentHash": "vXFdeLdfWOJnTJu+y2VQ2fqhe+ctp5AU/E3c3j2WGG8R4o6zgmGtwcjVpOqkZ93BgVnh1ykARXxLz67PiCfubA=="
       },
       "FSharp.Core": {
         "type": "Direct",
@@ -25,16 +25,6 @@
         "requested": "[0.22.0, )",
         "resolved": "0.22.0",
         "contentHash": "Lja7U1yPgqftL54Q/La0oZ6wEbn8xkYeMdYWXgSwzKNE5ThfAbS8Jumt6Q9BHbWsHlRwXsdHS6CeI47ZnY4xug=="
-      },
-      "Microsoft.NET.Test.Sdk": {
-        "type": "Direct",
-        "requested": "[18.10.0, )",
-        "resolved": "18.10.0",
-        "contentHash": "0CZZ688UBvpQFB9HKo7wrNJNVe+AOM4UtipgwpER3TTM+d2DDM6QyKkIJZTR3mpbn9/zFbZEtAgVIz4SPTjQZQ==",
-        "dependencies": {
-          "Microsoft.CodeCoverage": "18.10.0",
-          "Microsoft.TestPlatform.TestHost": "18.10.0"
-        }
       },
       "NUnit": {
         "type": "Direct",
@@ -57,11 +47,6 @@
         "type": "Transitive",
         "resolved": "2.23.0",
         "contentHash": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw=="
-      },
-      "Microsoft.CodeCoverage": {
-        "type": "Transitive",
-        "resolved": "18.10.0",
-        "contentHash": "zo1hqV+Nz6FlIwdc+aPfrvGzqfKAPPaZ6OPj1W8C0QQE2xH951AZwTUytL3K7XX8brVBUFd7MhrLDl3CtK3U/A=="
       },
       "Microsoft.Extensions.DependencyModel": {
         "type": "Transitive",
@@ -111,16 +96,8 @@
       },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
-        "resolved": "18.10.0",
-        "contentHash": "aXA7DDbnt6MYu3eLBEDksNdl09QxJ/PpMzrFcSxqEOk3RvRGJzhKI5mezVCEOcvveRhjfw/mvn6xVXC/rTaOog=="
-      },
-      "Microsoft.TestPlatform.TestHost": {
-        "type": "Transitive",
-        "resolved": "18.10.0",
-        "contentHash": "Spu6C7bgz1PmWN+Y7wS0PfGCw9Kwv5RvJbCwyQaEWjcwpMire+qYMrcZ7qk8agjy6nd0sdHLc3ugCSrGuSbZdw==",
-        "dependencies": {
-          "Microsoft.TestPlatform.ObjectModel": "18.10.0"
-        }
+        "resolved": "18.4.0",
+        "contentHash": "4L6m2kS2pY5uJ9cpeRxzW22opr6ttScIRqsOpMDQpgENp/ZwxkkQCcmc6LRSURo2dFaaSW5KVflQZvroiJ7Wzg=="
       },
       "fantomas.core": {
         "type": "Project",

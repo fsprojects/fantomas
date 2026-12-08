@@ -595,16 +595,18 @@ let analyzeTargets
                             "--script"
                             yield! runnableScripts ()
                         | Project(project, files) ->
-                            // Neither of these is source anybody wrote. The test SDK generates its
-                            // entry point into the compilation from the package cache, and MSBuild
-                            // generates an `AssemblyInfo` per project under `obj`. Both are part of
-                            // what gets type checked, and a finding in either is not a finding about
-                            // this repository. `AssemblyInfo` earns its place here because it opens
-                            // `System` and `System.Reflection` and then writes every attribute out
-                            // fully qualified, so `FANTOMAS-OPENS-001` has two true things to say
-                            // about each of them and nowhere to say them.
+                            // None of these is source anybody wrote. Microsoft.Testing.Platform
+                            // generates an entry point and the registration of its extensions into
+                            // every test project, and MSBuild generates an `AssemblyInfo` per
+                            // project, all under `obj`. They are part of what gets type checked,
+                            // and a finding in any of them is not a finding about this repository.
+                            // The extensions file writes `string[]`, which IONIDE-002 reports, and
+                            // `AssemblyInfo` opens `System` and `System.Reflection` and then writes
+                            // every attribute out fully qualified, so `FANTOMAS-OPENS-001` has two
+                            // true things to say about each of them and nowhere to say them.
                             "--exclude-files"
-                            "**/Microsoft.NET.Test.Sdk.Program.fs"
+                            "**/MicrosoftTestingPlatformEntryPoint.fs"
+                            "**/SelfRegisteredExtensions.fs"
                             "**/*.AssemblyInfo.fs"
 
                             match files with

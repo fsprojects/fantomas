@@ -4,6 +4,9 @@
 // The snapshot tests, for reading a case and for formatting and checking it the way a case is:
 // referenced as built, because their checks use internals of Fantomas.Core a script cannot see.
 #r "../artifacts/bin/Fantomas.Core.SnapshotTests/debug/Fantomas.Core.SnapshotTests.dll"
+// Nothing here calls it, but the entry point Microsoft.Testing.Platform generates into that assembly
+// names its types, and the analyzers fail on these scripts when it does not resolve.
+#r "../artifacts/bin/Fantomas.Core.SnapshotTests/debug/Microsoft.Testing.Platform.dll"
 // Must match the version `Directory.Packages.props` gives Fantomas: `EditorConfigFiles.fs` is
 // loaded as source below and compiles against whatever this resolves.
 #r "nuget: editorconfig, 0.18.0"
