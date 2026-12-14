@@ -1379,10 +1379,28 @@ let genExpr (e: Expr) =
         let smallRecordExpr = genStructPrefix +> genSmallRecordNode node
 
         let multilineRecordExpr =
-            if node.Struct.HasContentAfter then
+            match node.CopyInfo with
+            | Some ci when not node.Struct.HasContentAfter ->
+                // The fields would start left of the `{|` that follows `struct`, which is offside.
+                // Break after the opening brace, like Stroustrup does:
+                // struct {|
+                //     source with
+                //         X = 1
+                // |}
+                genStructPrefix
+                +> genSingleTextNodeSuffixDelimiter node.OpeningBrace
+                +> indent
+                +> sepNln
+                +> genMultilineRecordCopyExpr
+                    false
+                    (genMultilineRecordFieldsExpr genRecordFieldNameAligned node)
+                    ci
+                +> unindent
+                +> sepNlnUnlessLastEventIsNewline
+                +> genSingleTextNode node.ClosingBrace
+            | _ when node.Struct.HasContentAfter ->
                 genStructPrefix +> indentSepNlnUnindent (genMultilineRecord node)
-            else
-                genStructPrefix +> genMultilineRecord node
+            | _ -> genStructPrefix +> genMultilineRecord node
 
         genRecordExpression smallRecordExpr multilineRecordExpr node
     | Expr.InheritRecord node ->
