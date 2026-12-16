@@ -48,14 +48,13 @@ val describe: origin: string -> problems: EditorConfigProblem list -> string opt
 /// Every setting this build understands, as a block to write once per run.
 val describeSupportedSettings: unit -> string
 
-/// A reporter over `log`. Writes each distinct report once, however many files are formatted:
-/// the command line reads the same `.editorconfig` again for every one of them, and without
-/// this a single typo would be reported once per file. At debug verbosity the first report it
-/// writes is followed by the supported settings, once per run; a run with nothing to report says
-/// nothing at all.
+/// A reporter over `log`. Several files can share the same settings, so write each distinct
+/// report once per run. At debug verbosity the first report is followed by the supported
+/// settings. A run with nothing to report says nothing at all.
 val createReporter: log: ILogger -> EditorConfigReporter
 
-/// Read the `.editorconfig` that applies to a file, reporting anything in it Fantomas cannot use.
+/// Create a reader for one CLI run. It shares conversions across files and reports anything
+/// Fantomas cannot use against the `.editorconfig` files that apply to each path.
 /// The daemon does not go through here: it sends the problems to its client instead, and must not
 /// write them to standard error, which `Fantomas.Client` redirects.
-val readConfiguration: report: EditorConfigReporter -> fsharpFile: string -> FormatConfig
+val readConfiguration: report: EditorConfigReporter -> (string -> FormatConfig)

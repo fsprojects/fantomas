@@ -109,19 +109,22 @@ let createReporter (log: ILogger) : EditorConfigReporter =
         then
             log.Debug("{SupportedEditorConfigSettings}", describeSupportedSettings ())
 
-let readConfiguration (report: EditorConfigReporter) (fsharpFile: string) : FormatConfig =
-    match tryReadConfiguration fsharpFile with
-    | None -> FormatConfig.Default
-    | Some result ->
+let readConfiguration (report: EditorConfigReporter) : string -> FormatConfig =
+    let read: string -> EditorConfigResult option = cachedReader ()
 
-    let origin =
-        match result.EditorConfigFiles with
-        // The editorconfig library only reports settings it read from a file, so it should
-        // always name at least one. Keep a way through anyway, because that is its invariant
-        // and not ours, but do not name the F# file as the origin: nothing is wrong with it,
-        // and pointing at it sends someone looking in the wrong place.
-        | [] -> $"the .editorconfig that applies to %s{fsharpFile}"
-        | files -> String.concat ", " files
+    fun fsharpFile ->
+        match read fsharpFile with
+        | None -> FormatConfig.Default
+        | Some result ->
 
-    report origin result.Problems
-    result.Config
+        let origin: string =
+            match result.EditorConfigFiles with
+            // The editorconfig library only reports settings it read from a file, so it should
+            // always name at least one. Keep a way through anyway, because that is its invariant
+            // and not ours, but do not name the F# file as the origin: nothing is wrong with it,
+            // and pointing at it sends someone looking in the wrong place.
+            | [] -> $"the .editorconfig that applies to %s{fsharpFile}"
+            | files -> String.concat ", " files
+
+        report origin result.Problems
+        result.Config
