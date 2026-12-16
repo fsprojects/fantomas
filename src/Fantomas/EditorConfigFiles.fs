@@ -1,5 +1,6 @@
 module Fantomas.EditorConfigFiles
 
+open System.Collections.Concurrent
 open System.Collections.Generic
 open EditorConfig.Core
 open Fantomas.Core
@@ -20,7 +21,11 @@ let editorConfigParser: EditorConfigParser = EditorConfigParser()
 let editorConfigFilePath (file: IEditorConfigFile) : string =
     System.IO.Path.GetFullPath(System.IO.Path.Combine(file.Directory, file.FileName))
 
-let tryReadConfiguration (fsharpFile: string) : EditorConfigResult option =
+let readWith
+    (convert: IReadOnlyDictionary<string, string> -> FormatConfig * EditorConfigProblem list)
+    (fsharpFile: string)
+    : EditorConfigResult option
+    =
     let editorConfigSettings: FileConfiguration =
         editorConfigParser.Parse(fileName = fsharpFile)
 
@@ -28,8 +33,7 @@ let tryReadConfiguration (fsharpFile: string) : EditorConfigResult option =
         None
     else
 
-    let config, problems =
-        parseOptionsFromEditorConfig FormatConfig.Default editorConfigSettings.Properties
+    let config, problems = convert editorConfigSettings.Properties
 
     let editorConfigFiles: string list =
         editorConfigSettings.EditorConfigFiles
@@ -42,6 +46,36 @@ let tryReadConfiguration (fsharpFile: string) : EditorConfigResult option =
             EditorConfigFiles = editorConfigFiles
             Problems = problems
         }
+
+let tryReadConfiguration (fsharpFile: string) : EditorConfigResult option =
+    readWith (parseOptionsFromEditorConfig FormatConfig.Default) fsharpFile
+
+let cachedReader () : string -> EditorConfigResult option =
+    let conversions: ConcurrentDictionary<Map<string, string>, Lazy<FormatConfig * EditorConfigProblem list>> =
+        ConcurrentDictionary()
+
+    // GetOrAdd can run its factory on several threads. Only the winning lazy value should
+    // pay for reflection over FormatConfig and checking the names for misspellings.
+    let convert (settings: Map<string, string>) : Lazy<FormatConfig * EditorConfigProblem list> =
+        lazy (parseOptionsFromEditorConfig FormatConfig.Default settings)
+
+    readWith (fun properties ->
+        let names: HashSet<string> =
+            HashSet<string>(properties.Keys, System.StringComparer.OrdinalIgnoreCase)
+
+        if names.Count <> properties.Count then
+            // Two distinct names can coincide under Fantomas' comparison, even after
+            // EditorConfig lowercases them (σ and ς). The last spelling and value win.
+            parseOptionsFromEditorConfig FormatConfig.Default properties
+        else
+
+        // A map gives the same key regardless of section order. Keep the spelling of values
+        // because a warning quotes the value the author wrote.
+        let settings: Map<string, string> =
+            properties |> Seq.map (fun entry -> entry.Key, entry.Value) |> Map.ofSeq
+
+        conversions.GetOrAdd(settings, convert).Value
+    )
 
 type ResolvedSetting =
     {

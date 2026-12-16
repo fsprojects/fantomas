@@ -117,6 +117,85 @@ let ``single configuration file`` () =
     config == defaultConfig
 
 [<Test>]
+let ``parallel reads share a configuration within one run and honour sibling overrides`` () =
+    let root = tempName ()
+
+    use settings =
+        new ConfigurationFile(
+            defaultConfig,
+            root,
+            content = "root=true\n[*.fs]\nindent_size=2\n[Special.fs]\nindent_size=3\n"
+        )
+
+    use first = new FSharpFile(root)
+    use second = new FSharpFile(root)
+    use special = new FSharpFile(root, fileName = "Special.fs")
+    let read = EditorConfigReport.readConfiguration ignoreProblems
+
+    let configs =
+        [| first.FSharpFile; second.FSharpFile; special.FSharpFile |]
+        |> Array.Parallel.map read
+
+    configs |> Array.map _.IndentSize == [| 2; 2; 3 |]
+    Assert.That(configs.[1], Is.SameAs configs.[0])
+
+    let nextRun = EditorConfigReport.readConfiguration ignoreProblems
+    Assert.That(nextRun first.FSharpFile, Is.Not.SameAs configs.[0])
+
+[<Test>]
+let ``equal settings in different orders share the conversion and keep their own warning origins`` () =
+    let left = tempName ()
+    let right = tempName ()
+
+    use leftSettings =
+        new ConfigurationFile(defaultConfig, left, content = "root=true\n[*.fs]\nindent_size=2\nfsharp_typo=true\n")
+
+    use rightSettings =
+        new ConfigurationFile(defaultConfig, right, content = "root=true\n[*.fs]\nfsharp_typo=true\nindent_size=2\n")
+
+    use first = new FSharpFile(left)
+    use second = new FSharpFile(right)
+    let warnings = ResizeArray<_>()
+
+    let read =
+        EditorConfigReport.readConfiguration (fun origin problems -> warnings.Add(origin, problems))
+
+    let firstConfig = read first.FSharpFile
+    let secondConfig = read second.FSharpFile
+
+    Assert.That(secondConfig, Is.SameAs firstConfig)
+
+    let expected =
+        [ left; right ]
+        |> List.map (fun root ->
+            Path.GetFullPath(Path.Join(Path.GetTempPath(), root, ".editorconfig")),
+            [ EditorConfig.EditorConfigProblem.UnknownSetting "fsharp_typo" ]
+        )
+
+    List.ofSeq warnings == expected
+
+[<Test>]
+let ``when property names coincide ignoring case the last spelling wins in each file`` () =
+    let root = tempName ()
+
+    use settings =
+        new ConfigurationFile(
+            defaultConfig,
+            root,
+            content = "root=true\n[A.fs]\nfsharp_σ=3\nfsharp_ς=4\n[B.fs]\nfsharp_ς=4\nfsharp_σ=3\n"
+        )
+
+    use first = new FSharpFile(root, fileName = "A.fs")
+    use second = new FSharpFile(root, fileName = "B.fs")
+    let read = EditorConfigFiles.cachedReader ()
+
+    read first.FSharpFile |> Option.map _.Problems
+    == Some [ EditorConfig.EditorConfigProblem.UnknownSetting "fsharp_ς" ]
+
+    read second.FSharpFile |> Option.map _.Problems
+    == Some [ EditorConfig.EditorConfigProblem.UnknownSetting "fsharp_σ" ]
+
+[<Test>]
 let ``pointing to subfolder should return parent config file as well`` () =
     let rootFolder = tempName ()
     let subFolder = tempName ()

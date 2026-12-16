@@ -77,3 +77,8 @@ val withoutEditorConfig: config: FormatConfig -> ResolvedConfig
 /// Silent, and this module writes nothing anywhere: `EditorConfigReport` turns the problems into
 /// something a person reads, and the daemon sends them to its client instead.
 val tryReadConfiguration: fsharpFile: string -> EditorConfigResult option
+
+/// A reader for one CLI run. Match sections and keep the contributing files for each path,
+/// sharing the configuration and problems for identical properties. When two names are
+/// equal ignoring case, bypass the cache so the last spelling and value win.
+val cachedReader: unit -> (string -> EditorConfigResult option)
