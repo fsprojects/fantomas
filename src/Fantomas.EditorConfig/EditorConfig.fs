@@ -58,9 +58,8 @@ let toEditorConfigName value =
         else
             $"fsharp_%s{name}"
 
-/// The editorconfig name of every `FormatConfig` field, in record field order. Worked out once:
-/// the names cannot change while the process runs, and `parseOptionsFromEditorConfig` runs for
-/// every file that gets formatted.
+/// The editorconfig name of every `FormatConfig` field, in record field order.
+/// Compute these once because the names cannot change while the process runs.
 let settingNames: string array =
     Microsoft.FSharp.Reflection.FSharpType.GetRecordFields(typeof<FormatConfig>)
     |> Array.map (fun property -> toEditorConfigName property.Name)
@@ -127,8 +126,7 @@ let supportedSettings: string list =
         | difference -> difference
     )
 
-/// The same names again, for looking one up rather than reading the list. A `.editorconfig` is
-/// read once per formatted file, so a scan of the whole list per setting is worth avoiding.
+/// Look up each setting without scanning the whole list of supported names.
 let supportedSettingLookup: HashSet<string> =
     HashSet<string>(settingNames, System.StringComparer.OrdinalIgnoreCase)
 
