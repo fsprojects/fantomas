@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [9.0.0-alpha-003] - 2026-12-16
+
+### Changed
+
+- The CLI formats and checks many small files faster when they share the same `.editorconfig` settings. [#3590](https://github.com/fsprojects/fantomas/pull/3590)
 
 ### Fixed
 
