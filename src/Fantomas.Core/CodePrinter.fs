@@ -3131,36 +3131,57 @@ let genMultilineInfixExpr (node: ExprInfixAppNode) =
         match node.LeftHandSide with
         | IsIfThenElse _ when (ctx.Config.IndentSize - 1 <= node.Operator.Text.Length) ->
             autoParenthesisIfExpressionExceedsPageWidth (genExpr node.LeftHandSide) ctx
-        | Expr.Match _ when (ctx.Config.IndentSize - 1 <= node.Operator.Text.Length) ->
-            // Format the match expression speculatively.
-            // If the last clause is multiline, we need to wrap in parentheses instead,
+        | lhsExpr when
+            isOpenEndedExpression lhsExpr
+            && ctx.Config.IndentSize - 1 <= node.Operator.Text.Length
+            ->
+            // An operator can start up to its own length plus one to the left of a block and still
+            // belong to it. So with a body one small indent in, the operator joins that body:
+            //
+            // fun x ->
+            //   f x
+            // |> g // parsed as `fun x -> (f x |> g)`
+            //
+            // Format the expression speculatively.
+            // If it ends in such a body, we need to wrap it in parentheses instead,
             // so we save a backup point to roll back to if that's the case.
             let backupPoint = ctx.WriterEvents.CreateBackupPoint()
-            let ctxAfterMatch = genExpr node.LeftHandSide ctx
+            let ctxAfterLhs: Context = genExpr lhsExpr ctx
 
-            let lastClauseIsSingleLine =
-                ctxAfterMatch.WriterEvents.ToRevSeq()
-                |> Seq.skipWhile (fun e ->
+            // A body on lines of its own is followed by an UnIndent event,
+            // with at most trivia and restored columns after it.
+            let endsInIndentedBody: bool =
+                ctxAfterLhs.WriterEvents.ToRevSeq()
+                |> Seq.tryPick (fun e ->
                     match e with
-                    | RestoreIndent _
-                    | RestoreAtColumn _ -> true
-                    | _ -> false
+                    | UnIndentBy _ -> Some true
+                    | Write _
+                    | WriteLineInsideStringConst -> Some false
+                    | _ -> None
                 )
-                // In case the last clause was multiline an UnIndent event should follow
-                |> Seq.tryHead
-                |> fun e ->
-                    match e with
-                    | Some(UnIndentBy _) -> false
-                    | _ -> true
+                |> Option.defaultValue false
 
-            if lastClauseIsSingleLine then
-                ctxAfterMatch
+            if not endsInIndentedBody then
+                ctxAfterLhs
             else
 
-            // Last clause was multiline — discard the speculative output
-            // and re-format the match expression wrapped in parentheses.
+            // Discard the speculative output and format the expression wrapped in parentheses.
             ctx.WriterEvents.RollbackTo(backupPoint)
-            autoParenthesisIfExpressionExceedsPageWidth (genExpr node.LeftHandSide) ctx
+
+            match lhsExpr with
+            | Expr.Lambda lambdaNode ->
+                // A lambda between parentheses has its own layout,
+                // `fsharp_multi_line_lambda_closing_newline` applies to it.
+                let parenLambdaNode: ExprParenLambdaNode =
+                    ExprParenLambdaNode(
+                        SingleTextNode("(", lambdaNode.Range.StartRange),
+                        lambdaNode,
+                        SingleTextNode(")", lambdaNode.Range.EndRange),
+                        lambdaNode.Range
+                    )
+
+                genExpr (Expr.ParenLambda parenLambdaNode) ctx
+            | _ -> (sepOpenT +> genExpr lhsExpr +> sepCloseT) ctx
         | lhsExpr -> genExpr lhsExpr ctx
 
     atCurrentColumn (

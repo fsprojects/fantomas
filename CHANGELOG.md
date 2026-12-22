@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Operator after a multiline lambda, `try` or loop ends up in its body with a small `indent_size`, or with a longer operator such as `>>=`. [#2740](https://github.com/fsprojects/fantomas/issues/2740)
+
 ## [8.1.3] - 2026-11-19
 
 ### Fixed
