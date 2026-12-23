@@ -117,6 +117,23 @@ val atCurrentColumn: f: (Context -> Context) -> ctx: Context -> Context
 /// }
 /// `atCurrentColumn` was called on `X`, then `indent` was called, "some long string" have indent 6, because it is indented from `atCurrentColumn` pos (2).
 val atCurrentColumnIndent: f: (Context -> Context) -> ctx: Context -> Context
+/// How many columns in is the body that the output ends with? `None` when it does not end in a body on
+/// lines of its own. Only the printer knows where a body landed:
+///
+/// fun x -> x // None, on the line of its arrow
+///
+/// fun x ->
+///     f x // Some 4
+///
+/// The answer is the amount of the `unindent` after the last code, so an `unindent` there means that a
+/// body ended. `sepNlnUnindentedBody` and `indentWithoutBody` are for the places where that is not so by itself.
+val tryIndentOfLastBody: ctx: Context -> int option
+/// `indent +> f +> unindent` for a level that is no body, so `tryIndentOfLastBody` does not see it:
+///
+/// | a
+///     // trivia
+///     when b -> c // the level is for `when`, the body `c` is on the line of its arrow
+val indentWithoutBody: f: (Context -> Context) -> ctx: Context -> Context
 /// Run `f`, which indents once and breaks the line, with whole indent levels added in front of
 /// it until that fresh line starts past `column`. Nothing is added when it already does.
 /// Use it when what `f` writes on the fresh line is offside of whatever starts at `column`: a
@@ -131,6 +148,9 @@ val indentPast: column: int -> f: (Context -> Context) -> ctx: Context -> Contex
 /// of a second one being added. Without trailing trivia this is plain `indent +> sepNln`.
 val indentSepNlnWithTriviaAwareness: ctx: Context -> Context
 val indentSepNlnUnindent: f: (Context -> Context) -> (Context -> Context)
+/// `indentSepNlnUnindent` for a body that is not indented: `f` starts on the next line, at the current indentation.
+/// It ends in an `UnIndentBy 0`, which changes no indentation, so that `tryIndentOfLastBody` gives `Some 0` for it.
+val sepNlnUnindentedBody: f: (Context -> Context) -> (Context -> Context)
 
 // =============================================================================
 // Separators
@@ -293,7 +313,6 @@ val expressionExceedsPageWidthWithLayout:
 val autoIndentAndNlnIfExpressionExceedsPageWidth: expr: (Context -> Context) -> ctx: Context -> Context
 val sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth: expr: (Context -> Context) -> ctx: Context -> Context
 val sepSpaceOrDoubleIndentAndNlnIfExpressionExceedsPageWidth: expr: (Context -> Context) -> ctx: Context -> Context
-val autoParenthesisIfExpressionExceedsPageWidth: expr: (Context -> Context) -> ctx: Context -> Context
 
 val futureNlnCheck: f: (Context -> Context) -> ctx: Context -> bool
 /// Probe `f` and report `(isMultiline, isLong)` separately: whether it spans
@@ -361,7 +380,6 @@ val sepNlnWhenWriteBeforeNewlineNotEmptyOr: fallback: (Context -> Context) -> ct
 val sepNlnWhenWriteBeforeNewlineNotEmpty: (Context -> Context)
 val sepSpaceUnlessWriteBeforeNewlineNotEmpty: ctx: Context -> Context
 val autoIndentAndNlnWhenWriteBeforeNewlineNotEmpty: f: (Context -> Context) -> ctx: Context -> Context
-val addParenIfAutoNln: expr: Expr -> f: (Expr -> Context -> Context) -> (Context -> Context)
 
 // =============================================================================
 // Stroustrup-specific
