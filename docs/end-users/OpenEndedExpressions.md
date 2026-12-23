@@ -120,4 +120,63 @@ Note that neither option is about preserving what you wrote. Written on one line
 the parenthesised record above stays on one line; written across several, it is collapsed onto
 one. What decides the layout is the expression, never the way you happened to type it.
 
+## Where Fantomas does add parentheses
+
+There are three places where Fantomas adds parentheses that are not in the source.
+
+### Around the left side of an operator
+
+Here staying multiline is not enough. An operator may start a little to the left of a block and
+still belong to it: up to its own length plus one. So when the left side of the operator ends in a
+body on lines of its own, and `indent_size` is at most the length of the operator plus one, the
+operator would end up inside that body. With the default `indent_size` of 4 this takes an operator
+of three characters or more:
+
+```fsharp
+let run =
+    (fun state ->
+        let next = state + 1
+        next, state)
+    >>= bind
+```
+
+Without the parentheses, `>>= bind` would be part of the lambda. The same goes for `match`, `if`,
+`try` and loops.
+
+A last branch that keeps its indentation (`fsharp_experimental_keep_indent_in_branch`) is not
+indented at all, so any operator after it would end up inside it, whatever its length. And the body in
+`else 3` is five columns in, so there it takes an operator of four characters or more.
+
+### Around an operator after `lazy`
+
+`lazy` takes only what directly follows it: `lazy price + tax` means `(lazy price) + tax`. When the
+whole expression fits on one line, Fantomas puts it there and adds the parentheses:
+
+```fsharp
+// before formatting
+let total =
+    lazy
+        price + tax
+
+// after formatting
+let total = lazy (price + tax)
+```
+
+An expression that is too long for that stays below `lazy`, without parentheses.
+
+### Around a long tuple in a `let`
+
+When the names on the left of the `=` do not fit on one line, they go between parentheses, each on a
+line of its own. With `max_line_length = 80`:
+
+```fsharp
+let (customerNameFromTheOrder,
+     deliveryAddressFromTheOrder,
+     invoiceAddressFromTheOrder,
+     totalPrice) =
+    readOrder input
+```
+
+This one is a choice of layout. The code means the same without the parentheses.
+
 <fantomas-nav source="docs/end-users/OpenEndedExpressions.md" previous="Chains.md" next="ConditionalCompilationDirectives.md"></fantomas-nav>

@@ -435,6 +435,47 @@ the source, and Fantomas has behaved this way since <code>v8.0.0-alpha-008</code
 <p>Note that neither option is about preserving what you wrote. Written on one line to begin with,
 the parenthesised record above stays on one line; written across several, it is collapsed onto
 one. What decides the layout is the expression, never the way you happened to type it.</p>
+<h2 data-fsdocs-heading="7"><a name="Where-Fantomas-does-add-parentheses" class="anchor" href="#Where-Fantomas-does-add-parentheses">Where Fantomas does add parentheses</a></h2>
+<p>There are three places where Fantomas adds parentheses that are not in the source.</p>
+<h3 data-fsdocs-heading="8"><a name="Around-the-left-side-of-an-operator" class="anchor" href="#Around-the-left-side-of-an-operator">Around the left side of an operator</a></h3>
+<p>Here staying multiline is not enough. An operator may start a little to the left of a block and
+still belong to it: up to its own length plus one. So when the left side of the operator ends in a
+body on lines of its own, and <code>indent_size</code> is at most the length of the operator plus one, the
+operator would end up inside that body. With the default <code>indent_size</code> of 4 this takes an operator
+of three characters or more:</p>
+<div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="k">let</span> <span data-fsdocs-tip="fs8" data-fsdocs-tip-unique="17" class="id">run</span> <span class="o">=</span>
+    <span class="pn">(</span><span class="k">fun</span> <span data-fsdocs-tip="fs9" data-fsdocs-tip-unique="18" class="fn">state</span> <span class="k">-&gt;</span>
+        <span class="k">let</span> <span data-fsdocs-tip="fs10" data-fsdocs-tip-unique="19" class="fn">next</span> <span class="o">=</span> <span data-fsdocs-tip="fs9" data-fsdocs-tip-unique="20" class="fn">state</span> <span class="o">+</span> <span class="n">1</span>
+        <span data-fsdocs-tip="fs10" data-fsdocs-tip-unique="21" class="fn">next</span><span class="pn">,</span> <span data-fsdocs-tip="fs9" data-fsdocs-tip-unique="22" class="fn">state</span><span class="pn">)</span>
+    <span class="pn">&gt;</span><span class="pn">&gt;</span><span class="o">=</span> <span class="id">bind</span>
+</code></pre></div>
+<p>Without the parentheses, <code>&gt;&gt;= bind</code> would be part of the lambda. The same goes for <code>match</code>, <code>if</code>,
+<code>try</code> and loops.</p>
+<p>A last branch that keeps its indentation (<code>fsharp_experimental_keep_indent_in_branch</code>) is not
+indented at all, so any operator after it would end up inside it, whatever its length. And the body in
+<code>else 3</code> is five columns in, so there it takes an operator of four characters or more.</p>
+<h3><a name="Around-an-operator-after" class="anchor" href="#Around-an-operator-after">Around an operator after <code>lazy</code></a></h3>
+<p><code>lazy</code> takes only what directly follows it: <code>lazy price + tax</code> means <code>(lazy price) + tax</code>. When the
+whole expression fits on one line, Fantomas puts it there and adds the parentheses:</p>
+<div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="c">// before formatting</span>
+<span class="k">let</span> <span data-fsdocs-tip="fs11" data-fsdocs-tip-unique="23" class="id">total</span> <span class="o">=</span>
+    <span class="k">lazy</span>
+        <span class="id">price</span> <span class="o">+</span> <span class="id">tax</span>
+
+<span class="c">// after formatting</span>
+<span class="k">let</span> <span data-fsdocs-tip="fs11" data-fsdocs-tip-unique="24" class="id">total</span> <span class="o">=</span> <span class="k">lazy</span> <span class="pn">(</span><span class="id">price</span> <span class="o">+</span> <span class="id">tax</span><span class="pn">)</span>
+</code></pre></div>
+<p>An expression that is too long for that stays below <code>lazy</code>, without parentheses.</p>
+<h3><a name="Around-a-long-tuple-in-a" class="anchor" href="#Around-a-long-tuple-in-a">Around a long tuple in a <code>let</code></a></h3>
+<p>When the names on the left of the <code>=</code> do not fit on one line, they go between parentheses, each on a
+line of its own. With <code>max_line_length = 80</code>:</p>
+<div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="k">let</span> <span class="pn">(</span><span data-fsdocs-tip="fs12" data-fsdocs-tip-unique="25" class="id">customerNameFromTheOrder</span><span class="pn">,</span>
+     <span data-fsdocs-tip="fs13" data-fsdocs-tip-unique="26" class="id">deliveryAddressFromTheOrder</span><span class="pn">,</span>
+     <span data-fsdocs-tip="fs14" data-fsdocs-tip-unique="27" class="id">invoiceAddressFromTheOrder</span><span class="pn">,</span>
+     <span data-fsdocs-tip="fs15" data-fsdocs-tip-unique="28" class="id">totalPrice</span><span class="pn">)</span> <span class="o">=</span>
+    <span class="id">readOrder</span> <span class="id">input</span>
+</code></pre></div>
+<p>This one is a choice of layout. The code means the same without the parentheses.</p>
 <fantomas-nav source="docs/end-users/OpenEndedExpressions.md" previous="Chains.html" next="ConditionalCompilationDirectives.html"></fantomas-nav>
 
         <div popover class="fsdocs-tip" id="fs1"><span class="k">val</span> <span class="fn">r</span><span class="pn">:</span> <span class="ta">&#39;a</span></div>
@@ -444,6 +485,14 @@ one. What decides the layout is the expression, never the way you happened to ty
 <div popover class="fsdocs-tip" id="fs5"><span class="k">val</span> <span class="fn">xs</span><span class="pn">:</span> <span class="rt">Lazy</span><span class="pn">&lt;</span><span class="pn">(</span><span class="rt">obj</span> <span class="pn">-&gt;</span> <span class="rt">obj</span><span class="pn">)</span><span class="pn">&gt;</span> <span class="rt">list</span></div>
 <div popover class="fsdocs-tip" id="fs6"><span class="k">val</span> <span class="id">x</span><span class="pn">:</span> <span class="rt">obj</span></div>
 <div popover class="fsdocs-tip" id="fs7"><span class="k">val</span> <span class="fn">ys</span><span class="pn">:</span> <span class="rt">Lazy</span><span class="pn">&lt;</span><span class="rt">obj</span><span class="pn">&gt;</span> <span class="rt">list</span></div>
+<div popover class="fsdocs-tip" id="fs8"><span class="k">val</span> <span class="fn">run</span><span class="pn">:</span> <span class="rt">obj</span></div>
+<div popover class="fsdocs-tip" id="fs9"><span class="k">val</span> <span class="id">state</span><span class="pn">:</span> <span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs10"><span class="k">val</span> <span class="id">next</span><span class="pn">:</span> <span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs11"><span class="k">val</span> <span class="fn">total</span><span class="pn">:</span> <span class="rt">Lazy</span><span class="pn">&lt;</span><span class="rt">obj</span><span class="pn">&gt;</span></div>
+<div popover class="fsdocs-tip" id="fs12"><span class="k">val</span> <span class="fn">customerNameFromTheOrder</span><span class="pn">:</span> <span class="ta">&#39;a</span></div>
+<div popover class="fsdocs-tip" id="fs13"><span class="k">val</span> <span class="fn">deliveryAddressFromTheOrder</span><span class="pn">:</span> <span class="ta">&#39;a</span></div>
+<div popover class="fsdocs-tip" id="fs14"><span class="k">val</span> <span class="fn">invoiceAddressFromTheOrder</span><span class="pn">:</span> <span class="ta">&#39;a</span></div>
+<div popover class="fsdocs-tip" id="fs15"><span class="k">val</span> <span class="fn">totalPrice</span><span class="pn">:</span> <span class="ta">&#39;a</span></div>
 
     </div>
 </main>
@@ -480,8 +529,18 @@ one. What decides the layout is the expression, never the way you happened to ty
       Why not add the parentheses for you
     </a>
   </li>
+  <li class="level-2" data-fsdocs-heading="7">
+    <a href="#Where-Fantomas-does-add-parentheses">
+      Where Fantomas does add parentheses
+    </a>
+  </li>
+  <li class="level-3" data-fsdocs-heading="8">
+    <a href="#Around-the-left-side-of-an-operator">
+      Around the left side of an operator
+    </a>
+  </li>
 </ul><style>
-body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-main; }
+body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-main; }
 #content [data-fsdocs-heading="1"] { view-timeline-name: --fsdocs-heading-1; }
 #fsdocs-page-menu [data-fsdocs-heading="1"] { animation-timeline: --fsdocs-heading-1, --fsdocs-heading-2; }
 body:has(#content [data-fsdocs-heading="1"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="1"] { --fsdocs-toc-focused: 1; }
@@ -495,11 +554,17 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
 #fsdocs-page-menu [data-fsdocs-heading="4"] { animation-timeline: --fsdocs-heading-4, --fsdocs-heading-5; }
 body:has(#content [data-fsdocs-heading="4"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="4"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="5"] { view-timeline-name: --fsdocs-heading-5; }
-#fsdocs-page-menu [data-fsdocs-heading="5"] { animation-timeline: --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="5"] { animation-timeline: --fsdocs-heading-5, --fsdocs-heading-6; }
 body:has(#content [data-fsdocs-heading="5"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="5"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="6"] { view-timeline-name: --fsdocs-heading-6; }
-#fsdocs-page-menu [data-fsdocs-heading="6"] { animation-timeline: --fsdocs-heading-6, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="6"] { animation-timeline: --fsdocs-heading-6, --fsdocs-heading-7; }
 body:has(#content [data-fsdocs-heading="6"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="6"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="7"] { view-timeline-name: --fsdocs-heading-7; }
+#fsdocs-page-menu [data-fsdocs-heading="7"] { animation-timeline: --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="7"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="7"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="8"] { view-timeline-name: --fsdocs-heading-8; }
+#fsdocs-page-menu [data-fsdocs-heading="8"] { animation-timeline: --fsdocs-heading-8, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="8"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="8"] { --fsdocs-toc-focused: 1; }
 </style>
 </aside>
 <dialog>

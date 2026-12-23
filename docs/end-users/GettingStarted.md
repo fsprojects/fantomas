@@ -43,7 +43,7 @@ dotnet fantomas --help
 ```
 
 ```
-Fantomas is an opinionated source code formatter for F#. (8.1.3+401a79d40)
+Fantomas is an opinionated source code formatter for F#. (8.1.4+72da7c140)
 
 Usage: dotnet fantomas [command] [...flags] [...paths]
 
