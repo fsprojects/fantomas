@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3774" data-fsdocs-tip-unique="3774">
+              <code data-fsdocs-tip="3661" data-fsdocs-tip-unique="3661">
                 <p>
                   <a id="SynBinding">
                     <a href="#SynBinding">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3774">
+              <div popover="" class="fsdocs-tip" id="3661">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SynBinding(<span>accessibility,&#32;kind,&#32;isInline,&#32;isMutable,&#32;attributes,&#32;xmlDoc,&#32;valData,&#32;headPat,&#32;returnInfo,&#32;expr,&#32;range,&#32;debugPoint,&#32;trivia</span>)</span></code>
+                  <b>
+                    SynBinding
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -672,7 +673,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3775" data-fsdocs-tip-unique="3775">
+              <code data-fsdocs-tip="3662" data-fsdocs-tip-unique="3662">
                 <p>
                   <a id="RangeOfBindingWithRhs">
                     <a href="#RangeOfBindingWithRhs">
@@ -681,10 +682,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3775">
+              <div popover="" class="fsdocs-tip" id="3662">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.RangeOfBindingWithRhs</span></code>
+                  <b>
+                    this.RangeOfBindingWithRhs
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -718,7 +720,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3776" data-fsdocs-tip-unique="3776">
+              <code data-fsdocs-tip="3663" data-fsdocs-tip-unique="3663">
                 <p>
                   <a id="RangeOfBindingWithoutRhs">
                     <a href="#RangeOfBindingWithoutRhs">
@@ -727,10 +729,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3776">
+              <div popover="" class="fsdocs-tip" id="3663">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.RangeOfBindingWithoutRhs</span></code>
+                  <b>
+                    this.RangeOfBindingWithoutRhs
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -764,7 +767,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3777" data-fsdocs-tip-unique="3777">
+              <code data-fsdocs-tip="3664" data-fsdocs-tip-unique="3664">
                 <p>
                   <a id="RangeOfHeadPattern">
                     <a href="#RangeOfHeadPattern">
@@ -773,10 +776,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3777">
+              <div popover="" class="fsdocs-tip" id="3664">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.RangeOfHeadPattern</span></code>
+                  <b>
+                    this.RangeOfHeadPattern
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -810,7 +814,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3778" data-fsdocs-tip-unique="3778">
+              <code data-fsdocs-tip="3665" data-fsdocs-tip-unique="3665">
                 <p>
                   <a id="Trivia">
                     <a href="#Trivia">
@@ -819,10 +823,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3778">
+              <div popover="" class="fsdocs-tip" id="3665">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Trivia</span></code>
+                  <b>
+                    this.Trivia
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -938,9 +943,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

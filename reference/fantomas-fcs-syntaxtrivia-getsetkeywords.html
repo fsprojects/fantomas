@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4152" data-fsdocs-tip-unique="4152">
+              <code data-fsdocs-tip="4009" data-fsdocs-tip-unique="4009">
                 <p>
                   <a id="Get">
                     <a href="#Get">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4152">
+              <div popover="" class="fsdocs-tip" id="4009">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Get&#32;<a href="../reference/fantomas-fcs-text-range-0.html">range</a></span></code>
+                  <b>
+                    Get
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -457,7 +458,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4153" data-fsdocs-tip-unique="4153">
+              <code data-fsdocs-tip="4010" data-fsdocs-tip-unique="4010">
                 <p>
                   <a id="GetSet">
                     <a href="#GetSet">
@@ -466,10 +467,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4153">
+              <div popover="" class="fsdocs-tip" id="4010">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>GetSet(<span>get,&#32;set</span>)</span></code>
+                  <b>
+                    GetSet
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -527,7 +529,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4154" data-fsdocs-tip-unique="4154">
+              <code data-fsdocs-tip="4011" data-fsdocs-tip-unique="4011">
                 <p>
                   <a id="Set">
                     <a href="#Set">
@@ -536,10 +538,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4154">
+              <div popover="" class="fsdocs-tip" id="4011">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Set&#32;<a href="../reference/fantomas-fcs-text-range-0.html">range</a></span></code>
+                  <b>
+                    Set
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -604,7 +607,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4155" data-fsdocs-tip-unique="4155">
+              <code data-fsdocs-tip="4012" data-fsdocs-tip-unique="4012">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -613,10 +616,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4155">
+              <div popover="" class="fsdocs-tip" id="4012">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Range</span></code>
+                  <b>
+                    this.Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -732,9 +736,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

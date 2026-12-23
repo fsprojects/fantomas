@@ -411,19 +411,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3653" data-fsdocs-tip-unique="3653">
+              <code data-fsdocs-tip="3558" data-fsdocs-tip-unique="3558">
                 <p>
                   <a id="AssemblyLoad">
                     <a href="#AssemblyLoad">
-                      <code><span>this.AssemblyLoad</span></code>
+                      <code><span>this.AssemblyLoad<span><span>(<span><span class="fsdocs-usage-param">assemblyName</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3653">
+              <div popover="" class="fsdocs-tip" id="3558">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.AssemblyLoad</span></code>
+                  <b>
+                    this.AssemblyLoad
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -497,19 +498,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3654" data-fsdocs-tip-unique="3654">
+              <code data-fsdocs-tip="3559" data-fsdocs-tip-unique="3559">
                 <p>
                   <a id="AssemblyLoadFrom">
                     <a href="#AssemblyLoadFrom">
-                      <code><span>this.AssemblyLoadFrom</span></code>
+                      <code><span>this.AssemblyLoadFrom<span><span>(<span><span class="fsdocs-usage-param">fileName</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3654">
+              <div popover="" class="fsdocs-tip" id="3559">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.AssemblyLoadFrom</span></code>
+                  <b>
+                    this.AssemblyLoadFrom
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -657,9 +659,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

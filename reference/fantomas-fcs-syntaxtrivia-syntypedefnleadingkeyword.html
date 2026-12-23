@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4280" data-fsdocs-tip-unique="4280">
+              <code data-fsdocs-tip="4135" data-fsdocs-tip-unique="4135">
                 <p>
                   <a id="And">
                     <a href="#And">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4280">
+              <div popover="" class="fsdocs-tip" id="4135">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>And&#32;<a href="../reference/fantomas-fcs-text-range-0.html">range</a></span></code>
+                  <b>
+                    And
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -457,7 +458,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4281" data-fsdocs-tip-unique="4281">
+              <code data-fsdocs-tip="4136" data-fsdocs-tip-unique="4136">
                 <p>
                   <a id="StaticType">
                     <a href="#StaticType">
@@ -466,10 +467,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4281">
+              <div popover="" class="fsdocs-tip" id="4136">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>StaticType(<span>staticRange,&#32;typeRange</span>)</span></code>
+                  <b>
+                    StaticType
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -536,7 +538,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4282" data-fsdocs-tip-unique="4282">
+              <code>
                 <p>
                   <a id="Synthetic">
                     <a href="#Synthetic">
@@ -545,14 +547,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4282">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Synthetic</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -573,7 +567,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4283" data-fsdocs-tip-unique="4283">
+              <code data-fsdocs-tip="4137" data-fsdocs-tip-unique="4137">
                 <p>
                   <a id="Type">
                     <a href="#Type">
@@ -582,10 +576,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4283">
+              <div popover="" class="fsdocs-tip" id="4137">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Type&#32;<a href="../reference/fantomas-fcs-text-range-0.html">range</a></span></code>
+                  <b>
+                    Type
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -650,7 +645,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4284" data-fsdocs-tip-unique="4284">
+              <code data-fsdocs-tip="4138" data-fsdocs-tip-unique="4138">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -659,10 +654,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4284">
+              <div popover="" class="fsdocs-tip" id="4138">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Range</span></code>
+                  <b>
+                    this.Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -778,9 +774,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

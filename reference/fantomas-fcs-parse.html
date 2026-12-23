@@ -450,15 +450,16 @@
                 <p>
                   <a id="parseFile">
                     <a href="#parseFile">
-                      <code><span>parseFile&#32;<span>isSignature&#32;sourceText&#32;defines</span></span></code>
+                      <code><span>parseFile&#32;<span><span><span class="fsdocs-usage-param">isSignature</span></span>&#32;<span><span class="fsdocs-usage-param">sourceText</span></span>&#32;<span><span class="fsdocs-usage-param">defines</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="61">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>parseFile&#32;<span>isSignature&#32;sourceText&#32;defines</span></span></code>
+                  <b>
+                    parseFile
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -642,9 +643,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

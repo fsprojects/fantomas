@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3446" data-fsdocs-tip-unique="3446">
+              <code data-fsdocs-tip="3370" data-fsdocs-tip-unique="3370">
                 <p>
                   <a id="Assembly">
                     <a href="#Assembly">
@@ -428,10 +428,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3446">
+              <div popover="" class="fsdocs-tip" id="3370">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Assembly&#32;<a href="../reference/fantomas-fcs-abstractil-il-ilassemblyref.html">ILAssemblyRef</a></span></code>
+                  <b>
+                    Assembly
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -482,7 +483,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3447" data-fsdocs-tip-unique="3447">
+              <code>
                 <p>
                   <a id="Local">
                     <a href="#Local">
@@ -491,14 +492,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3447">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Local</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -519,7 +512,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3448" data-fsdocs-tip-unique="3448">
+              <code data-fsdocs-tip="3371" data-fsdocs-tip-unique="3371">
                 <p>
                   <a id="Module">
                     <a href="#Module">
@@ -528,10 +521,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3448">
+              <div popover="" class="fsdocs-tip" id="3371">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Module&#32;<a href="../reference/fantomas-fcs-abstractil-il-ilmoduleref.html">ILModuleRef</a></span></code>
+                  <b>
+                    Module
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -582,7 +576,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3449" data-fsdocs-tip-unique="3449">
+              <code>
                 <p>
                   <a id="PrimaryAssembly">
                     <a href="#PrimaryAssembly">
@@ -591,14 +585,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3449">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>PrimaryAssembly</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -642,7 +628,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3450" data-fsdocs-tip-unique="3450">
+              <code data-fsdocs-tip="3372" data-fsdocs-tip-unique="3372">
                 <p>
                   <a id="IsLocalRef">
                     <a href="#IsLocalRef">
@@ -651,10 +637,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3450">
+              <div popover="" class="fsdocs-tip" id="3372">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.IsLocalRef</span></code>
+                  <b>
+                    this.IsLocalRef
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -688,7 +675,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3451" data-fsdocs-tip-unique="3451">
+              <code data-fsdocs-tip="3373" data-fsdocs-tip-unique="3373">
                 <p>
                   <a id="QualifiedName">
                     <a href="#QualifiedName">
@@ -697,10 +684,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3451">
+              <div popover="" class="fsdocs-tip" id="3373">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.QualifiedName</span></code>
+                  <b>
+                    this.QualifiedName
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -816,9 +804,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

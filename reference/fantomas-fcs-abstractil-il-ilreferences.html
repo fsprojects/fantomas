@@ -420,7 +420,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3435" data-fsdocs-tip-unique="3435">
+              <code data-fsdocs-tip="3359" data-fsdocs-tip-unique="3359">
                 <p>
                   <a id="AssemblyReferences">
                     <a href="#AssemblyReferences">
@@ -429,10 +429,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3435">
+              <div popover="" class="fsdocs-tip" id="3359">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>AssemblyReferences</code>
+                  <b>
+                    AssemblyReferences
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -466,7 +467,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3436" data-fsdocs-tip-unique="3436">
+              <code data-fsdocs-tip="3360" data-fsdocs-tip-unique="3360">
                 <p>
                   <a id="FieldReferences">
                     <a href="#FieldReferences">
@@ -475,10 +476,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3436">
+              <div popover="" class="fsdocs-tip" id="3360">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>FieldReferences</code>
+                  <b>
+                    FieldReferences
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -512,7 +514,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3437" data-fsdocs-tip-unique="3437">
+              <code data-fsdocs-tip="3361" data-fsdocs-tip-unique="3361">
                 <p>
                   <a id="MethodReferences">
                     <a href="#MethodReferences">
@@ -521,10 +523,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3437">
+              <div popover="" class="fsdocs-tip" id="3361">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>MethodReferences</code>
+                  <b>
+                    MethodReferences
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -558,7 +561,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3438" data-fsdocs-tip-unique="3438">
+              <code data-fsdocs-tip="3362" data-fsdocs-tip-unique="3362">
                 <p>
                   <a id="ModuleReferences">
                     <a href="#ModuleReferences">
@@ -567,10 +570,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3438">
+              <div popover="" class="fsdocs-tip" id="3362">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>ModuleReferences</code>
+                  <b>
+                    ModuleReferences
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -604,7 +608,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3439" data-fsdocs-tip-unique="3439">
+              <code data-fsdocs-tip="3363" data-fsdocs-tip-unique="3363">
                 <p>
                   <a id="TypeReferences">
                     <a href="#TypeReferences">
@@ -613,10 +617,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3439">
+              <div popover="" class="fsdocs-tip" id="3363">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>TypeReferences</code>
+                  <b>
+                    TypeReferences
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -727,9 +732,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

@@ -415,7 +415,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3690" data-fsdocs-tip-unique="3690">
+              <code>
                 <p>
                   <a id="SuppressBoth">
                     <a href="#SuppressBoth">
@@ -424,14 +424,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3690">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SuppressBoth</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -452,7 +444,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3691" data-fsdocs-tip-unique="3691">
+              <code>
                 <p>
                   <a id="SuppressExpr">
                     <a href="#SuppressExpr">
@@ -461,14 +453,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3691">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SuppressExpr</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -489,7 +473,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3692" data-fsdocs-tip-unique="3692">
+              <code>
                 <p>
                   <a id="SuppressNeither">
                     <a href="#SuppressNeither">
@@ -498,14 +482,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3692">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SuppressNeither</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -526,7 +502,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3693" data-fsdocs-tip-unique="3693">
+              <code>
                 <p>
                   <a id="SuppressStmt">
                     <a href="#SuppressStmt">
@@ -535,14 +511,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3693">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SuppressStmt</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -641,9 +609,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

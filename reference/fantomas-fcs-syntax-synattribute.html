@@ -404,7 +404,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3767" data-fsdocs-tip-unique="3767">
+              <code data-fsdocs-tip="3654" data-fsdocs-tip-unique="3654">
                 <p>
                   <a id="AppliesToGetterAndSetter">
                     <a href="#AppliesToGetterAndSetter">
@@ -413,10 +413,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3767">
+              <div popover="" class="fsdocs-tip" id="3654">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>AppliesToGetterAndSetter</code>
+                  <b>
+                    AppliesToGetterAndSetter
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -459,7 +460,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3768" data-fsdocs-tip-unique="3768">
+              <code data-fsdocs-tip="3655" data-fsdocs-tip-unique="3655">
                 <p>
                   <a id="ArgExpr">
                     <a href="#ArgExpr">
@@ -468,10 +469,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3768">
+              <div popover="" class="fsdocs-tip" id="3655">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>ArgExpr</code>
+                  <b>
+                    ArgExpr
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -514,7 +516,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3769" data-fsdocs-tip-unique="3769">
+              <code data-fsdocs-tip="3656" data-fsdocs-tip-unique="3656">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -523,10 +525,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3769">
+              <div popover="" class="fsdocs-tip" id="3656">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Range</code>
+                  <b>
+                    Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -569,7 +572,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3770" data-fsdocs-tip-unique="3770">
+              <code data-fsdocs-tip="3657" data-fsdocs-tip-unique="3657">
                 <p>
                   <a id="Target">
                     <a href="#Target">
@@ -578,10 +581,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3770">
+              <div popover="" class="fsdocs-tip" id="3657">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Target</code>
+                  <b>
+                    Target
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -624,7 +628,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3771" data-fsdocs-tip-unique="3771">
+              <code data-fsdocs-tip="3658" data-fsdocs-tip-unique="3658">
                 <p>
                   <a id="TypeName">
                     <a href="#TypeName">
@@ -633,10 +637,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3771">
+              <div popover="" class="fsdocs-tip" id="3658">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>TypeName</code>
+                  <b>
+                    TypeName
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -756,9 +761,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

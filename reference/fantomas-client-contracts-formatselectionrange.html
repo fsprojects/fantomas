@@ -421,8 +421,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="229">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>EndColumn</code>
+                  <b>
+                    EndColumn
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -467,8 +468,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="230">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>EndLine</code>
+                  <b>
+                    EndLine
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -513,8 +515,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="231">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>StartColumn</code>
+                  <b>
+                    StartColumn
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -559,8 +562,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="232">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>StartLine</code>
+                  <b>
+                    StartLine
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -619,15 +623,19 @@
                 <p>
                   <a id="``.ctor``">
                     <a href="#``.ctor``">
-                      <code><span>FormatSelectionRange<span><span>(<span>startLine,&#32;startColumn,&#32;endLine,&#32;endColumn</span>)</span></span></span></code>
+                      <code><span>FormatSelectionRange<span><span>(<span><span class="fsdocs-usage-param">startLine,</span>&#32;<span class="fsdocs-usage-param">startColumn,</span>&#32;<span class="fsdocs-usage-param">endLine,</span>&#32;<span class="fsdocs-usage-param">endColumn</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="233">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>FormatSelectionRange<span><span>(<span>startLine,&#32;startColumn,&#32;endLine,&#32;endColumn</span>)</span></span></span></code>
+                  <b>
+                    FormatSelectionRange
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -814,9 +822,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

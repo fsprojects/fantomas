@@ -420,7 +420,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3166" data-fsdocs-tip-unique="3166">
+              <code data-fsdocs-tip="3137" data-fsdocs-tip-unique="3137">
                 <p>
                   <a id="ArgTypes">
                     <a href="#ArgTypes">
@@ -429,10 +429,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3166">
+              <div popover="" class="fsdocs-tip" id="3137">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>ArgTypes</code>
+                  <b>
+                    ArgTypes
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -466,7 +467,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3167" data-fsdocs-tip-unique="3167">
+              <code data-fsdocs-tip="3138" data-fsdocs-tip-unique="3138">
                 <p>
                   <a id="CallingConv">
                     <a href="#CallingConv">
@@ -475,10 +476,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3167">
+              <div popover="" class="fsdocs-tip" id="3138">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>CallingConv</code>
+                  <b>
+                    CallingConv
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -512,7 +514,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3168" data-fsdocs-tip-unique="3168">
+              <code data-fsdocs-tip="3139" data-fsdocs-tip-unique="3139">
                 <p>
                   <a id="ReturnType">
                     <a href="#ReturnType">
@@ -521,10 +523,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3168">
+              <div popover="" class="fsdocs-tip" id="3139">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>ReturnType</code>
+                  <b>
+                    ReturnType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -635,9 +638,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

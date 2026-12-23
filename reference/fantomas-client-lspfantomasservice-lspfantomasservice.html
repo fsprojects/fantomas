@@ -421,7 +421,7 @@
               <code data-fsdocs-tip="239" data-fsdocs-tip-unique="239">
                 <p>
                   <a id="``.ctor``">
-                    <a href="#``.ctor``">
+                    <a href="../reference/fantomas-client-lspfantomasservice-lspfantomasservice-ctor-overloads.html#``.ctor``">
                       <code><span>LSPFantomasService<span>()</span></span></code>
                     </a>
                   </a>
@@ -429,8 +429,12 @@
               </code>
               <div popover="" class="fsdocs-tip" id="239">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>LSPFantomasService<span>()</span></span></code>
+                  <b>
+                    LSPFantomasService
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   <span>
@@ -476,22 +480,26 @@
             </details>
           </td>
         </tr>
-        <tr>
+        <tr class="fsdocs-overload-continued">
           <td class="fsdocs-member-usage">
             <div>
               <code data-fsdocs-tip="240" data-fsdocs-tip-unique="240">
                 <p>
-                  <a id="``.ctor``">
-                    <a href="#``.ctor``">
-                      <code><span>LSPFantomasService<span><span>(<span>log</span>)</span></span></span></code>
+                  <a id="``.ctor``-2">
+                    <a href="../reference/fantomas-client-lspfantomasservice-lspfantomasservice-ctor-overloads.html#``.ctor``-2">
+                      <code><span>LSPFantomasService<span><span>(<span><span class="fsdocs-usage-param">log</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="240">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>LSPFantomasService<span><span>(<span>log</span>)</span></span></span></code>
+                  <b>
+                    LSPFantomasService
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -514,6 +522,11 @@
                 </div>
               </div>
             </div>
+            <p>
+              <a href="../reference/fantomas-client-lspfantomasservice-lspfantomasservice-ctor-overloads.html" class="fsdocs-overload-link">
+                All overloads
+              </a>
+            </p>
           </td>
           <td class="fsdocs-member-xmldoc">
             <details>
@@ -649,9 +662,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

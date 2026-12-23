@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3707" data-fsdocs-tip-unique="3707">
+              <code data-fsdocs-tip="3596" data-fsdocs-tip-unique="3596">
                 <p>
                   <a id="NamePatPairField">
                     <a href="#NamePatPairField">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3707">
+              <div popover="" class="fsdocs-tip" id="3596">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NamePatPairField(<span>fieldName,&#32;equalsRange,&#32;range,&#32;pat,&#32;blockSeparator</span>)</span></code>
+                  <b>
+                    NamePatPairField
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -544,7 +545,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3708" data-fsdocs-tip-unique="3708">
+              <code data-fsdocs-tip="3597" data-fsdocs-tip-unique="3597">
                 <p>
                   <a id="FieldName">
                     <a href="#FieldName">
@@ -553,10 +554,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3708">
+              <div popover="" class="fsdocs-tip" id="3597">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.FieldName</span></code>
+                  <b>
+                    this.FieldName
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -605,7 +607,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3709" data-fsdocs-tip-unique="3709">
+              <code data-fsdocs-tip="3598" data-fsdocs-tip-unique="3598">
                 <p>
                   <a id="Pattern">
                     <a href="#Pattern">
@@ -614,10 +616,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3709">
+              <div popover="" class="fsdocs-tip" id="3598">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Pattern</span></code>
+                  <b>
+                    this.Pattern
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -666,7 +669,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3710" data-fsdocs-tip-unique="3710">
+              <code data-fsdocs-tip="3599" data-fsdocs-tip-unique="3599">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -675,10 +678,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3710">
+              <div popover="" class="fsdocs-tip" id="3599">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Range</span></code>
+                  <b>
+                    this.Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -809,9 +813,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

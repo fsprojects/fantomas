@@ -420,7 +420,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3233" data-fsdocs-tip-unique="3233">
+              <code data-fsdocs-tip="3200" data-fsdocs-tip-unique="3200">
                 <p>
                   <a id="DeclaringType">
                     <a href="#DeclaringType">
@@ -429,10 +429,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3233">
+              <div popover="" class="fsdocs-tip" id="3200">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>DeclaringType</code>
+                  <b>
+                    DeclaringType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -466,7 +467,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3234" data-fsdocs-tip-unique="3234">
+              <code data-fsdocs-tip="3201" data-fsdocs-tip-unique="3201">
                 <p>
                   <a id="FieldRef">
                     <a href="#FieldRef">
@@ -475,10 +476,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3234">
+              <div popover="" class="fsdocs-tip" id="3201">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>FieldRef</code>
+                  <b>
+                    FieldRef
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -534,7 +536,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3235" data-fsdocs-tip-unique="3235">
+              <code data-fsdocs-tip="3202" data-fsdocs-tip-unique="3202">
                 <p>
                   <a id="ActualType">
                     <a href="#ActualType">
@@ -543,10 +545,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3235">
+              <div popover="" class="fsdocs-tip" id="3202">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.ActualType</span></code>
+                  <b>
+                    this.ActualType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -580,7 +583,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3236" data-fsdocs-tip-unique="3236">
+              <code data-fsdocs-tip="3203" data-fsdocs-tip-unique="3203">
                 <p>
                   <a id="DeclaringTypeRef">
                     <a href="#DeclaringTypeRef">
@@ -589,10 +592,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3236">
+              <div popover="" class="fsdocs-tip" id="3203">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.DeclaringTypeRef</span></code>
+                  <b>
+                    this.DeclaringTypeRef
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -626,7 +630,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3237" data-fsdocs-tip-unique="3237">
+              <code data-fsdocs-tip="3204" data-fsdocs-tip-unique="3204">
                 <p>
                   <a id="FormalType">
                     <a href="#FormalType">
@@ -635,10 +639,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3237">
+              <div popover="" class="fsdocs-tip" id="3204">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.FormalType</span></code>
+                  <b>
+                    this.FormalType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -672,7 +677,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3238" data-fsdocs-tip-unique="3238">
+              <code data-fsdocs-tip="3205" data-fsdocs-tip-unique="3205">
                 <p>
                   <a id="Name">
                     <a href="#Name">
@@ -681,10 +686,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3238">
+              <div popover="" class="fsdocs-tip" id="3205">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Name</span></code>
+                  <b>
+                    this.Name
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -800,9 +806,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

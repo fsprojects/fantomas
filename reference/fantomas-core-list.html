@@ -400,15 +400,16 @@
                 <p>
                   <a id="chooseState">
                     <a href="#chooseState">
-                      <code><span>chooseState&#32;<span>f&#32;state&#32;l</span></span></code>
+                      <code><span>chooseState&#32;<span><span><span class="fsdocs-usage-param">f</span></span>&#32;<span><span class="fsdocs-usage-param">state</span></span>&#32;<span><span class="fsdocs-usage-param">l</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="23">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>chooseState&#32;<span>f&#32;state&#32;l</span></span></code>
+                  <b>
+                    chooseState
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -503,15 +504,16 @@
                 <p>
                   <a id="cutOffLast">
                     <a href="#cutOffLast">
-                      <code><span>cutOffLast&#32;<span>arg1</span></span></code>
+                      <code><span>cutOffLast&#32;<span><span><span class="fsdocs-usage-param">arg0</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="24">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>cutOffLast&#32;<span>arg1</span></span></code>
+                  <b>
+                    cutOffLast
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -589,15 +591,16 @@
                 <p>
                   <a id="foldWithLast">
                     <a href="#foldWithLast">
-                      <code><span>foldWithLast&#32;<span>f&#32;g&#32;initialState&#32;items</span></span></code>
+                      <code><span>foldWithLast&#32;<span><span><span class="fsdocs-usage-param">f</span></span>&#32;<span><span class="fsdocs-usage-param">g</span></span>&#32;<span><span class="fsdocs-usage-param">initialState</span></span>&#32;<span><span class="fsdocs-usage-param">items</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="25">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>foldWithLast&#32;<span>f&#32;g&#32;initialState&#32;items</span></span></code>
+                  <b>
+                    foldWithLast
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -723,15 +726,16 @@
                 <p>
                   <a id="isNotEmpty">
                     <a href="#isNotEmpty">
-                      <code><span>isNotEmpty&#32;<span>l</span></span></code>
+                      <code><span>isNotEmpty&#32;<span><span><span class="fsdocs-usage-param">l</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="26">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>isNotEmpty&#32;<span>l</span></span></code>
+                  <b>
+                    isNotEmpty
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -794,15 +798,16 @@
                 <p>
                   <a id="mapWithLast">
                     <a href="#mapWithLast">
-                      <code><span>mapWithLast&#32;<span>f&#32;g&#32;xs</span></span></code>
+                      <code><span>mapWithLast&#32;<span><span><span class="fsdocs-usage-param">f</span></span>&#32;<span><span class="fsdocs-usage-param">g</span></span>&#32;<span><span class="fsdocs-usage-param">xs</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="27">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>mapWithLast&#32;<span>f&#32;g&#32;xs</span></span></code>
+                  <b>
+                    mapWithLast
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -904,8 +909,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="28">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>moreThanOne&#32;<span></span></span></code>
+                  <b>
+                    moreThanOne
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -946,15 +952,16 @@
                 <p>
                   <a id="partitionWhile">
                     <a href="#partitionWhile">
-                      <code><span>partitionWhile&#32;<span>f&#32;xs</span></span></code>
+                      <code><span>partitionWhile&#32;<span><span><span class="fsdocs-usage-param">f</span></span>&#32;<span><span class="fsdocs-usage-param">xs</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="29">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>partitionWhile&#32;<span>f&#32;xs</span></span></code>
+                  <b>
+                    partitionWhile
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -1110,9 +1117,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

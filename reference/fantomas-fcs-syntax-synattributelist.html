@@ -404,7 +404,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3772" data-fsdocs-tip-unique="3772">
+              <code data-fsdocs-tip="3659" data-fsdocs-tip-unique="3659">
                 <p>
                   <a id="Attributes">
                     <a href="#Attributes">
@@ -413,10 +413,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3772">
+              <div popover="" class="fsdocs-tip" id="3659">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Attributes</code>
+                  <b>
+                    Attributes
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -459,7 +460,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3773" data-fsdocs-tip-unique="3773">
+              <code data-fsdocs-tip="3660" data-fsdocs-tip-unique="3660">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -468,10 +469,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3773">
+              <div popover="" class="fsdocs-tip" id="3660">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Range</code>
+                  <b>
+                    Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -591,9 +593,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

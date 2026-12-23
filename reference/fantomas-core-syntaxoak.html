@@ -6606,15 +6606,16 @@
                 <p>
                   <a id="combineRanges">
                     <a href="#combineRanges">
-                      <code><span>combineRanges&#32;<span>ranges</span></span></code>
+                      <code><span>combineRanges&#32;<span><span><span class="fsdocs-usage-param">ranges</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="55">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>combineRanges&#32;<span>ranges</span></span></code>
+                  <b>
+                    combineRanges
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -6674,15 +6675,16 @@
                 <p>
                   <a id="membersAroundWith">
                     <a href="#membersAroundWith">
-                      <code><span>membersAroundWith&#32;<span>withKeyword&#32;members</span></span></code>
+                      <code><span>membersAroundWith&#32;<span><span><span class="fsdocs-usage-param">withKeyword</span></span>&#32;<span><span class="fsdocs-usage-param">members</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="56">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>membersAroundWith&#32;<span>withKeyword&#32;members</span></span></code>
+                  <b>
+                    membersAroundWith
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -6775,15 +6777,16 @@
                 <p>
                   <a id="noa">
                     <a href="#noa">
-                      <code><span>noa&#32;<span>n</span></span></code>
+                      <code><span>noa&#32;<span><span><span class="fsdocs-usage-param">n</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="57">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>noa&#32;<span>n</span></span></code>
+                  <b>
+                    noa
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -6846,15 +6849,16 @@
                 <p>
                   <a id="nodeRange">
                     <a href="#nodeRange">
-                      <code><span>nodeRange&#32;<span>n</span></span></code>
+                      <code><span>nodeRange&#32;<span><span><span class="fsdocs-usage-param">n</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="58">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>nodeRange&#32;<span>n</span></span></code>
+                  <b>
+                    nodeRange
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -6914,15 +6918,16 @@
                 <p>
                   <a id="nodes">
                     <a href="#nodes">
-                      <code><span>nodes&#32;<span>ns</span></span></code>
+                      <code><span>nodes&#32;<span><span><span class="fsdocs-usage-param">ns</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="59">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>nodes&#32;<span>ns</span></span></code>
+                  <b>
+                    nodes
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -8052,9 +8057,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

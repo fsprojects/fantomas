@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="262" data-fsdocs-tip-unique="262">
+              <code>
                 <p>
                   <a id="GlobalTool">
                     <a href="#GlobalTool">
@@ -428,14 +428,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="262">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>GlobalTool</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -456,7 +448,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="263" data-fsdocs-tip-unique="263">
+              <code data-fsdocs-tip="261" data-fsdocs-tip-unique="261">
                 <p>
                   <a id="LocalTool">
                     <a href="#LocalTool">
@@ -465,10 +457,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="263">
+              <div popover="" class="fsdocs-tip" id="261">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>LocalTool&#32;workingDirectory</span></code>
+                  <b>
+                    LocalTool
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -510,7 +503,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="264" data-fsdocs-tip-unique="264">
+              <code data-fsdocs-tip="262" data-fsdocs-tip-unique="262">
                 <p>
                   <a id="ToolOnPath">
                     <a href="#ToolOnPath">
@@ -519,10 +512,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="264">
+              <div popover="" class="fsdocs-tip" id="262">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ToolOnPath&#32;executableFile</span></code>
+                  <b>
+                    ToolOnPath
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -642,9 +636,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

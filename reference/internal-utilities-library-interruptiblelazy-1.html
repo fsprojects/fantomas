@@ -406,19 +406,23 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4390" data-fsdocs-tip-unique="4390">
+              <code data-fsdocs-tip="4209" data-fsdocs-tip-unique="4209">
                 <p>
                   <a id="``.ctor``">
                     <a href="#``.ctor``">
-                      <code><span>InterruptibleLazy<span><span>(<span>valueFactory</span>)</span></span></span></code>
+                      <code><span>InterruptibleLazy<span><span>(<span><span class="fsdocs-usage-param">valueFactory</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4390">
+              <div popover="" class="fsdocs-tip" id="4209">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>InterruptibleLazy<span><span>(<span>valueFactory</span>)</span></span></span></code>
+                  <b>
+                    InterruptibleLazy
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -494,19 +498,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4391" data-fsdocs-tip-unique="4391">
+              <code data-fsdocs-tip="4210" data-fsdocs-tip-unique="4210">
                 <p>
                   <a id="Force">
                     <a href="#Force">
-                      <code><span>this.Force</span></code>
+                      <code><span>this.Force<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4391">
+              <div popover="" class="fsdocs-tip" id="4210">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Force</span></code>
+                  <b>
+                    this.Force
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -540,7 +545,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4392" data-fsdocs-tip-unique="4392">
+              <code data-fsdocs-tip="4211" data-fsdocs-tip-unique="4211">
                 <p>
                   <a id="IsValueCreated">
                     <a href="#IsValueCreated">
@@ -549,10 +554,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4392">
+              <div popover="" class="fsdocs-tip" id="4211">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.IsValueCreated</span></code>
+                  <b>
+                    this.IsValueCreated
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -586,7 +592,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4393" data-fsdocs-tip-unique="4393">
+              <code data-fsdocs-tip="4212" data-fsdocs-tip-unique="4212">
                 <p>
                   <a id="Value">
                     <a href="#Value">
@@ -595,10 +601,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4393">
+              <div popover="" class="fsdocs-tip" id="4212">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Value</span></code>
+                  <b>
+                    this.Value
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -652,19 +659,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4394" data-fsdocs-tip-unique="4394">
+              <code data-fsdocs-tip="4213" data-fsdocs-tip-unique="4213">
                 <p>
                   <a id="FromValue">
                     <a href="#FromValue">
-                      <code><span>InterruptibleLazy.FromValue<span><span>(<span>value</span>)</span></span></span></code>
+                      <code><span>InterruptibleLazy.FromValue<span><span>(<span><span class="fsdocs-usage-param">value</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4394">
+              <div popover="" class="fsdocs-tip" id="4213">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>InterruptibleLazy.FromValue<span><span>(<span>value</span>)</span></span></span></code>
+                  <b>
+                    InterruptibleLazy.FromValue
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -809,9 +817,9 @@ body:has(#content [data-fsdocs-heading="4"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

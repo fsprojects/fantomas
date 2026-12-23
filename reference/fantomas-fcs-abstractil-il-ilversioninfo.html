@@ -423,7 +423,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3544" data-fsdocs-tip-unique="3544">
+              <code data-fsdocs-tip="3456" data-fsdocs-tip-unique="3456">
                 <p>
                   <a id="Build">
                     <a href="#Build">
@@ -432,10 +432,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3544">
+              <div popover="" class="fsdocs-tip" id="3456">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Build</code>
+                  <b>
+                    Build
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -469,7 +470,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3545" data-fsdocs-tip-unique="3545">
+              <code data-fsdocs-tip="3457" data-fsdocs-tip-unique="3457">
                 <p>
                   <a id="Major">
                     <a href="#Major">
@@ -478,10 +479,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3545">
+              <div popover="" class="fsdocs-tip" id="3457">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Major</code>
+                  <b>
+                    Major
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -515,7 +517,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3546" data-fsdocs-tip-unique="3546">
+              <code data-fsdocs-tip="3458" data-fsdocs-tip-unique="3458">
                 <p>
                   <a id="Minor">
                     <a href="#Minor">
@@ -524,10 +526,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3546">
+              <div popover="" class="fsdocs-tip" id="3458">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Minor</code>
+                  <b>
+                    Minor
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -561,7 +564,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3547" data-fsdocs-tip-unique="3547">
+              <code data-fsdocs-tip="3459" data-fsdocs-tip-unique="3459">
                 <p>
                   <a id="Revision">
                     <a href="#Revision">
@@ -570,10 +573,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3547">
+              <div popover="" class="fsdocs-tip" id="3459">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Revision</code>
+                  <b>
+                    Revision
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -628,19 +632,23 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3548" data-fsdocs-tip-unique="3548">
+              <code data-fsdocs-tip="3460" data-fsdocs-tip-unique="3460">
                 <p>
                   <a id="``.ctor``">
                     <a href="#``.ctor``">
-                      <code><span>ILVersionInfo<span><span>(<span>major,&#32;minor,&#32;build,&#32;revision</span>)</span></span></span></code>
+                      <code><span>ILVersionInfo<span><span>(<span><span class="fsdocs-usage-param">major,</span>&#32;<span class="fsdocs-usage-param">minor,</span>&#32;<span class="fsdocs-usage-param">build,</span>&#32;<span class="fsdocs-usage-param">revision</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3548">
+              <div popover="" class="fsdocs-tip" id="3460">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILVersionInfo<span><span>(<span>major,&#32;minor,&#32;build,&#32;revision</span>)</span></span></span></code>
+                  <b>
+                    ILVersionInfo
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -827,9 +835,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

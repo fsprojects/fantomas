@@ -408,7 +408,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3677" data-fsdocs-tip-unique="3677">
+              <code>
                 <p>
                   <a id="NoneAtDo">
                     <a href="#NoneAtDo">
@@ -417,14 +417,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3677">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NoneAtDo</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -445,7 +437,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3678" data-fsdocs-tip-unique="3678">
+              <code>
                 <p>
                   <a id="NoneAtInvisible">
                     <a href="#NoneAtInvisible">
@@ -454,14 +446,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3678">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NoneAtInvisible</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -482,7 +466,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3679" data-fsdocs-tip-unique="3679">
+              <code>
                 <p>
                   <a id="NoneAtLet">
                     <a href="#NoneAtLet">
@@ -491,14 +475,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3679">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NoneAtLet</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -519,7 +495,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3680" data-fsdocs-tip-unique="3680">
+              <code>
                 <p>
                   <a id="NoneAtSticky">
                     <a href="#NoneAtSticky">
@@ -528,14 +504,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3680">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NoneAtSticky</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -556,7 +524,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3681" data-fsdocs-tip-unique="3681">
+              <code data-fsdocs-tip="3582" data-fsdocs-tip-unique="3582">
                 <p>
                   <a id="Yes">
                     <a href="#Yes">
@@ -565,10 +533,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3681">
+              <div popover="" class="fsdocs-tip" id="3582">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Yes&#32;range</span></code>
+                  <b>
+                    Yes
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -633,19 +602,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3682" data-fsdocs-tip-unique="3682">
+              <code data-fsdocs-tip="3583" data-fsdocs-tip-unique="3583">
                 <p>
                   <a id="Combine">
                     <a href="#Combine">
-                      <code><span>this.Combine</span></code>
+                      <code><span>this.Combine<span><span>(<span><span class="fsdocs-usage-param">y</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3682">
+              <div popover="" class="fsdocs-tip" id="3583">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Combine</span></code>
+                  <b>
+                    this.Combine
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -783,9 +753,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

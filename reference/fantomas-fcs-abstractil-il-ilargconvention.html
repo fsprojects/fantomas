@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3095" data-fsdocs-tip-unique="3095">
+              <code>
                 <p>
                   <a id="CDecl">
                     <a href="#CDecl">
@@ -428,14 +428,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3095">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>CDecl</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -456,7 +448,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3096" data-fsdocs-tip-unique="3096">
+              <code>
                 <p>
                   <a id="Default">
                     <a href="#Default">
@@ -465,14 +457,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3096">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Default</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -493,7 +477,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3097" data-fsdocs-tip-unique="3097">
+              <code>
                 <p>
                   <a id="FastCall">
                     <a href="#FastCall">
@@ -502,14 +486,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3097">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>FastCall</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -530,7 +506,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3098" data-fsdocs-tip-unique="3098">
+              <code>
                 <p>
                   <a id="StdCall">
                     <a href="#StdCall">
@@ -539,14 +515,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3098">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>StdCall</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -567,7 +535,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3099" data-fsdocs-tip-unique="3099">
+              <code>
                 <p>
                   <a id="ThisCall">
                     <a href="#ThisCall">
@@ -576,14 +544,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3099">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ThisCall</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -604,7 +564,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3100" data-fsdocs-tip-unique="3100">
+              <code>
                 <p>
                   <a id="VarArg">
                     <a href="#VarArg">
@@ -613,14 +573,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3100">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>VarArg</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -719,9 +671,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

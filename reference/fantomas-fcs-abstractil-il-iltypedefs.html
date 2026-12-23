@@ -420,19 +420,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3525" data-fsdocs-tip-unique="3525">
+              <code data-fsdocs-tip="3439" data-fsdocs-tip-unique="3439">
                 <p>
                   <a id="CreateDictionary">
                     <a href="#CreateDictionary">
-                      <code><span>this.CreateDictionary</span></code>
+                      <code><span>this.CreateDictionary<span><span>(<span><span class="fsdocs-usage-param">arg0</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3525">
+              <div popover="" class="fsdocs-tip" id="3439">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CreateDictionary</span></code>
+                  <b>
+                    this.CreateDictionary
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -491,19 +492,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3526" data-fsdocs-tip-unique="3526">
+              <code data-fsdocs-tip="3440" data-fsdocs-tip-unique="3440">
                 <p>
                   <a id="GetArray">
                     <a href="#GetArray">
-                      <code><span>this.GetArray</span></code>
+                      <code><span>this.GetArray<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3526">
+              <div popover="" class="fsdocs-tip" id="3440">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.GetArray</span></code>
+                  <b>
+                    this.GetArray
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -537,19 +539,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3527" data-fsdocs-tip-unique="3527">
+              <code data-fsdocs-tip="3441" data-fsdocs-tip-unique="3441">
                 <p>
                   <a id="GetDictionary">
                     <a href="#GetDictionary">
-                      <code><span>this.GetDictionary</span></code>
+                      <code><span>this.GetDictionary<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3527">
+              <div popover="" class="fsdocs-tip" id="3441">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.GetDictionary</span></code>
+                  <b>
+                    this.GetDictionary
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -665,9 +668,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

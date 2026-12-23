@@ -423,15 +423,16 @@
                 <p>
                   <a id="ClearCache">
                     <a href="#ClearCache">
-                      <code><span>this.ClearCache</span></code>
+                      <code><span>this.ClearCache<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="215">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.ClearCache</span></code>
+                  <b>
+                    this.ClearCache
+                  </b>
                   <br/>
                   <br/>
                   Modifiers: 
@@ -469,15 +470,16 @@
                 <p>
                   <a id="ConfigurationAsync">
                     <a href="#ConfigurationAsync">
-                      <code><span>this.ConfigurationAsync</span></code>
+                      <code><span>this.ConfigurationAsync<span><span>(<span><span class="fsdocs-usage-param">filePath,</span>&#32;<span class="fsdocs-usage-param">?cancellationToken</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="216">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.ConfigurationAsync</span></code>
+                  <b>
+                    this.ConfigurationAsync
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -563,8 +565,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="217">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.ConfigurationWarnings</span></code>
+                  <b>
+                    this.ConfigurationWarnings
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -642,15 +645,16 @@
                 <p>
                   <a id="FormatDocumentAsync">
                     <a href="#FormatDocumentAsync">
-                      <code><span>this.FormatDocumentAsync</span></code>
+                      <code><span>this.FormatDocumentAsync<span><span>(<span><span class="fsdocs-usage-param">arg0,</span>&#32;<span class="fsdocs-usage-param">?cancellationToken</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="218">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.FormatDocumentAsync</span></code>
+                  <b>
+                    this.FormatDocumentAsync
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -729,15 +733,16 @@
                 <p>
                   <a id="FormatSelectionAsync">
                     <a href="#FormatSelectionAsync">
-                      <code><span>this.FormatSelectionAsync</span></code>
+                      <code><span>this.FormatSelectionAsync<span><span>(<span><span class="fsdocs-usage-param">arg0,</span>&#32;<span class="fsdocs-usage-param">?cancellationToken</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="219">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.FormatSelectionAsync</span></code>
+                  <b>
+                    this.FormatSelectionAsync
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -816,15 +821,16 @@
                 <p>
                   <a id="VersionAsync">
                     <a href="#VersionAsync">
-                      <code><span>this.VersionAsync</span></code>
+                      <code><span>this.VersionAsync<span><span>(<span><span class="fsdocs-usage-param">filePath,</span>&#32;<span class="fsdocs-usage-param">?cancellationToken</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="220">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.VersionAsync</span></code>
+                  <b>
+                    this.VersionAsync
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -973,9 +979,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

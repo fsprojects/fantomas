@@ -416,7 +416,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="371" data-fsdocs-tip-unique="371">
+              <code data-fsdocs-tip="369" data-fsdocs-tip-unique="369">
                 <p>
                   <a id="DotApplication">
                     <a href="#DotApplication">
@@ -425,10 +425,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="371">
+              <div popover="" class="fsdocs-tip" id="369">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DotApplication(<span>dot,&#32;expr,&#32;call</span>)</span></code>
+                  <b>
+                    DotApplication
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -509,7 +510,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="372" data-fsdocs-tip-unique="372">
+              <code data-fsdocs-tip="370" data-fsdocs-tip-unique="370">
                 <p>
                   <a id="DotIndex">
                     <a href="#DotIndex">
@@ -518,10 +519,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="372">
+              <div popover="" class="fsdocs-tip" id="370">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DotIndex(<span>dot,&#32;indexExpr</span>)</span></code>
+                  <b>
+                    DotIndex
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -594,7 +596,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="373" data-fsdocs-tip-unique="373">
+              <code data-fsdocs-tip="371" data-fsdocs-tip-unique="371">
                 <p>
                   <a id="DotMember">
                     <a href="#DotMember">
@@ -603,10 +605,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="373">
+              <div popover="" class="fsdocs-tip" id="371">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DotMember(<span>dot,&#32;expr</span>)</span></code>
+                  <b>
+                    DotMember
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -752,9 +755,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

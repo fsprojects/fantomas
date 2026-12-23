@@ -413,7 +413,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3154" data-fsdocs-tip-unique="3154">
+              <code data-fsdocs-tip="3125" data-fsdocs-tip-unique="3125">
                 <p>
                   <a id="CustomAttrs">
                     <a href="#CustomAttrs">
@@ -422,10 +422,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3154">
+              <div popover="" class="fsdocs-tip" id="3125">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CustomAttrs</span></code>
+                  <b>
+                    this.CustomAttrs
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -459,19 +460,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3155" data-fsdocs-tip-unique="3155">
+              <code data-fsdocs-tip="3126" data-fsdocs-tip-unique="3126">
                 <p>
                   <a id="HasWellKnownAttribute">
                     <a href="#HasWellKnownAttribute">
-                      <code><span>this.HasWellKnownAttribute</span></code>
+                      <code><span>this.HasWellKnownAttribute<span><span>(<span><span class="fsdocs-usage-param">flag,</span>&#32;<span class="fsdocs-usage-param">compute</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3155">
+              <div popover="" class="fsdocs-tip" id="3126">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.HasWellKnownAttribute</span></code>
+                  <b>
+                    this.HasWellKnownAttribute
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -563,19 +565,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3156" data-fsdocs-tip-unique="3156">
+              <code data-fsdocs-tip="3127" data-fsdocs-tip-unique="3127">
                 <p>
                   <a id="CreateGiven">
                     <a href="#CreateGiven">
-                      <code><span>ILAttributesStored.CreateGiven<span><span>(<span>attrs</span>)</span></span></span></code>
+                      <code><span>ILAttributesStored.CreateGiven<span><span>(<span><span class="fsdocs-usage-param">attrs</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3156">
+              <div popover="" class="fsdocs-tip" id="3127">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILAttributesStored.CreateGiven<span><span>(<span>attrs</span>)</span></span></span></code>
+                  <b>
+                    ILAttributesStored.CreateGiven
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -631,19 +634,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3157" data-fsdocs-tip-unique="3157">
+              <code data-fsdocs-tip="3128" data-fsdocs-tip-unique="3128">
                 <p>
                   <a id="CreateReader">
                     <a href="#CreateReader">
-                      <code><span>ILAttributesStored.CreateReader<span><span>(<span>idx,&#32;f</span>)</span></span></span></code>
+                      <code><span>ILAttributesStored.CreateReader<span><span>(<span><span class="fsdocs-usage-param">idx,</span>&#32;<span class="fsdocs-usage-param">f</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3157">
+              <div popover="" class="fsdocs-tip" id="3128">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILAttributesStored.CreateReader<span><span>(<span>idx,&#32;f</span>)</span></span></span></code>
+                  <b>
+                    ILAttributesStored.CreateReader
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -796,9 +800,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

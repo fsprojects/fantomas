@@ -416,7 +416,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3984" data-fsdocs-tip-unique="3984">
+              <code>
                 <p>
                   <a id="AnonModule">
                     <a href="#AnonModule">
@@ -425,14 +425,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3984">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>AnonModule</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -453,7 +445,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3985" data-fsdocs-tip-unique="3985">
+              <code>
                 <p>
                   <a id="DeclaredNamespace">
                     <a href="#DeclaredNamespace">
@@ -462,14 +454,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3985">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DeclaredNamespace</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -490,7 +474,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3986" data-fsdocs-tip-unique="3986">
+              <code>
                 <p>
                   <a id="GlobalNamespace">
                     <a href="#GlobalNamespace">
@@ -499,14 +483,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3986">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>GlobalNamespace</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -527,7 +503,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3987" data-fsdocs-tip-unique="3987">
+              <code>
                 <p>
                   <a id="NamedModule">
                     <a href="#NamedModule">
@@ -536,14 +512,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3987">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NamedModule</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -587,7 +555,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3988" data-fsdocs-tip-unique="3988">
+              <code data-fsdocs-tip="3859" data-fsdocs-tip-unique="3859">
                 <p>
                   <a id="IsModule">
                     <a href="#IsModule">
@@ -596,10 +564,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3988">
+              <div popover="" class="fsdocs-tip" id="3859">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.IsModule</span></code>
+                  <b>
+                    this.IsModule
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -730,9 +699,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

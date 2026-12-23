@@ -416,7 +416,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="275" data-fsdocs-tip-unique="275">
+              <code data-fsdocs-tip="273" data-fsdocs-tip-unique="273">
                 <p>
                   <a id="ConfigurationWarnings">
                     <a href="#ConfigurationWarnings">
@@ -425,10 +425,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="275">
+              <div popover="" class="fsdocs-tip" id="273">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>ConfigurationWarnings</code>
+                  <b>
+                    ConfigurationWarnings
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -477,7 +478,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="276" data-fsdocs-tip-unique="276">
+              <code data-fsdocs-tip="274" data-fsdocs-tip-unique="274">
                 <p>
                   <a id="Process">
                     <a href="#Process">
@@ -486,10 +487,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="276">
+              <div popover="" class="fsdocs-tip" id="274">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Process</code>
+                  <b>
+                    Process
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -523,7 +525,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="277" data-fsdocs-tip-unique="277">
+              <code data-fsdocs-tip="275" data-fsdocs-tip-unique="275">
                 <p>
                   <a id="RpcClient">
                     <a href="#RpcClient">
@@ -532,10 +534,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="277">
+              <div popover="" class="fsdocs-tip" id="275">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>RpcClient</code>
+                  <b>
+                    RpcClient
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -569,7 +572,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="278" data-fsdocs-tip-unique="278">
+              <code data-fsdocs-tip="276" data-fsdocs-tip-unique="276">
                 <p>
                   <a id="StartInfo">
                     <a href="#StartInfo">
@@ -578,10 +581,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="278">
+              <div popover="" class="fsdocs-tip" id="276">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>StartInfo</code>
+                  <b>
+                    StartInfo
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -692,9 +696,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

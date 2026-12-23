@@ -434,7 +434,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3397" data-fsdocs-tip-unique="3397">
+              <code data-fsdocs-tip="3321" data-fsdocs-tip-unique="3321">
                 <p>
                   <a id="Access">
                     <a href="#Access">
@@ -443,10 +443,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3397">
+              <div popover="" class="fsdocs-tip" id="3321">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Access</code>
+                  <b>
+                    Access
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -480,7 +481,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3398" data-fsdocs-tip-unique="3398">
+              <code data-fsdocs-tip="3322" data-fsdocs-tip-unique="3322">
                 <p>
                   <a id="CustomAttrsStored">
                     <a href="#CustomAttrsStored">
@@ -489,10 +490,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3398">
+              <div popover="" class="fsdocs-tip" id="3322">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>CustomAttrsStored</code>
+                  <b>
+                    CustomAttrsStored
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -526,7 +528,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3399" data-fsdocs-tip-unique="3399">
+              <code data-fsdocs-tip="3323" data-fsdocs-tip-unique="3323">
                 <p>
                   <a id="MetadataIndex">
                     <a href="#MetadataIndex">
@@ -535,10 +537,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3399">
+              <div popover="" class="fsdocs-tip" id="3323">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>MetadataIndex</code>
+                  <b>
+                    MetadataIndex
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -572,7 +575,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3400" data-fsdocs-tip-unique="3400">
+              <code data-fsdocs-tip="3324" data-fsdocs-tip-unique="3324">
                 <p>
                   <a id="Name">
                     <a href="#Name">
@@ -581,10 +584,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3400">
+              <div popover="" class="fsdocs-tip" id="3324">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Name</code>
+                  <b>
+                    Name
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -618,7 +622,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3401" data-fsdocs-tip-unique="3401">
+              <code data-fsdocs-tip="3325" data-fsdocs-tip-unique="3325">
                 <p>
                   <a id="Nested">
                     <a href="#Nested">
@@ -627,10 +631,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3401">
+              <div popover="" class="fsdocs-tip" id="3325">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Nested</code>
+                  <b>
+                    Nested
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -686,7 +691,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3402" data-fsdocs-tip-unique="3402">
+              <code data-fsdocs-tip="3326" data-fsdocs-tip-unique="3326">
                 <p>
                   <a id="CustomAttrs">
                     <a href="#CustomAttrs">
@@ -695,10 +700,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3402">
+              <div popover="" class="fsdocs-tip" id="3326">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CustomAttrs</span></code>
+                  <b>
+                    this.CustomAttrs
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -814,9 +820,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

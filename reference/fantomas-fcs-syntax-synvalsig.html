@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4135" data-fsdocs-tip-unique="4135">
+              <code data-fsdocs-tip="3994" data-fsdocs-tip-unique="3994">
                 <p>
                   <a id="SynValSig">
                     <a href="#SynValSig">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4135">
+              <div popover="" class="fsdocs-tip" id="3994">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SynValSig(<span>attributes,&#32;ident,&#32;explicitTypeParams,&#32;synType,&#32;arity,&#32;isInline,&#32;isMutable,&#32;xmlDoc,&#32;accessibility,&#32;synExpr,&#32;range,&#32;trivia</span>)</span></code>
+                  <b>
+                    SynValSig
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -656,7 +657,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4136" data-fsdocs-tip-unique="4136">
+              <code data-fsdocs-tip="3995" data-fsdocs-tip-unique="3995">
                 <p>
                   <a id="RangeOfId">
                     <a href="#RangeOfId">
@@ -665,10 +666,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4136">
+              <div popover="" class="fsdocs-tip" id="3995">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.RangeOfId</span></code>
+                  <b>
+                    this.RangeOfId
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -702,7 +704,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4137" data-fsdocs-tip-unique="4137">
+              <code data-fsdocs-tip="3996" data-fsdocs-tip-unique="3996">
                 <p>
                   <a id="SynInfo">
                     <a href="#SynInfo">
@@ -711,10 +713,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4137">
+              <div popover="" class="fsdocs-tip" id="3996">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.SynInfo</span></code>
+                  <b>
+                    this.SynInfo
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -748,7 +751,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4138" data-fsdocs-tip-unique="4138">
+              <code data-fsdocs-tip="3997" data-fsdocs-tip-unique="3997">
                 <p>
                   <a id="SynType">
                     <a href="#SynType">
@@ -757,10 +760,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4138">
+              <div popover="" class="fsdocs-tip" id="3997">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.SynType</span></code>
+                  <b>
+                    this.SynType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -876,9 +880,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

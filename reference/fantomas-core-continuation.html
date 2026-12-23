@@ -400,15 +400,16 @@
                 <p>
                   <a id="sequence">
                     <a href="#sequence">
-                      <code><span>Continuation.sequence&#32;<span>recursions&#32;finalContinuation</span></span></code>
+                      <code><span>Continuation.sequence&#32;<span><span><span class="fsdocs-usage-param">recursions</span></span>&#32;<span><span class="fsdocs-usage-param">finalContinuation</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="22">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Continuation.sequence&#32;<span>recursions&#32;finalContinuation</span></span></code>
+                  <b>
+                    Continuation.sequence
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -583,9 +584,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

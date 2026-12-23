@@ -406,19 +406,23 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4386" data-fsdocs-tip-unique="4386">
+              <code data-fsdocs-tip="4205" data-fsdocs-tip-unique="4205">
                 <p>
                   <a id="``.ctor``">
                     <a href="#``.ctor``">
-                      <code><span>DelayInitArrayMap<span><span>(<span>f</span>)</span></span></span></code>
+                      <code><span>DelayInitArrayMap<span><span>(<span><span class="fsdocs-usage-param">f</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4386">
+              <div popover="" class="fsdocs-tip" id="4205">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DelayInitArrayMap<span><span>(<span>f</span>)</span></span></span></code>
+                  <b>
+                    DelayInitArrayMap
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -494,19 +498,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4387" data-fsdocs-tip-unique="4387">
+              <code data-fsdocs-tip="4206" data-fsdocs-tip-unique="4206">
                 <p>
                   <a id="CreateDictionary">
                     <a href="#CreateDictionary">
-                      <code><span>this.CreateDictionary</span></code>
+                      <code><span>this.CreateDictionary<span><span>(<span><span class="fsdocs-usage-param">arg0</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4387">
+              <div popover="" class="fsdocs-tip" id="4206">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CreateDictionary</span></code>
+                  <b>
+                    this.CreateDictionary
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -565,19 +570,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4388" data-fsdocs-tip-unique="4388">
+              <code data-fsdocs-tip="4207" data-fsdocs-tip-unique="4207">
                 <p>
                   <a id="GetArray">
                     <a href="#GetArray">
-                      <code><span>this.GetArray</span></code>
+                      <code><span>this.GetArray<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4388">
+              <div popover="" class="fsdocs-tip" id="4207">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.GetArray</span></code>
+                  <b>
+                    this.GetArray
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -611,19 +617,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4389" data-fsdocs-tip-unique="4389">
+              <code data-fsdocs-tip="4208" data-fsdocs-tip-unique="4208">
                 <p>
                   <a id="GetDictionary">
                     <a href="#GetDictionary">
-                      <code><span>this.GetDictionary</span></code>
+                      <code><span>this.GetDictionary<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4389">
+              <div popover="" class="fsdocs-tip" id="4208">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.GetDictionary</span></code>
+                  <b>
+                    this.GetDictionary
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -739,9 +746,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

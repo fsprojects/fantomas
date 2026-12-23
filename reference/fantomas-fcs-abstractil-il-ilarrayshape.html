@@ -423,7 +423,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3101" data-fsdocs-tip-unique="3101">
+              <code data-fsdocs-tip="3073" data-fsdocs-tip-unique="3073">
                 <p>
                   <a id="Rank">
                     <a href="#Rank">
@@ -432,10 +432,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3101">
+              <div popover="" class="fsdocs-tip" id="3073">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Rank</span></code>
+                  <b>
+                    this.Rank
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -489,19 +490,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3102" data-fsdocs-tip-unique="3102">
+              <code data-fsdocs-tip="3074" data-fsdocs-tip-unique="3074">
                 <p>
                   <a id="FromRank">
                     <a href="#FromRank">
-                      <code><span>ILArrayShape.FromRank<span><span>(<span>arg1</span>)</span></span></span></code>
+                      <code><span>ILArrayShape.FromRank<span><span>(<span><span class="fsdocs-usage-param">arg0</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3102">
+              <div popover="" class="fsdocs-tip" id="3074">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILArrayShape.FromRank<span><span>(<span>arg1</span>)</span></span></span></code>
+                  <b>
+                    ILArrayShape.FromRank
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -557,7 +559,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3103" data-fsdocs-tip-unique="3103">
+              <code data-fsdocs-tip="3075" data-fsdocs-tip-unique="3075">
                 <p>
                   <a id="SingleDimensional">
                     <a href="#SingleDimensional">
@@ -566,10 +568,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3103">
+              <div popover="" class="fsdocs-tip" id="3075">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILArrayShape.SingleDimensional</span></code>
+                  <b>
+                    ILArrayShape.SingleDimensional
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -699,9 +702,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

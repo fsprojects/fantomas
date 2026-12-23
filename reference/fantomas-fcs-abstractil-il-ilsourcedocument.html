@@ -414,7 +414,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3452" data-fsdocs-tip-unique="3452">
+              <code data-fsdocs-tip="3374" data-fsdocs-tip-unique="3374">
                 <p>
                   <a id="DocumentType">
                     <a href="#DocumentType">
@@ -423,10 +423,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3452">
+              <div popover="" class="fsdocs-tip" id="3374">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.DocumentType</span></code>
+                  <b>
+                    this.DocumentType
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -460,7 +461,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3453" data-fsdocs-tip-unique="3453">
+              <code data-fsdocs-tip="3375" data-fsdocs-tip-unique="3375">
                 <p>
                   <a id="File">
                     <a href="#File">
@@ -469,10 +470,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3453">
+              <div popover="" class="fsdocs-tip" id="3375">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.File</span></code>
+                  <b>
+                    this.File
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -506,7 +508,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3454" data-fsdocs-tip-unique="3454">
+              <code data-fsdocs-tip="3376" data-fsdocs-tip-unique="3376">
                 <p>
                   <a id="Language">
                     <a href="#Language">
@@ -515,10 +517,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3454">
+              <div popover="" class="fsdocs-tip" id="3376">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Language</span></code>
+                  <b>
+                    this.Language
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -552,7 +555,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3455" data-fsdocs-tip-unique="3455">
+              <code data-fsdocs-tip="3377" data-fsdocs-tip-unique="3377">
                 <p>
                   <a id="Vendor">
                     <a href="#Vendor">
@@ -561,10 +564,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3455">
+              <div popover="" class="fsdocs-tip" id="3377">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Vendor</span></code>
+                  <b>
+                    this.Vendor
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -618,19 +622,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3456" data-fsdocs-tip-unique="3456">
+              <code data-fsdocs-tip="3378" data-fsdocs-tip-unique="3378">
                 <p>
                   <a id="Create">
                     <a href="#Create">
-                      <code><span>ILSourceDocument.Create<span><span>(<span>language,&#32;vendor,&#32;documentType,&#32;file</span>)</span></span></span></code>
+                      <code><span>ILSourceDocument.Create<span><span>(<span><span class="fsdocs-usage-param">language,</span>&#32;<span class="fsdocs-usage-param">vendor,</span>&#32;<span class="fsdocs-usage-param">documentType,</span>&#32;<span class="fsdocs-usage-param">file</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3456">
+              <div popover="" class="fsdocs-tip" id="3378">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>ILSourceDocument.Create<span><span>(<span>language,&#32;vendor,&#32;documentType,&#32;file</span>)</span></span></span></code>
+                  <b>
+                    ILSourceDocument.Create
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -815,9 +820,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

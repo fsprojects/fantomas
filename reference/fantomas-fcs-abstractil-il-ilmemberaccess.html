@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3252" data-fsdocs-tip-unique="3252">
+              <code>
                 <p>
                   <a id="Assembly">
                     <a href="#Assembly">
@@ -428,14 +428,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3252">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Assembly</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -456,7 +448,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3253" data-fsdocs-tip-unique="3253">
+              <code>
                 <p>
                   <a id="CompilerControlled">
                     <a href="#CompilerControlled">
@@ -465,14 +457,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3253">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>CompilerControlled</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -493,7 +477,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3254" data-fsdocs-tip-unique="3254">
+              <code>
                 <p>
                   <a id="Family">
                     <a href="#Family">
@@ -502,14 +486,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3254">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Family</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -530,7 +506,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3255" data-fsdocs-tip-unique="3255">
+              <code>
                 <p>
                   <a id="FamilyAndAssembly">
                     <a href="#FamilyAndAssembly">
@@ -539,14 +515,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3255">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>FamilyAndAssembly</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -567,7 +535,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3256" data-fsdocs-tip-unique="3256">
+              <code>
                 <p>
                   <a id="FamilyOrAssembly">
                     <a href="#FamilyOrAssembly">
@@ -576,14 +544,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3256">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>FamilyOrAssembly</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -604,7 +564,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3257" data-fsdocs-tip-unique="3257">
+              <code>
                 <p>
                   <a id="Private">
                     <a href="#Private">
@@ -613,14 +573,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3257">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Private</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -641,7 +593,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3258" data-fsdocs-tip-unique="3258">
+              <code>
                 <p>
                   <a id="Public">
                     <a href="#Public">
@@ -650,14 +602,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3258">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Public</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -756,9 +700,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

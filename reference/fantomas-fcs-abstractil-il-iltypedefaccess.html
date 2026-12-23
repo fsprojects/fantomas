@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3511" data-fsdocs-tip-unique="3511">
+              <code data-fsdocs-tip="3429" data-fsdocs-tip-unique="3429">
                 <p>
                   <a id="Nested">
                     <a href="#Nested">
@@ -428,10 +428,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3511">
+              <div popover="" class="fsdocs-tip" id="3429">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Nested&#32;<a href="../reference/fantomas-fcs-abstractil-il-ilmemberaccess.html">ILMemberAccess</a></span></code>
+                  <b>
+                    Nested
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -473,7 +474,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3512" data-fsdocs-tip-unique="3512">
+              <code>
                 <p>
                   <a id="Private">
                     <a href="#Private">
@@ -482,14 +483,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3512">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Private</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -510,7 +503,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3513" data-fsdocs-tip-unique="3513">
+              <code>
                 <p>
                   <a id="Public">
                     <a href="#Public">
@@ -519,14 +512,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3513">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Public</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -625,9 +610,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

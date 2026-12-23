@@ -411,7 +411,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="380" data-fsdocs-tip-unique="380">
+              <code data-fsdocs-tip="377" data-fsdocs-tip-unique="377">
                 <p>
                   <a id="FromText">
                     <a href="#FromText">
@@ -420,10 +420,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="380">
+              <div popover="" class="fsdocs-tip" id="377">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>FromText&#32;<a href="../reference/fantomas-core-syntaxoak-singletextnode.html">SingleTextNode</a></span></code>
+                  <b>
+                    FromText
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -465,7 +466,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="381" data-fsdocs-tip-unique="381">
+              <code data-fsdocs-tip="378" data-fsdocs-tip-unique="378">
                 <p>
                   <a id="Measure">
                     <a href="#Measure">
@@ -474,10 +475,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="381">
+              <div popover="" class="fsdocs-tip" id="378">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Measure&#32;<a href="../reference/fantomas-core-syntaxoak-constantmeasurenode.html">ConstantMeasureNode</a></span></code>
+                  <b>
+                    Measure
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -519,7 +521,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="382" data-fsdocs-tip-unique="382">
+              <code data-fsdocs-tip="379" data-fsdocs-tip-unique="379">
                 <p>
                   <a id="Unit">
                     <a href="#Unit">
@@ -528,10 +530,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="382">
+              <div popover="" class="fsdocs-tip" id="379">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Unit&#32;<a href="../reference/fantomas-core-syntaxoak-unitnode.html">UnitNode</a></span></code>
+                  <b>
+                    Unit
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -597,19 +600,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="383" data-fsdocs-tip-unique="383">
+              <code data-fsdocs-tip="380" data-fsdocs-tip-unique="380">
                 <p>
                   <a id="Node">
                     <a href="#Node">
-                      <code><span>Constant.Node<span><span>(<span>c</span>)</span></span></span></code>
+                      <code><span>Constant.Node<span><span>(<span><span class="fsdocs-usage-param">c</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="383">
+              <div popover="" class="fsdocs-tip" id="380">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Constant.Node<span><span>(<span>c</span>)</span></span></span></code>
+                  <b>
+                    Constant.Node
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -746,9 +750,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3712" data-fsdocs-tip-unique="3712">
+              <code data-fsdocs-tip="3601" data-fsdocs-tip-unique="3601">
                 <p>
                   <a id="Ident">
                     <a href="#Ident">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3712">
+              <div popover="" class="fsdocs-tip" id="3601">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Ident(<span>value,&#32;range</span>)</span></code>
+                  <b>
+                    Ident
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -473,7 +474,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3713" data-fsdocs-tip-unique="3713">
+              <code data-fsdocs-tip="3602" data-fsdocs-tip-unique="3602">
                 <p>
                   <a id="Int32">
                     <a href="#Int32">
@@ -482,10 +483,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3713">
+              <div popover="" class="fsdocs-tip" id="3602">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Int32(<span>value,&#32;range</span>)</span></code>
+                  <b>
+                    Int32
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -543,7 +545,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3714" data-fsdocs-tip-unique="3714">
+              <code data-fsdocs-tip="3603" data-fsdocs-tip-unique="3603">
                 <p>
                   <a id="LongIdent">
                     <a href="#LongIdent">
@@ -552,10 +554,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3714">
+              <div popover="" class="fsdocs-tip" id="3603">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>LongIdent(<span>value,&#32;range</span>)</span></code>
+                  <b>
+                    LongIdent
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -613,7 +616,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3715" data-fsdocs-tip-unique="3715">
+              <code data-fsdocs-tip="3604" data-fsdocs-tip-unique="3604">
                 <p>
                   <a id="SourceIdentifier">
                     <a href="#SourceIdentifier">
@@ -622,10 +625,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3715">
+              <div popover="" class="fsdocs-tip" id="3604">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SourceIdentifier(<span>constant,&#32;value,&#32;range</span>)</span></code>
+                  <b>
+                    SourceIdentifier
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -699,7 +703,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3716" data-fsdocs-tip-unique="3716">
+              <code data-fsdocs-tip="3605" data-fsdocs-tip-unique="3605">
                 <p>
                   <a id="String">
                     <a href="#String">
@@ -708,10 +712,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3716">
+              <div popover="" class="fsdocs-tip" id="3605">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>String(<span>value,&#32;stringKind,&#32;range</span>)</span></code>
+                  <b>
+                    String
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -808,7 +813,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3717" data-fsdocs-tip-unique="3717">
+              <code data-fsdocs-tip="3606" data-fsdocs-tip-unique="3606">
                 <p>
                   <a id="Range">
                     <a href="#Range">
@@ -817,10 +822,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3717">
+              <div popover="" class="fsdocs-tip" id="3606">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Range</span></code>
+                  <b>
+                    this.Range
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -951,9 +957,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

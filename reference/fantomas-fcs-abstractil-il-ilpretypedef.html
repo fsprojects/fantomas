@@ -421,19 +421,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3419" data-fsdocs-tip-unique="3419">
+              <code data-fsdocs-tip="3343" data-fsdocs-tip-unique="3343">
                 <p>
                   <a id="GetTypeDef">
                     <a href="#GetTypeDef">
-                      <code><span>this.GetTypeDef</span></code>
+                      <code><span>this.GetTypeDef<span>()</span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3419">
+              <div popover="" class="fsdocs-tip" id="3343">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.GetTypeDef</span></code>
+                  <b>
+                    this.GetTypeDef
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -485,7 +486,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3420" data-fsdocs-tip-unique="3420">
+              <code data-fsdocs-tip="3344" data-fsdocs-tip-unique="3344">
                 <p>
                   <a id="Name">
                     <a href="#Name">
@@ -494,10 +495,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3420">
+              <div popover="" class="fsdocs-tip" id="3344">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Name</span></code>
+                  <b>
+                    this.Name
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -608,9 +610,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

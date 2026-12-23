@@ -413,7 +413,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3555" data-fsdocs-tip-unique="3555">
+              <code>
                 <p>
                   <a id="Abstract">
                     <a href="#Abstract">
@@ -422,14 +422,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3555">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Abstract</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -450,7 +442,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3556" data-fsdocs-tip-unique="3556">
+              <code data-fsdocs-tip="3467" data-fsdocs-tip-unique="3467">
                 <p>
                   <a id="IL">
                     <a href="#IL">
@@ -459,10 +451,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3556">
+              <div popover="" class="fsdocs-tip" id="3467">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>IL&#32;<span><a href="../reference/internal-utilities-library-interruptiblelazy-1.html">InterruptibleLazy</a>&lt;<a href="../reference/fantomas-fcs-abstractil-il-ilmethodbody.html">ILMethodBody</a>&gt;</span></span></code>
+                  <b>
+                    IL
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -504,7 +497,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3557" data-fsdocs-tip-unique="3557">
+              <code>
                 <p>
                   <a id="Native">
                     <a href="#Native">
@@ -513,14 +506,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3557">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Native</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -541,7 +526,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3558" data-fsdocs-tip-unique="3558">
+              <code>
                 <p>
                   <a id="NotAvailable">
                     <a href="#NotAvailable">
@@ -550,14 +535,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3558">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NotAvailable</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -578,7 +555,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3559" data-fsdocs-tip-unique="3559">
+              <code data-fsdocs-tip="3468" data-fsdocs-tip-unique="3468">
                 <p>
                   <a id="PInvoke">
                     <a href="#PInvoke">
@@ -587,10 +564,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3559">
+              <div popover="" class="fsdocs-tip" id="3468">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>PInvoke&#32;<span><a href="https://learn.microsoft.com/dotnet/api/system.lazy-1">Lazy</a>&lt;<a href="../reference/fantomas-fcs-abstractil-il-pinvokemethod.html">PInvokeMethod</a>&gt;</span></span></code>
+                  <b>
+                    PInvoke
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -710,9 +688,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

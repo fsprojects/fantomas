@@ -400,15 +400,16 @@
                 <p>
                   <a id="editDistance">
                     <a href="#editDistance">
-                      <code><span>editDistance&#32;<span>limit&#32;left&#32;right</span></span></code>
+                      <code><span>editDistance&#32;<span><span><span class="fsdocs-usage-param">limit</span></span>&#32;<span><span class="fsdocs-usage-param">left</span></span>&#32;<span><span class="fsdocs-usage-param">right</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="10">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>editDistance&#32;<span>limit&#32;left&#32;right</span></span></code>
+                  <b>
+                    editDistance
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -516,15 +517,16 @@
                 <p>
                   <a id="nearest">
                     <a href="#nearest">
-                      <code><span>nearest&#32;<span>limit&#32;candidates&#32;term</span></span></code>
+                      <code><span>nearest&#32;<span><span><span class="fsdocs-usage-param">limit</span></span>&#32;<span><span class="fsdocs-usage-param">candidates</span></span>&#32;<span><span class="fsdocs-usage-param">term</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="11">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>nearest&#32;<span>limit&#32;candidates&#32;term</span></span></code>
+                  <b>
+                    nearest
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -712,9 +714,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

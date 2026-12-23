@@ -1171,6 +1171,13 @@ div.fsdocs-tip {
     }
 }
 
+/* "constructor", next to the name at the top of a member tool tip */
+.member-tooltip .fsdocs-member-kind {
+    margin-left: var(--spacing-50);
+    font-size: var(--font-100);
+    color: var(--code-comment-color);
+}
+
 @keyframes fsdocs-tip-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1192,6 +1199,24 @@ div.fsdocs-tip:popover-open {
 /* API docs */
 #content > div > h2:first-child {
     margin-top: 0;
+}
+
+/* usage text of a member: a parameter, with the "?" of an optional one, never wraps inside, and a
+   long parameter list shows one parameter per line, indented under the name, as a signature in a
+   snippet tool tip does */
+.fsdocs-usage-param {
+    white-space: nowrap;
+}
+
+.fsdocs-usage-params-wide > .fsdocs-usage-param {
+    display: block;
+    padding-left: 4ch;
+}
+
+/* the background of inline code does not reach the parameters, which are blocks, so it would show
+   behind the first and last line only */
+code:has(.fsdocs-usage-params-wide) {
+    background: none;
 }
 
 .fsdocs-member-list-header {
@@ -1242,6 +1267,12 @@ div.fsdocs-tip:popover-open {
     & tbody td {
         border-top: 1px solid var(--panel-border);
         padding: var(--spacing-300) 0;
+    }
+
+    /* the second and later overloads of a group: no divider, so the group reads as one entry */
+    & tr.fsdocs-overload-continued > td {
+        border-top: none;
+        padding-top: 0;
     }
 
     .fsdocs-entity-xmldoc {

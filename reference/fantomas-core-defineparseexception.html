@@ -410,19 +410,23 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="2976" data-fsdocs-tip-unique="2976">
+              <code data-fsdocs-tip="2970" data-fsdocs-tip-unique="2970">
                 <p>
                   <a id="``.ctor``">
                     <a href="#``.ctor``">
-                      <code><span>DefineParseException<span><span>(<span>combinations</span>)</span></span></span></code>
+                      <code><span>DefineParseException<span><span>(<span><span class="fsdocs-usage-param">combinations</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="2976">
+              <div popover="" class="fsdocs-tip" id="2970">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>DefineParseException<span><span>(<span>combinations</span>)</span></span></span></code>
+                  <b>
+                    DefineParseException
+                  </b>
+                  <span class="fsdocs-member-kind">
+                    constructor
+                  </span>
                   <br/>
                   <br/>
                   Parameters: 
@@ -498,7 +502,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="2977" data-fsdocs-tip-unique="2977">
+              <code data-fsdocs-tip="2971" data-fsdocs-tip-unique="2971">
                 <p>
                   <a id="Combinations">
                     <a href="#Combinations">
@@ -507,10 +511,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="2977">
+              <div popover="" class="fsdocs-tip" id="2971">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.Combinations</span></code>
+                  <b>
+                    this.Combinations
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -641,9 +646,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

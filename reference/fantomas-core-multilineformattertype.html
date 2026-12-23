@@ -418,7 +418,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3052" data-fsdocs-tip-unique="3052">
+              <code>
                 <p>
                   <a id="CharacterWidth">
                     <a href="#CharacterWidth">
@@ -427,14 +427,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3052">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>CharacterWidth</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -455,7 +447,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3053" data-fsdocs-tip-unique="3053">
+              <code>
                 <p>
                   <a id="NumberOfItems">
                     <a href="#NumberOfItems">
@@ -464,14 +456,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3053">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>NumberOfItems</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -516,19 +500,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3054" data-fsdocs-tip-unique="3054">
+              <code data-fsdocs-tip="3040" data-fsdocs-tip-unique="3040">
                 <p>
                   <a id="OfConfigString">
                     <a href="#OfConfigString">
-                      <code><span>MultilineFormatterType.OfConfigString<span><span>(<span>cfgString</span>)</span></span></span></code>
+                      <code><span>MultilineFormatterType.OfConfigString<span><span>(<span><span class="fsdocs-usage-param">cfgString</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3054">
+              <div popover="" class="fsdocs-tip" id="3040">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>MultilineFormatterType.OfConfigString<span><span>(<span>cfgString</span>)</span></span></span></code>
+                  <b>
+                    MultilineFormatterType.OfConfigString
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -584,19 +569,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3055" data-fsdocs-tip-unique="3055">
+              <code data-fsdocs-tip="3041" data-fsdocs-tip-unique="3041">
                 <p>
                   <a id="ToConfigString">
                     <a href="#ToConfigString">
-                      <code><span>MultilineFormatterType.ToConfigString<span><span>(<span>cfg</span>)</span></span></span></code>
+                      <code><span>MultilineFormatterType.ToConfigString<span><span>(<span><span class="fsdocs-usage-param">cfg</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3055">
+              <div popover="" class="fsdocs-tip" id="3041">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>MultilineFormatterType.ToConfigString<span><span>(<span>cfg</span>)</span></span></span></code>
+                  <b>
+                    MultilineFormatterType.ToConfigString
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -733,9 +719,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

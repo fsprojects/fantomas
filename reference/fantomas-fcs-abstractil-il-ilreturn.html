@@ -410,7 +410,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3440" data-fsdocs-tip-unique="3440">
+              <code data-fsdocs-tip="3364" data-fsdocs-tip-unique="3364">
                 <p>
                   <a id="CustomAttrsStored">
                     <a href="#CustomAttrsStored">
@@ -419,10 +419,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3440">
+              <div popover="" class="fsdocs-tip" id="3364">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>CustomAttrsStored</code>
+                  <b>
+                    CustomAttrsStored
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -456,7 +457,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3441" data-fsdocs-tip-unique="3441">
+              <code data-fsdocs-tip="3365" data-fsdocs-tip-unique="3365">
                 <p>
                   <a id="Marshal">
                     <a href="#Marshal">
@@ -465,10 +466,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3441">
+              <div popover="" class="fsdocs-tip" id="3365">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Marshal</code>
+                  <b>
+                    Marshal
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -502,7 +504,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3442" data-fsdocs-tip-unique="3442">
+              <code data-fsdocs-tip="3366" data-fsdocs-tip-unique="3366">
                 <p>
                   <a id="MetadataIndex">
                     <a href="#MetadataIndex">
@@ -511,10 +513,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3442">
+              <div popover="" class="fsdocs-tip" id="3366">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>MetadataIndex</code>
+                  <b>
+                    MetadataIndex
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -548,7 +551,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3443" data-fsdocs-tip-unique="3443">
+              <code data-fsdocs-tip="3367" data-fsdocs-tip-unique="3367">
                 <p>
                   <a id="Type">
                     <a href="#Type">
@@ -557,10 +560,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3443">
+              <div popover="" class="fsdocs-tip" id="3367">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code>Type</code>
+                  <b>
+                    Type
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -616,7 +620,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3444" data-fsdocs-tip-unique="3444">
+              <code data-fsdocs-tip="3368" data-fsdocs-tip-unique="3368">
                 <p>
                   <a id="CustomAttrs">
                     <a href="#CustomAttrs">
@@ -625,10 +629,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3444">
+              <div popover="" class="fsdocs-tip" id="3368">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CustomAttrs</span></code>
+                  <b>
+                    this.CustomAttrs
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -662,19 +667,20 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3445" data-fsdocs-tip-unique="3445">
+              <code data-fsdocs-tip="3369" data-fsdocs-tip-unique="3369">
                 <p>
                   <a id="WithCustomAttrs">
                     <a href="#WithCustomAttrs">
-                      <code><span>this.WithCustomAttrs</span></code>
+                      <code><span>this.WithCustomAttrs<span><span>(<span><span class="fsdocs-usage-param">customAttrs</span></span>)</span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3445">
+              <div popover="" class="fsdocs-tip" id="3369">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.WithCustomAttrs</span></code>
+                  <b>
+                    this.WithCustomAttrs
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -812,9 +818,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

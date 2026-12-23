@@ -419,7 +419,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3521" data-fsdocs-tip-unique="3521">
+              <code>
                 <p>
                   <a id="Auto">
                     <a href="#Auto">
@@ -428,14 +428,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3521">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Auto</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -456,7 +448,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3522" data-fsdocs-tip-unique="3522">
+              <code data-fsdocs-tip="3437" data-fsdocs-tip-unique="3437">
                 <p>
                   <a id="Explicit">
                     <a href="#Explicit">
@@ -465,10 +457,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3522">
+              <div popover="" class="fsdocs-tip" id="3437">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Explicit&#32;<a href="../reference/fantomas-fcs-abstractil-il-iltypedeflayoutinfo.html">ILTypeDefLayoutInfo</a></span></code>
+                  <b>
+                    Explicit
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -510,7 +503,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3523" data-fsdocs-tip-unique="3523">
+              <code>
                 <p>
                   <a id="Extended">
                     <a href="#Extended">
@@ -519,14 +512,6 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3523">
-                <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Extended</span></code>
-                  <br/>
-                  <br/>
-                </div>
-              </div>
             </div>
           </td>
           <td class="fsdocs-member-xmldoc">
@@ -547,7 +532,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="3524" data-fsdocs-tip-unique="3524">
+              <code data-fsdocs-tip="3438" data-fsdocs-tip-unique="3438">
                 <p>
                   <a id="Sequential">
                     <a href="#Sequential">
@@ -556,10 +541,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="3524">
+              <div popover="" class="fsdocs-tip" id="3438">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>Sequential&#32;<a href="../reference/fantomas-fcs-abstractil-il-iltypedeflayoutinfo.html">ILTypeDefLayoutInfo</a></span></code>
+                  <b>
+                    Sequential
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -679,9 +665,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

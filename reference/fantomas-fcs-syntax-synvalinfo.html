@@ -403,7 +403,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4132" data-fsdocs-tip-unique="4132">
+              <code data-fsdocs-tip="3991" data-fsdocs-tip-unique="3991">
                 <p>
                   <a id="SynValInfo">
                     <a href="#SynValInfo">
@@ -412,10 +412,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4132">
+              <div popover="" class="fsdocs-tip" id="3991">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>SynValInfo(<span>curriedArgInfos,&#32;returnInfo</span>)</span></code>
+                  <b>
+                    SynValInfo
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -505,7 +506,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4133" data-fsdocs-tip-unique="4133">
+              <code data-fsdocs-tip="3992" data-fsdocs-tip-unique="3992">
                 <p>
                   <a id="ArgNames">
                     <a href="#ArgNames">
@@ -514,10 +515,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4133">
+              <div popover="" class="fsdocs-tip" id="3992">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.ArgNames</span></code>
+                  <b>
+                    this.ArgNames
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -551,7 +553,7 @@
         <tr>
           <td class="fsdocs-member-usage">
             <div>
-              <code data-fsdocs-tip="4134" data-fsdocs-tip-unique="4134">
+              <code data-fsdocs-tip="3993" data-fsdocs-tip-unique="3993">
                 <p>
                   <a id="CurriedArgInfos">
                     <a href="#CurriedArgInfos">
@@ -560,10 +562,11 @@
                   </a>
                 </p>
               </code>
-              <div popover="" class="fsdocs-tip" id="4134">
+              <div popover="" class="fsdocs-tip" id="3993">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>this.CurriedArgInfos</span></code>
+                  <b>
+                    this.CurriedArgInfos
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -679,9 +682,9 @@ body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";

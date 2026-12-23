@@ -407,8 +407,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="41">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>RangeHelpers.absoluteZeroRange&#32;<span></span></span></code>
+                  <b>
+                    RangeHelpers.absoluteZeroRange
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -462,15 +463,16 @@
                 <p>
                   <a id="isAbsoluteZero">
                     <a href="#isAbsoluteZero">
-                      <code><span>RangeHelpers.isAbsoluteZero&#32;<span>r</span></span></code>
+                      <code><span>RangeHelpers.isAbsoluteZero&#32;<span><span><span class="fsdocs-usage-param">r</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="42">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>RangeHelpers.isAbsoluteZero&#32;<span>r</span></span></code>
+                  <b>
+                    RangeHelpers.isAbsoluteZero
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -549,15 +551,16 @@
                 <p>
                   <a id="isAdjacentTo">
                     <a href="#isAdjacentTo">
-                      <code><span>RangeHelpers.isAdjacentTo&#32;<span>r1&#32;r2</span></span></code>
+                      <code><span>RangeHelpers.isAdjacentTo&#32;<span><span><span class="fsdocs-usage-param">r1</span></span>&#32;<span><span class="fsdocs-usage-param">r2</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="43">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>RangeHelpers.isAdjacentTo&#32;<span>r1&#32;r2</span></span></code>
+                  <b>
+                    RangeHelpers.isAdjacentTo
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -649,15 +652,16 @@
                 <p>
                   <a id="rangeContainsRange">
                     <a href="#rangeContainsRange">
-                      <code><span>RangeHelpers.rangeContainsRange&#32;<span>a&#32;b</span></span></code>
+                      <code><span>RangeHelpers.rangeContainsRange&#32;<span><span><span class="fsdocs-usage-param">a</span></span>&#32;<span><span class="fsdocs-usage-param">b</span></span></span></span></code>
                     </a>
                   </a>
                 </p>
               </code>
               <div popover="" class="fsdocs-tip" id="44">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>RangeHelpers.rangeContainsRange&#32;<span>a&#32;b</span></span></code>
+                  <b>
+                    RangeHelpers.rangeContainsRange
+                  </b>
                   <br/>
                   <br/>
                   Parameters: 
@@ -755,8 +759,9 @@
               </code>
               <div popover="" class="fsdocs-tip" id="45">
                 <div class="member-tooltip">
-                  Full Usage: 
-                  <code><span>RangeHelpers.rangeEq&#32;<span></span></span></code>
+                  <b>
+                    RangeHelpers.rangeEq
+                  </b>
                   <br/>
                   <br/>
                   <span>
@@ -871,9 +876,9 @@ body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #f
     // <div class="mermaid"> elements mermaid looks for, so a page can use a plain fence and have
     // it render both here and on GitHub. Pages using the <div> form directly keep working.
     for (const code of document.querySelectorAll('code[lang="mermaid"]')) {
-        // fsdocs wraps the snippet in <table class="pre"><tr><td><pre><code>…; replace the
-        // outermost wrapper so no table scaffolding is left behind around the diagram.
-        const snippet = code.closest("table.pre") ?? code.closest("pre");
+        // fsdocs wraps the snippet in <div class="fsdocs-snippet"><pre class="fssnip"><code>…;
+        // replace the outermost wrapper so no code box is left behind around the diagram.
+        const snippet = code.closest(".fsdocs-snippet") ?? code.closest("pre");
         if (!snippet) continue;
         const diagram = document.createElement("div");
         diagram.className = "mermaid text-center";
