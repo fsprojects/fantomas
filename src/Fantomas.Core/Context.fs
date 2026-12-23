@@ -473,6 +473,22 @@ let atCurrentColumn (f: _ -> Context) (ctx: Context) = atIndentLevel false ctx.C
 
 let atCurrentColumnIndent (f: _ -> Context) (ctx: Context) = atIndentLevel true ctx.Column f ctx
 
+let tryIndentOfLastBody (ctx: Context) : int option =
+    let lastCodeOrUnIndent: WriterEvent option =
+        ctx.WriterEvents.ToRevSeq()
+        |> Seq.tryFind (fun e ->
+            match e with
+            | UnIndentBy _
+            | WriteLineInsideStringConst -> true
+            // Not code: `(* comment *)` after the body has a space on either side.
+            | Write text -> not (System.String.IsNullOrWhiteSpace text)
+            | _ -> false
+        )
+
+    match lastCodeOrUnIndent with
+    | Some(UnIndentBy amount) -> Some amount
+    | _ -> None
+
 let isConfirmedMultiline (ctx: Context) : bool =
     match ctx.WriterModel.Mode with
     | ShortExpression infos -> infos |> List.exists (fun x -> x.ConfirmedMultiline)
@@ -481,6 +497,9 @@ let isConfirmedMultiline (ctx: Context) : bool =
 let (+>) (ctx: Context -> Context) (f: _ -> Context) x =
     let y = ctx x
     if isConfirmedMultiline y then y else f y
+
+let indentWithoutBody (f: Context -> Context) (ctx: Context) : Context =
+    (indent +> f +> writerEvent (RestoreIndent ctx.WriterModel.Indent)) ctx
 
 let (!-) (str: string) = writerEvent (Write str)
 let writeTrivia (s: string) = writerEvent (WriteTrivia s)
@@ -907,6 +926,9 @@ let unindentWithTriviaAwareness (ctx: Context) =
 let indentSepNlnUnindent f =
     indentSepNlnWithTriviaAwareness +> f +> unindentWithTriviaAwareness
 
+let sepNlnUnindentedBody (f: Context -> Context) : Context -> Context =
+    sepNln +> f +> writerEvent (UnIndentBy 0)
+
 let expressionExceedsPageWidthWithLayout (layout: LongExpressionLayout) (addSpaceBefore: bool) expr (ctx: Context) =
     let beforeShort = if addSpaceBefore then sepSpace else sepNone
 
@@ -981,9 +1003,6 @@ let sepSpaceOrIndentAndNlnIfTypeExceedsPageWidthUnlessStroustrup f (t: Type) (ct
 
 let autoNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout NewlineOnly false expr ctx
-
-let autoParenthesisIfExpressionExceedsPageWidth expr (ctx: Context) =
-    expressionFitsOnRestOfLine expr (sepOpenT +> expr +> sepCloseT) ctx
 
 let futureNlnCheckMem (f, ctx: Context) =
     if ctx.WriterModel.IsDummy then
@@ -1115,19 +1134,6 @@ let autoIndentAndNlnWhenWriteBeforeNewlineNotEmpty (f: Context -> Context) (ctx:
         indentSepNlnUnindent f ctx
     else
         f ctx
-
-let addParenIfAutoNln expr f =
-    let hasParenthesis =
-        match expr with
-        | Expr.Paren _
-        | Expr.ParenLambda _
-        | Expr.ParenILEmbedded _
-        | Expr.ParenFunctionNameWithStar _
-        | Expr.Constant(Constant.Unit _) -> true
-        | _ -> false
-
-    let expr = f expr
-    expressionFitsOnRestOfLine expr (ifElse hasParenthesis (sepOpenT +> expr +> sepCloseT) expr)
 
 let indentSepNlnUnindentUnlessStroustrup f (e: Expr) (ctx: Context) =
     let shouldUseStroustrup =

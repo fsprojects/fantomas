@@ -432,16 +432,36 @@ let genInheritConstructor (ic: InheritConstructor) =
 let mkExprParenNode openingParen e closingParen r =
     ExprParenNode(openingParen, e, closingParen, r) |> Expr.Paren
 
+/// Adds parentheses that are not in the source. This is a last resort, for when the printed code
+/// would not parse or would mean something else without them. Always add them with this function, or
+/// with `wrapPatternInParentheses`, so their callers are the full list of places where that happens.
+let wrapInParentheses (e: Expr) : Expr =
+    let range: Fantomas.FCS.Text.range = (Expr.Node e).Range
+    let openingParen: SingleTextNode = SingleTextNode("(", range.StartRange)
+    let closingParen: SingleTextNode = SingleTextNode(")", range.EndRange)
+
+    match e with
+    | Expr.Lambda lambdaNode ->
+        // `(fun x -> x)` has a node of its own, and a layout of its own:
+        // `fsharp_multi_line_lambda_closing_newline` applies to it.
+        ExprParenLambdaNode(openingParen, lambdaNode, closingParen, range)
+        |> Expr.ParenLambda
+    | _ -> mkExprParenNode openingParen e closingParen range
+
+/// `wrapInParentheses` for a pattern. Its one use, a long tuple in a `let`, is a choice of layout:
+/// that code also parses without them.
+let wrapPatternInParentheses (p: Pattern) : Pattern =
+    let range: Fantomas.FCS.Text.range = (Pattern.Node p).Range
+
+    PatParenNode(SingleTextNode("(", range.StartRange), p, SingleTextNode(")", range.EndRange), range)
+    |> Pattern.Paren
+
 let isIfThenElse (e: Expr) =
     match e with
     | Expr.IfThen _
     | Expr.IfThenElif _
     | Expr.IfThenElse _ -> true
     | _ -> false
-
-[<return: Struct>]
-let (|IsIfThenElse|_|) (e: Expr) =
-    if isIfThenElse e then ValueSome e else ValueNone
 
 /// Does this expression end with a construct whose body extends
 /// unboundedly to the right (lambda, if-then-else, tuple, ...)?
@@ -1273,7 +1293,7 @@ let genExpr (e: Expr) =
             isShortExpression
                 ctx.Config.MaxInfixOperatorExpression
                 // if this fits on the rest of line right after the lazy keyword, it should be wrapped in parenthesis.
-                (sepOpenT +> genExpr node.Expr +> sepCloseT)
+                (genExpr (wrapInParentheses node.Expr))
                 // if it is multiline there is no need for parenthesis, because of the indentation
                 (indent +> sepNln +> genExpr node.Expr +> unindent)
                 ctx
@@ -2263,7 +2283,7 @@ let genExpr (e: Expr) =
         |> genNode node
     | Expr.DotIndexedSet node ->
         let genDotIndexedSet =
-            addParenIfAutoNln node.ObjectExpr genExpr
+            genExpr node.ObjectExpr
             +> !-".["
             +> genExpr node.Index
             +> !-"] <- "
@@ -2348,7 +2368,7 @@ let genExpr (e: Expr) =
         +> autoIndentAndNlnIfExpressionExceedsPageWidth (genExpr node.Set)
         |> genNode node
     | Expr.Set node ->
-        addParenIfAutoNln node.Identifier genExpr
+        genExpr node.Identifier
         +> sepArrowRev
         +> autoIndentAndNlnIfExpressionExceedsPageWidthUnlessStroustrup genExpr node.Set
         |> genNode node
@@ -3018,7 +3038,7 @@ let genClause (isLastItem: bool) (node: MatchClauseNode) =
             // | a
             //     // trivia
             //     when a -> 1    one level in: on the column of `|`, `when` ends the clause
-            indent +> enterNode whenNode +> genGuardArrowAndBody whenNode guard +> unindent
+            indentWithoutBody (enterNode whenNode +> genGuardArrowAndBody whenNode guard)
         | Some(whenNode, guard) -> sepSpace +> enterNode whenNode +> genGuardArrowAndBody whenNode guard
 
     let genPatAndBody ctx =
@@ -3127,41 +3147,41 @@ let genIfStart (ifKeyword: IfKeywordNode) (condition: Expr) (thenKeyword: Single
 
 // Caller of this function is responsible for genNode!
 let genMultilineInfixExpr (node: ExprInfixAppNode) =
-    let genLhs (ctx: Context) =
-        match node.LeftHandSide with
-        | IsIfThenElse _ when (ctx.Config.IndentSize - 1 <= node.Operator.Text.Length) ->
-            autoParenthesisIfExpressionExceedsPageWidth (genExpr node.LeftHandSide) ctx
-        | Expr.Match _ when (ctx.Config.IndentSize - 1 <= node.Operator.Text.Length) ->
-            // Format the match expression speculatively.
-            // If the last clause is multiline, we need to wrap in parentheses instead,
-            // so we save a backup point to roll back to if that's the case.
-            let backupPoint = ctx.WriterEvents.CreateBackupPoint()
-            let ctxAfterMatch = genExpr node.LeftHandSide ctx
+    let genLhs (ctx: Context) : Context =
+        let lhs: Expr = node.LeftHandSide
 
-            let lastClauseIsSingleLine =
-                ctxAfterMatch.WriterEvents.ToRevSeq()
-                |> Seq.skipWhile (fun e ->
-                    match e with
-                    | RestoreIndent _
-                    | RestoreAtColumn _ -> true
-                    | _ -> false
-                )
-                // In case the last clause was multiline an UnIndent event should follow
-                |> Seq.tryHead
-                |> fun e ->
-                    match e with
-                    | Some(UnIndentBy _) -> false
-                    | _ -> true
+        if not (isOpenEndedExpression lhs) then
+            genExpr lhs ctx
+        else
 
-            if lastClauseIsSingleLine then
-                ctxAfterMatch
-            else
+        // Only the output tells where the body landed,
+        // so print the expression, and roll back when it needs parentheses after all.
+        let backupPoint: EventNode = ctx.WriterEvents.CreateBackupPoint()
+        let ctxAfterLhs: Context = genExpr lhs ctx
 
-            // Last clause was multiline — discard the speculative output
-            // and re-format the match expression wrapped in parentheses.
+        let indentOfLastBody: int option =
+            match tryIndentOfLastBody ctxAfterLhs with
+            | None when
+                isIfThenElse lhs
+                && ctxAfterLhs.WriterModel.LineCount > ctx.WriterModel.LineCount
+                ->
+                // if a then b
+                // elif c then d
+                // else e // `e` is on the line of its keyword, and still only five columns in
+                Some "else ".Length
+            | indentOfBody -> indentOfBody
+
+        match indentOfLastBody with
+        | Some indentOfBody when indentOfBody <= node.Operator.Text.Length + 1 ->
+            // An operator can start up to its own length plus one to the left of a block and still
+            // belong to it. So with a body one small indent in, the operator joins that body:
+            //
+            // fun x ->
+            //   f x
+            // |> g // parsed as `fun x -> (f x |> g)`
             ctx.WriterEvents.RollbackTo(backupPoint)
-            autoParenthesisIfExpressionExceedsPageWidth (genExpr node.LeftHandSide) ctx
-        | lhsExpr -> genExpr lhsExpr ctx
+            genExpr (wrapInParentheses lhs) ctx
+        | _ -> ctxAfterLhs
 
     atCurrentColumn (
         genLhs
@@ -3262,6 +3282,18 @@ let genExprInMultilineInfixExpr (e: Expr) =
     | Expr.Record _ -> atCurrentColumnIndent (genExpr e)
     | _ -> genExpr e
 
+/// Prints an expression below what is already written, after a blank line and at the current
+/// indentation. The counterpart of `indentSepNlnUnindent (genExpr e)`, which goes one level in:
+///
+/// else
+///
+/// let c = 1
+/// c
+///
+/// Trivia before the expression takes the place of the blank line.
+let genUnindentedBody (e: Expr) : Context -> Context =
+    sepNlnUnindentedBody (sepNlnUnlessContentBefore (Expr.Node e) +> genExpr e)
+
 let genKeepIdentIfThenElse (ifKeyword: IfKeywordNode) (elseKeyword: Node) (e: Expr) (ctx: Context) : Context =
     let exprNode = Expr.Node e
 
@@ -3270,7 +3302,7 @@ let genKeepIdentIfThenElse (ifKeyword: IfKeywordNode) (elseKeyword: Node) (e: Ex
         && (elseKeyword.Range.StartColumn = exprNode.Range.StartColumn
             || ifKeyword.Range.StartColumn = exprNode.Range.StartColumn)
     then
-        (sepNln +> sepNlnUnlessContentBefore exprNode +> genExpr e) ctx
+        genUnindentedBody e ctx
     else
         indentSepNlnUnindent (genExpr e) ctx
 
@@ -3281,7 +3313,7 @@ let genKeepIdentMatchClause (startNode: Node) (e: Expr) ctx =
         ctx.Config.ExperimentalKeepIndentInBranch
         && startNode.Range.StartColumn = exprNode.Range.StartColumn
     then
-        (sepNln +> sepNlnUnlessContentBefore exprNode +> genExpr e) ctx
+        genUnindentedBody e ctx
     else
         indentSepNlnUnindent (genExpr e) ctx
 
@@ -4147,7 +4179,7 @@ let genBinding (b: BindingNode) (ctx: Context) : Context =
                 match b.FunctionName with
                 | Choice1Of2 lid -> genIdentListNode lid
                 | Choice2Of2 tuplePat when tuplePat.IsTuple ->
-                    expressionFitsOnRestOfLine (genPat tuplePat) (sepOpenT +> genPat tuplePat +> sepCloseT)
+                    expressionFitsOnRestOfLine (genPat tuplePat) (genPat (wrapPatternInParentheses tuplePat))
                 | Choice2Of2 pat -> genPat pat
                 +> optSingle genTyparDecls b.GenericTypeParameters
 

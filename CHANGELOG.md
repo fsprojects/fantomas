@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.1.4] - 2026-12-23
+
+### Fixed
+
+- Operator after a multiline lambda, `try` or loop ends up in its body with a small `indent_size`, or with a longer operator such as `>>=`. The expression before the operator now gets parentheses in that case. An `if` with every branch on one line no longer gets parentheses when the operator is too short to need them. [#2740](https://github.com/fsprojects/fantomas/issues/2740)
+- Assigning to a multiline expression between parentheses, `(expr) <- value`, or to an index of one, `(expr).[i] <- value`, adds more parentheses each time it is formatted. [#3591](https://github.com/fsprojects/fantomas/pull/3591)
+- Operator after an `if` or `match` whose last branch keeps its indentation (`fsharp_experimental_keep_indent_in_branch`) ends up in that branch. [#3591](https://github.com/fsprojects/fantomas/pull/3591)
+
 ## [8.1.3] - 2026-11-19
 
 ### Fixed

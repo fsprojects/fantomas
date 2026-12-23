@@ -1176,3 +1176,33 @@ let ``every fallback layer runs the expression once more`` () =
     leafCalls <- 0
     let _ = ifElseCtx (futureNlnCheck leaf) leaf leaf (ctx ())
     Assert.AreEqual(2, leafCalls)
+
+[<Test>]
+let ``tryIndentOfLastBody tells where the last body landed`` () =
+    let indentOfLastBody (f: Context -> Context) : int option = tryIndentOfLastBody (f (mkLfCtx ()))
+
+    // The body is on the line of its arrow.
+    Assert.That(indentOfLastBody !-"fun x -> x", Is.EqualTo(None: int option))
+
+    // The body is on a line of its own, one level in.
+    let onItsOwnLine: Context -> Context = !-"fun x ->" +> indentSepNlnUnindent !-"x"
+    Assert.That(indentOfLastBody onItsOwnLine, Is.EqualTo(Some 4))
+
+    // A comment after the body is no code, and neither are the spaces around it.
+    let withComment: Context -> Context =
+        onItsOwnLine +> sepSpace +> writeTrivia "(* comment *)" +> sepSpace
+
+    Assert.That(indentOfLastBody withComment, Is.EqualTo(Some 4))
+
+    // The body is on a line of its own, but not indented.
+    let kept: Context -> Context = !-"| _ ->" +> sepNlnUnindentedBody !-"x"
+
+    Assert.That(indentOfLastBody kept, Is.EqualTo(Some 0))
+
+    // The indented lines are no body: the level is for `when`, and `c` is on the line of its arrow.
+    let whenOnItsOwnLine: Context -> Context =
+        !-"| a" +> indentWithoutBody (sepNln +> !-"when b -> c")
+
+    Assert.That(indentOfLastBody whenOnItsOwnLine, Is.EqualTo(None: int option))
+    // The indent is restored all the same.
+    Assert.AreEqual("| a\n    when b -> c\nd", (whenOnItsOwnLine +> sepNln +> !-"d") (mkLfCtx ()) |> dump)
