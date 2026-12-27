@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A multiline struct anonymous record with a copy expression, `struct {| source with ... |}`, formats to code that does not compile, as its fields start to the left of the copy expression. [#3431](https://github.com/fsprojects/fantomas/issues/3431)
+
 ## [8.1.4] - 2026-12-23
 
 ### Fixed

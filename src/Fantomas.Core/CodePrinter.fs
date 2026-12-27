@@ -1392,7 +1392,7 @@ let genExpr (e: Expr) =
     | Expr.ArrayOrList node -> fun ctx -> genArrayOrList (ctx.Config.MultilineBracketStyle = Cramped) node ctx
     | Expr.Record node ->
         let smallRecordExpr = genSmallRecordNode node
-        let multilineRecordExpr = genMultilineRecord node
+        let multilineRecordExpr: Context -> Context = genMultilineRecord false node
         genRecordExpression smallRecordExpr multilineRecordExpr node
     | Expr.AnonStructRecord node ->
         let genStructPrefix = genSingleTextNodeWithSpaceSuffix sepSpace node.Struct
@@ -1400,9 +1400,20 @@ let genExpr (e: Expr) =
 
         let multilineRecordExpr =
             if node.Struct.HasContentAfter then
-                genStructPrefix +> indentSepNlnUnindent (genMultilineRecord node)
+                genStructPrefix +> indentSepNlnUnindent (genMultilineRecord false node)
+            elif node.CopyInfo.IsSome then
+                // The copy expression starts after `struct {| `, so fields indented from the line
+                // would sit left of it, which is offside:
+                // struct {| source with
+                //     A = 1
+                // |}
+                // Aligned breaks after `{|`, Cramped indents from the `{|`. Stroustrup breaks there already.
+                ifElseCtx
+                    (fun ctx -> ctx.Config.MultilineBracketStyle = Cramped)
+                    (genStructPrefix +> atCurrentColumnIndent (genMultilineRecord false node))
+                    (genStructPrefix +> genMultilineRecord true node)
             else
-                genStructPrefix +> genMultilineRecord node
+                genStructPrefix +> genMultilineRecord false node
 
         genRecordExpression smallRecordExpr multilineRecordExpr node
     | Expr.InheritRecord node ->
@@ -2595,9 +2606,12 @@ let genSmallRecordNode (node: ExprRecordNode) =
 /// This is too avoid offset errors when using a smaller `indent_size`.
 /// </para>
 /// </summary>
+/// <param name="breakAfterOpeningBrace">
+/// Start the copy expression of an update record on the line after the opening brace, as Stroustrup does.
+/// </param>
 /// <param name="node">The ExprRecordNode</param>
 /// <param name="ctx">Context</param>
-let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
+let genMultilineRecord (breakAfterOpeningBrace: bool) (node: ExprRecordNode) (ctx: Context) : Context =
     let expressionStartColumn = ctx.Column
     let openBraceLength = node.OpeningBrace.Text.Length
 
@@ -2615,13 +2629,13 @@ let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
         | Some ci ->
             let additionalIndent = ctx.Config.IndentSize < 3
 
+            let breakAfterBrace (ctx: Context) : bool =
+                ctx.Config.IsStroustrupStyle || breakAfterOpeningBrace
+
             genSingleTextNodeSuffixDelimiter node.OpeningBrace
-            +> ifElseCtx
-                (fun ctx -> ctx.Config.IsStroustrupStyle)
-                (indent +> sepNln)
-                sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
+            +> ifElseCtx breakAfterBrace (indent +> sepNln) sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
             +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
-            +> onlyIfCtx (fun ctx -> ctx.Config.IsStroustrupStyle) unindent
+            +> onlyIfCtx breakAfterBrace unindent
             +> sepNlnUnlessLastEventIsNewline
             +> genSingleTextNode node.ClosingBrace
         | None ->
