@@ -2597,7 +2597,7 @@ let genSmallRecordNode (node: ExprRecordNode) =
 /// <summary>
 /// Print a multiline ExprRecordNode.
 /// <para>
-/// In the Cramped style the fields of a copy expression go in by whole levels until they are past it,
+/// The fields of a copy expression behind the opening brace go in by whole levels until they are past it,
 /// whatever the length of the opening brace and the `indent_size`.
 /// </para>
 /// </summary>
@@ -2623,14 +2623,27 @@ let genMultilineRecord (breakAfterOpeningBrace: bool) (node: ExprRecordNode) (ct
 
         match node.CopyInfo with
         | Some ci ->
-            let additionalIndent = ctx.Config.IndentSize < 3
+            let genBraceAndCopy: Context -> Context =
+                if ctx.Config.IsStroustrupStyle || breakAfterOpeningBrace then
+                    let additionalIndent: bool = ctx.Config.IndentSize < 3
 
-            let breakAfterBrace: bool = ctx.Config.IsStroustrupStyle || breakAfterOpeningBrace
+                    genSingleTextNodeSuffixDelimiter node.OpeningBrace
+                    +> indent
+                    +> sepNln
+                    +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
+                    +> unindent
+                else
+                    // The fields go in by whole levels until they are past the copy expression:
+                    // ({| source with
+                    //         A = 1 // column 8, as 4 is offside of `source`
+                    // |})
+                    indentPast
+                        targetColumn
+                        (genSingleTextNodeSuffixDelimiter node.OpeningBrace
+                         +> sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
+                         +> genMultilineRecordCopyExpr false fieldsExpr ci)
 
-            genSingleTextNodeSuffixDelimiter node.OpeningBrace
-            +> ifElse breakAfterBrace (indent +> sepNln) sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
-            +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
-            +> onlyIf breakAfterBrace unindent
+            genBraceAndCopy
             +> sepNlnUnlessLastEventIsNewline
             +> genSingleTextNode node.ClosingBrace
         | None ->
