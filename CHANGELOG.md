@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.1.5] - 2026-12-28
+
+### Fixed
+
+- A multiline struct anonymous record with a copy expression, `struct {| source with ... |}`, formats to code that does not compile, as its fields start to the left of the copy expression. [#3431](https://github.com/fsprojects/fantomas/issues/3431)
+- A multiline anonymous record with a copy expression, `{| source with ... |}`, formats to code that does not compile when it is between parentheses or `indent_size` is 3, as its fields start on the same column as the copy expression. With an `indent_size` below 4, the fields of some multiline record copies now go in only as far as they need to. [#3593](https://github.com/fsprojects/fantomas/pull/3593)
+
 ## [8.1.4] - 2026-12-23
 
 ### Fixed

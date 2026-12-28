@@ -1392,17 +1392,24 @@ let genExpr (e: Expr) =
     | Expr.ArrayOrList node -> fun ctx -> genArrayOrList (ctx.Config.MultilineBracketStyle = Cramped) node ctx
     | Expr.Record node ->
         let smallRecordExpr = genSmallRecordNode node
-        let multilineRecordExpr = genMultilineRecord node
+        let multilineRecordExpr: Context -> Context = genMultilineRecord false node
         genRecordExpression smallRecordExpr multilineRecordExpr node
     | Expr.AnonStructRecord node ->
         let genStructPrefix = genSingleTextNodeWithSpaceSuffix sepSpace node.Struct
         let smallRecordExpr = genStructPrefix +> genSmallRecordNode node
 
-        let multilineRecordExpr =
-            if node.Struct.HasContentAfter then
-                genStructPrefix +> indentSepNlnUnindent (genMultilineRecord node)
-            else
-                genStructPrefix +> genMultilineRecord node
+        let hasTriviaAfterStruct: bool = node.Struct.HasContentAfter
+
+        // On the line of `struct`, a copy expression sits too far to the right for fields that go one level in:
+        // struct {| source with
+        //     A = 1 // offside of `source`
+        // |}
+        let genRecord: Context -> Context =
+            genMultilineRecord (not hasTriviaAfterStruct) node
+
+        let multilineRecordExpr: Context -> Context =
+            genStructPrefix
+            +> ifElse hasTriviaAfterStruct (indentSepNlnUnindent genRecord) genRecord
 
         genRecordExpression smallRecordExpr multilineRecordExpr node
     | Expr.InheritRecord node ->
@@ -2590,14 +2597,17 @@ let genSmallRecordNode (node: ExprRecordNode) =
 /// <summary>
 /// Print a multiline ExprRecordNode.
 /// <para>
-/// Depending on the actual record, either regular or anonymous,
-/// a different strategy needs to be provided to deal with the record fields in the Cramped style.
-/// This is too avoid offset errors when using a smaller `indent_size`.
+/// The fields of a copy expression behind the opening brace go in by whole levels until they are past it,
+/// whatever the length of the opening brace and the `indent_size`.
 /// </para>
 /// </summary>
+/// <param name="breakAfterOpeningBrace">
+/// Start the copy expression on the line after the opening brace in the Aligned style, as Stroustrup always does.
+/// Cramped keeps it behind the brace, and a record without a copy expression has nothing to move.
+/// </param>
 /// <param name="node">The ExprRecordNode</param>
 /// <param name="ctx">Context</param>
-let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
+let genMultilineRecord (breakAfterOpeningBrace: bool) (node: ExprRecordNode) (ctx: Context) : Context =
     let expressionStartColumn = ctx.Column
     let openBraceLength = node.OpeningBrace.Text.Length
 
@@ -2613,15 +2623,27 @@ let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
 
         match node.CopyInfo with
         | Some ci ->
-            let additionalIndent = ctx.Config.IndentSize < 3
+            let genBraceAndCopy: Context -> Context =
+                if ctx.Config.IsStroustrupStyle || breakAfterOpeningBrace then
+                    let additionalIndent: bool = ctx.Config.IndentSize < 3
 
-            genSingleTextNodeSuffixDelimiter node.OpeningBrace
-            +> ifElseCtx
-                (fun ctx -> ctx.Config.IsStroustrupStyle)
-                (indent +> sepNln)
-                sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
-            +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
-            +> onlyIfCtx (fun ctx -> ctx.Config.IsStroustrupStyle) unindent
+                    genSingleTextNodeSuffixDelimiter node.OpeningBrace
+                    +> indent
+                    +> sepNln
+                    +> genMultilineRecordCopyExpr additionalIndent fieldsExpr ci
+                    +> unindent
+                else
+                    // The fields go in by whole levels until they are past the copy expression:
+                    // ({| source with
+                    //         A = 1 // column 8, as 4 is offside of `source`
+                    // |})
+                    indentPast
+                        targetColumn
+                        (genSingleTextNodeSuffixDelimiter node.OpeningBrace
+                         +> sepNlnWhenWriteBeforeNewlineNotEmpty // comment after curly brace
+                         +> genMultilineRecordCopyExpr false fieldsExpr ci)
+
+            genBraceAndCopy
             +> sepNlnUnlessLastEventIsNewline
             +> genSingleTextNode node.ClosingBrace
         | None ->
@@ -2634,16 +2656,7 @@ let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
         let genFields =
             match node.CopyInfo with
             | Some we ->
-                let additionalIndent =
-                    // Anonymous record
-                    (openBraceLength = 2 && ctx.Config.IndentSize <= 3)
-                    // Regular record
-                    || ctx.Config.IndentSize < 3
-
-                genMultilineRecordCopyExpr
-                    additionalIndent
-                    (genMultilineRecordFieldsExpr (genRecordFieldNameCramped additionalIndent) node)
-                    we
+                genMultilineRecordCopyExpr false (genMultilineRecordFieldsExpr (genRecordFieldNameCramped true) node) we
             | None ->
                 fun (ctx: Context) ->
                     col
@@ -2667,9 +2680,15 @@ let genMultilineRecord (node: ExprRecordNode) (ctx: Context) =
 
         match node.CopyInfo with
         | Some _ ->
-            genSingleTextNode node.OpeningBrace
-            +> sepNlnWhenWriteBeforeNewlineNotEmptyOr addSpaceIfSpaceAroundDelimiter // comment after curly brace
-            +> genFields
+            // The fields go in by whole levels until they are past the copy expression:
+            // struct {| source with
+            //             A = 1 // column 12, as 8 is offside of `source`
+            //             B = 2 |}
+            indentPast
+                targetColumn
+                (genSingleTextNode node.OpeningBrace
+                 +> sepNlnWhenWriteBeforeNewlineNotEmptyOr addSpaceIfSpaceAroundDelimiter // comment after curly brace
+                 +> genFields)
             +> genClosingBrace
         | None ->
             atCurrentColumn (
