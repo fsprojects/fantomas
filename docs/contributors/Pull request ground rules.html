@@ -357,6 +357,33 @@
     <div id="content">
         
 <h1 data-fsdocs-heading="1"><a name="Pull-request-ground-rules" class="anchor" href="#Pull-request-ground-rules">Pull request ground rules</a></h1>
+<h2 data-fsdocs-heading="2"><a name="What-happens-to-your-pull-request" class="anchor" href="#What-happens-to-your-pull-request">What happens to your pull request</a></h2>
+<p>I'm <a href="https://github.com/nojaf">nojaf</a>, the maintainer of Fantomas. These days that is mostly just me, so this is what you can expect from me.</p>
+<p><strong>A pull request is the best way to get my attention.</strong>
+From an issue alone I often can't tell what the problem means to you: whether you are blocked, or just noticed something odd.
+Plenty of open issues describe a real bug that nobody seems to be waiting for, and I am fine with letting those sit.
+When you take the time to send a fix, I know you want it solved, and that is a good reason for me to look into it.
+So tell me where you ran into the problem, that helps more than anything else.</p>
+<p><strong>You can use AI</strong>, for an issue as well as for a pull request. I do too.
+Point your agent at this repository's <a href="https://github.com/fsprojects/fantomas/blob/main/AGENTS.md">AGENTS.md</a>, and have it go through the <a href="https://github.com/fsprojects/fantomas/blob/main/.claude/skills/challenge-change/SKILL.md">challenge-change</a> skill before you open the pull request.
+That skill lists the remarks I would otherwise make myself.</p>
+<p><strong>I might finish it for you.</strong>
+Instead of sending you a list of remarks, I often push my own commits to your branch and merge the result.
+I might restructure your fix, drop some tests, or change something next to it that you never mentioned.
+Don't be surprised by that, and don't read it as criticism: I am grateful for your first attempt, it is what got the problem fixed, and your commits stay in.
+Please leave <em>Allow edits by maintainers</em> checked so I can do this.</p>
+<p><strong>Keep it small.</strong>
+Fix the problem you have, with as few tests as prove it.
+When you send ten tests, I have to work out whether they prove ten different things. The skill comes with a script that points out the ones that look alike.
+Going further is something I can do myself once I am in that code.
+If a pull request changes a lot more than the issue asks for, I will likely close it, however well it is tested, and explain what a smaller one would look like.</p>
+<p><strong>Not every bug needs a fix.</strong>
+An agent that goes looking will always find some combination that breaks, a block comment squeezed in between two tokens for example.
+I ask one thing about those: did anyone run into this in real code?
+If not, a line in your pull request is enough. Every special case in <code>CodePrinter.fs</code> has to be read by whoever changes that code next.
+The same goes for issues: please only open one for something you ran into yourself.
+If an agent found it by trying odd combinations, I'd rather not have it in the list.</p>
+<h2 data-fsdocs-heading="3"><a name="Before-you-start" class="anchor" href="#Before-you-start">Before you start</a></h2>
 <p>We expect some things from code changes.
 In general, changes should be made as consistent to the current code base as possible.
 Don't introduce unnecessary new concepts and try and change as little code as possible to achieve your goal.</p>
@@ -378,11 +405,11 @@ Let the test write its gold, and read it: it is what your change pins down.</p>
 </code></pre></div>
 <p>The <a href="https://github.com/fsprojects/fantomas/blob/main/src/Fantomas.Core.SnapshotTests/README.md">snapshot tests' README</a> has the rest: where a case goes, what every case checks, how to keep an input formatting must leave alone, and how to write the case for a bug that is not fixed yet.
 <code>Fantomas.Core.Tests</code> is for what a case cannot show: unit tests of internals.</p>
-<p>When developing a new feature, add new tests to cover all code paths.</p>
+<p>Add as few cases as prove the change: one for each code path you add or change, and none that fails for the same reason as another.</p>
 <p>If you come across an issue, which can't be reproduced with the latest version of Fantomas but is still open, please submit a regression test.
 That way, we can ensure the issue stays fixed after closing it.</p>
-<h2 data-fsdocs-heading="2"><a name="Guidelines" class="anchor" href="#Guidelines">Guidelines</a></h2>
-<h3 data-fsdocs-heading="3"><a name="Target-branch" class="anchor" href="#Target-branch">Target branch</a></h3>
+<h2 data-fsdocs-heading="4"><a name="Guidelines" class="anchor" href="#Guidelines">Guidelines</a></h2>
+<h3 data-fsdocs-heading="5"><a name="Target-branch" class="anchor" href="#Target-branch">Target branch</a></h3>
 <p>Please always rebase your code on the targeted branch.
 To keep your fork up to date, run this command:</p>
 <blockquote>
@@ -392,28 +419,26 @@ To keep your fork up to date, run this command:</p>
 <blockquote>
 <p>git checkout main &amp;&amp; git fetch upstream &amp;&amp; git rebase upstream/main &amp;&amp; git push</p>
 </blockquote>
-<h3 data-fsdocs-heading="4"><a name="Test-names" class="anchor" href="#Test-names">Test names</a></h3>
+<h3 data-fsdocs-heading="6"><a name="Test-names" class="anchor" href="#Test-names">Test names</a></h3>
 <ul>
 <li>A case is named in lower case words joined by dashes. When it is linked to a GitHub issue, the number comes first, as in <code>1073-comment-after-closing-list-bracket.fs</code>. The tests check this.</li>
 <li>You don't need to repeat this number for cases that are deviations from the original report problem.</li>
 <li>A unit test name in <code>Fantomas.Core.Tests</code> starts with a lowercase letter.</li>
 </ul>
-<h3 data-fsdocs-heading="5"><a name="Verify-signature-files" class="anchor" href="#Verify-signature-files">Verify signature files</a></h3>
+<h3 data-fsdocs-heading="7"><a name="Verify-signature-files" class="anchor" href="#Verify-signature-files">Verify signature files</a></h3>
 <p>Verify if the change you are making should also apply to signature files (<code>*.fsi</code>).</p>
-<h3 data-fsdocs-heading="6"><a name="Verify-slight-variations" class="anchor" href="#Verify-slight-variations">Verify slight variations</a></h3>
-<ul>
-<li>Check if you need additional tests to cope with a different combination of settings.</li>
-<li>Check if you need additional tests to cope with a different combination of defines (<code>#if DEBUG</code>, ...).</li>
-</ul>
-<h3 data-fsdocs-heading="7"><a name="Changing-the-Oak" class="anchor" href="#Changing-the-Oak">Changing the Oak</a></h3>
+<h3 data-fsdocs-heading="8"><a name="Verify-slight-variations" class="anchor" href="#Verify-slight-variations">Verify slight variations</a></h3>
+<p>Try your change with other settings and with defines (<code>#if DEBUG</code>, ...).
+Trying a variation doesn't mean it needs a test: add one only when it takes a code path that no other case covers.</p>
+<h3 data-fsdocs-heading="9"><a name="Changing-the-Oak" class="anchor" href="#Changing-the-Oak">Changing the Oak</a></h3>
 <p>The public types in <code>SyntaxOak.fs</code> may change in any release, a patch release included.
 Add, remove or reorder the constructor parameters and members of a node whenever a fix needs it, and do not keep an old overload around for compatibility.
 The Oak is versioned for formatting alone: code generation built on it is told to expect breaking changes, see <a href="../end-users/GeneratingCode.html#Updates">Updates</a> in Generating source code.
 Leave Oak changes out of the <a href="../end-users/UpgradeGuide.html#The-Oak">upgrade guide</a>: it shows how to compare <code>SyntaxOak.fs</code> between two releases instead.</p>
-<h3 data-fsdocs-heading="8"><a name="Documentation" class="anchor" href="#Documentation">Documentation</a></h3>
+<h3 data-fsdocs-heading="10"><a name="Documentation" class="anchor" href="#Documentation">Documentation</a></h3>
 <p>Write/update documentation when necessary.<br />
 You can find instructions on how to run the documentation locally in the <a href="https://github.com/fsprojects/fantomas/blob/main/docs/.README.md">docs/.README.md</a> file.</p>
-<h3 data-fsdocs-heading="9"><a name="Pull-request-title" class="anchor" href="#Pull-request-title">Pull request title</a></h3>
+<h3 data-fsdocs-heading="11"><a name="Pull-request-title" class="anchor" href="#Pull-request-title">Pull request title</a></h3>
 <ul>
 <li>
 <p>Give your PR a meaningful title. Make sure it covers the change you are introducing in Fantomas.</p>
@@ -432,7 +457,7 @@ You can find instructions on how to run the documentation locally in the <a href
 For example, <code>git checkout -b fix-1404</code>.</p>
 </li>
 </ul>
-<h3 data-fsdocs-heading="10"><a name="Format-your-changes" class="anchor" href="#Format-your-changes">Format your changes</a></h3>
+<h3 data-fsdocs-heading="12"><a name="Format-your-changes" class="anchor" href="#Format-your-changes">Format your changes</a></h3>
 <ul>
 <li>
 Code should be formatted to our standard style, using either <code>dotnet fsi build.fsx -p FormatAll</code> which works on all files, or
@@ -442,7 +467,7 @@ Code should be formatted to our standard style, using either <code>dotnet fsi bu
 </ul>
 </li>
 </ul>
-<h3 data-fsdocs-heading="11"><a name="Changelog" class="anchor" href="#Changelog">Changelog</a></h3>
+<h3 data-fsdocs-heading="13"><a name="Changelog" class="anchor" href="#Changelog">Changelog</a></h3>
 <ul>
 <li>
 Add an entry to the <code>CHANGELOG.md</code> in the <code>Unreleased</code> section based on what kind of change your change is. Follow the guidelines at <a href="https://keepachangelog.com/en/1.0.0/#how">KeepAChangelog</a> to make your message relevant to future readers.
@@ -472,17 +497,17 @@ Add an entry to the <code>CHANGELOG.md</code> in the <code>Unreleased</code> sec
   <span class="id">`</span><span class="id">Update</span> <span class="id">style</span> <span class="k">of</span> <span class="id">xyz</span><span class="pn">.</span> <span class="pn">[</span><span class="pn">#</span><span class="id">issue</span><span class="o">-</span><span class="id">number</span><span class="pn">]</span><span class="pn">(</span><span class="id">https</span><span class="pn">:</span><span class="c">//github.com/fsprojects/fantomas/issues/issue-number)`</span>
 <span class="o">-</span> <span class="id">For</span> <span class="id">example</span><span class="pn">,</span> <span class="id">`</span><span class="pn">*</span> <span class="id">Update</span> <span class="id">style</span> <span class="k">of</span> <span class="id">lambda</span> <span class="id">argument</span><span class="pn">.</span> <span class="pn">[</span><span class="pn">#</span><span class="n">1871</span><span class="pn">]</span><span class="pn">(</span><span class="id">https</span><span class="pn">:</span><span class="c">//github.com/fsprojects/fantomas/issues/1871)`.</span>
 </code></pre></div>
-<h3 data-fsdocs-heading="12"><a name="Run-a-local-build" class="anchor" href="#Run-a-local-build">Run a local build</a></h3>
+<h3 data-fsdocs-heading="14"><a name="Run-a-local-build" class="anchor" href="#Run-a-local-build">Run a local build</a></h3>
 <p>Finally, make sure to run <code>dotnet fsi build.fsx</code>. Among other things, this will check the format of the code and will tell you, if
 your changes caused any tests to fail.</p>
-<h3 data-fsdocs-heading="13"><a name="Small-steps" class="anchor" href="#Small-steps">Small steps</a></h3>
+<h3 data-fsdocs-heading="15"><a name="Small-steps" class="anchor" href="#Small-steps">Small steps</a></h3>
 <p>It is better to create a draft pull request with some initial small changes, and engage conversation, than to spend a lot of effort on a large pull request that was never discussed.
 Someone might be able to warn you in advance that your change will have wide implications for the rest of Fantomas, or might be able to point you in the right direction.
 However, this can only happen if you discuss your proposed changes early and often.
 It's often better to check <em>before</em> contributing that you're setting off on the right path.</p>
-<h2 data-fsdocs-heading="14"><a name="Coding-conventions" class="anchor" href="#Coding-conventions">Coding conventions</a></h2>
+<h2 data-fsdocs-heading="16"><a name="Coding-conventions" class="anchor" href="#Coding-conventions">Coding conventions</a></h2>
 <p>For consistency sake we have a few coding conventions. Please respect those to keep everything as streamlined as possible.</p>
-<h3 data-fsdocs-heading="15"><a name="Member-declaration" class="anchor" href="#Member-declaration">Member declaration</a></h3>
+<h3 data-fsdocs-heading="17"><a name="Member-declaration" class="anchor" href="#Member-declaration">Member declaration</a></h3>
 <ul>
 <li>Use <code>x</code> as the the <code>self-identifier</code> if you need it.</li>
 </ul>
@@ -506,13 +531,13 @@ It's often better to check <em>before</em> contributing that you're setting off 
         <span class="c">// ❌ Not preferred.</span>
     <span class="k">member</span> <span class="id">_</span><span class="pn">.</span><span class="id">WrongValue</span> <span class="o">=</span> <span class="id">v</span>
 </code></pre></div>
-<h2 data-fsdocs-heading="16"><a name="Fixing-style-guide-inconsistencies" class="anchor" href="#Fixing-style-guide-inconsistencies">Fixing style guide inconsistencies</a></h2>
+<h2 data-fsdocs-heading="18"><a name="Fixing-style-guide-inconsistencies" class="anchor" href="#Fixing-style-guide-inconsistencies">Fixing style guide inconsistencies</a></h2>
 <p>Fantomas tries to keep up with the style guides, but as these are living documents, it can occur that something is listed in the style that Fantomas is not respecting.
 In this case, please create an issue using our <a href="https://fsprojects.github.io/fantomas-tools/#/">online tool</a>.
 Copy the code snippet from the guide and add a link to the section of the guide that is not being respected.
 The maintainers will then add the <code>bug (stylistic)</code> to confirm the bug is fixable in Fantomas. In most cases, it may seem obvious that the case can be fixed.
 However, in the past there have been changes to the style guide that Fantomas could not implement for technical reasons: Fantomas can only implement rules based on information entirely contained within the untyped syntax tree.</p>
-<h3 data-fsdocs-heading="17"><a name="Target-the-next-minor-or-major-branch" class="anchor" href="#Target-the-next-minor-or-major-branch">Target the next minor or major branch</a></h3>
+<h3 data-fsdocs-heading="19"><a name="Target-the-next-minor-or-major-branch" class="anchor" href="#Target-the-next-minor-or-major-branch">Target the next minor or major branch</a></h3>
 <p>When fixing a stylistic issue, please ask the maintainers what branch should be targeted. The rule of thumb is that the <code>main</code> branch is used for fixing <code>bug (soundness)</code> and will be used for revision releases.
 Strive to ensure that end users can always update to the latest patch revision of their current minor or major without fear.</p>
 <p>A user should only need to deal with style changes when they have explicitly <a href="https://github.com/fsprojects/fantomas/blob/main/docs/Documentation.md#updating-to-a-new-fantomas-version">chosen to upgrade</a> to a new minor or major version.
@@ -534,87 +559,97 @@ The maintainers will frequently rebase this branch on top of the main branch and
     </a>
   </li>
   <li class="level-2" data-fsdocs-heading="2">
+    <a href="#What-happens-to-your-pull-request">
+      What happens to your pull request
+    </a>
+  </li>
+  <li class="level-2" data-fsdocs-heading="3">
+    <a href="#Before-you-start">
+      Before you start
+    </a>
+  </li>
+  <li class="level-2" data-fsdocs-heading="4">
     <a href="#Guidelines">
       Guidelines
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="3">
+  <li class="level-3" data-fsdocs-heading="5">
     <a href="#Target-branch">
       Target branch
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="4">
+  <li class="level-3" data-fsdocs-heading="6">
     <a href="#Test-names">
       Test names
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="5">
+  <li class="level-3" data-fsdocs-heading="7">
     <a href="#Verify-signature-files">
       Verify signature files
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="6">
+  <li class="level-3" data-fsdocs-heading="8">
     <a href="#Verify-slight-variations">
       Verify slight variations
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="7">
+  <li class="level-3" data-fsdocs-heading="9">
     <a href="#Changing-the-Oak">
       Changing the Oak
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="8">
+  <li class="level-3" data-fsdocs-heading="10">
     <a href="#Documentation">
       Documentation
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="9">
+  <li class="level-3" data-fsdocs-heading="11">
     <a href="#Pull-request-title">
       Pull request title
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="10">
+  <li class="level-3" data-fsdocs-heading="12">
     <a href="#Format-your-changes">
       Format your changes
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="11">
+  <li class="level-3" data-fsdocs-heading="13">
     <a href="#Changelog">
       Changelog
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="12">
+  <li class="level-3" data-fsdocs-heading="14">
     <a href="#Run-a-local-build">
       Run a local build
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="13">
+  <li class="level-3" data-fsdocs-heading="15">
     <a href="#Small-steps">
       Small steps
     </a>
   </li>
-  <li class="level-2" data-fsdocs-heading="14">
+  <li class="level-2" data-fsdocs-heading="16">
     <a href="#Coding-conventions">
       Coding conventions
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="15">
+  <li class="level-3" data-fsdocs-heading="17">
     <a href="#Member-declaration">
       Member declaration
     </a>
   </li>
-  <li class="level-2" data-fsdocs-heading="16">
+  <li class="level-2" data-fsdocs-heading="18">
     <a href="#Fixing-style-guide-inconsistencies">
       Fixing style guide inconsistencies
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="17">
+  <li class="level-3" data-fsdocs-heading="19">
     <a href="#Target-the-next-minor-or-major-branch">
       Target the next minor or major branch
     </a>
   </li>
 </ul><style>
-body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-heading-9, --fsdocs-heading-10, --fsdocs-heading-11, --fsdocs-heading-12, --fsdocs-heading-13, --fsdocs-heading-14, --fsdocs-heading-15, --fsdocs-heading-16, --fsdocs-heading-17, --fsdocs-main; }
+body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-heading-9, --fsdocs-heading-10, --fsdocs-heading-11, --fsdocs-heading-12, --fsdocs-heading-13, --fsdocs-heading-14, --fsdocs-heading-15, --fsdocs-heading-16, --fsdocs-heading-17, --fsdocs-heading-18, --fsdocs-heading-19, --fsdocs-main; }
 #content [data-fsdocs-heading="1"] { view-timeline-name: --fsdocs-heading-1; }
 #fsdocs-page-menu [data-fsdocs-heading="1"] { animation-timeline: --fsdocs-heading-1, --fsdocs-heading-2; }
 body:has(#content [data-fsdocs-heading="1"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="1"] { --fsdocs-toc-focused: 1; }
@@ -661,11 +696,17 @@ body:has(#content [data-fsdocs-heading="14"]:is(:focus, .fsdocs-hotkey-focus)) #
 #fsdocs-page-menu [data-fsdocs-heading="15"] { animation-timeline: --fsdocs-heading-15, --fsdocs-heading-16; }
 body:has(#content [data-fsdocs-heading="15"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="15"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="16"] { view-timeline-name: --fsdocs-heading-16; }
-#fsdocs-page-menu [data-fsdocs-heading="16"] { animation-timeline: --fsdocs-heading-16, --fsdocs-heading-17, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="16"] { animation-timeline: --fsdocs-heading-16, --fsdocs-heading-17; }
 body:has(#content [data-fsdocs-heading="16"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="16"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="17"] { view-timeline-name: --fsdocs-heading-17; }
-#fsdocs-page-menu [data-fsdocs-heading="17"] { animation-timeline: --fsdocs-heading-17, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="17"] { animation-timeline: --fsdocs-heading-17, --fsdocs-heading-18; }
 body:has(#content [data-fsdocs-heading="17"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="17"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="18"] { view-timeline-name: --fsdocs-heading-18; }
+#fsdocs-page-menu [data-fsdocs-heading="18"] { animation-timeline: --fsdocs-heading-18, --fsdocs-heading-19, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="18"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="18"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="19"] { view-timeline-name: --fsdocs-heading-19; }
+#fsdocs-page-menu [data-fsdocs-heading="19"] { animation-timeline: --fsdocs-heading-19, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="19"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="19"] { --fsdocs-toc-focused: 1; }
 </style>
 </aside>
 <dialog>
