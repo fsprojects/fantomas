@@ -1,2 +1,4 @@
 ﻿Please verify your pull request is respecting our [Pull request ground rules](https://fsprojects.github.io/fantomas/docs/contributors/Pull%20request%20ground%20rules.html).
+New here? Read [what happens to your pull request](https://fsprojects.github.io/fantomas/docs/contributors/Pull%20request%20ground%20rules.html#What-happens-to-your-pull-request) first.
+Using AI is fine. If yours did not do so already, have it go through the [challenge-change](https://github.com/fsprojects/fantomas/blob/main/.claude/skills/challenge-change/SKILL.md) skill before you open this pull request.
 You can find more information in our [Contributors documentation section](https://fsprojects.github.io/fantomas/docs/contributors/Index.html).

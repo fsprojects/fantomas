@@ -48,7 +48,8 @@ the `.fs` one, or try the input with `scripts/format.fsx --signature`.
 
 ### Verify slight variations
 
-Check if additional cases are needed for different setting combinations or define combinations.
+Try the fix at other settings and define combinations. One becomes a case only when the printer takes
+a path for it that no case covers yet.
 
 Run the case with `dotnet test src/Fantomas.Core.SnapshotTests --filter "Name~1234"` and **assert
 it fails** before proceeding to the fix.
@@ -65,13 +66,19 @@ syntax tree lacks a range or a flag, the parser that builds it is in `.deps/<has
 
 ## 5. Implement the fix
 
-Make the minimal change needed. Run the new case to confirm it passes.
+Fix what the issue reports, in the function that already knows what the decision needs, rather than
+with a special case in its caller. Run the new case to confirm it passes.
 
 ## 6. Run all tests
 
 Run `dotnet test src/Fantomas.Core.SnapshotTests` and `dotnet test src/Fantomas.Core.Tests`. If many cases fail, the fix is likely too broad: make it more targeted. If only a few fail and the new behavior is arguably better, accept their new golds with `FANTOMAS_UPDATE_SNAPSHOTS=1` and a filter on their names, and ask the user for their opinion (`git diff` of the golds is easiest to review).
 
-## 7. Update CHANGELOG.md
+## 7. Challenge the change
+
+Go through the challenge-change skill (`.claude/skills/challenge-change/SKILL.md`), and run the tests
+again after what it made you change.
+
+## 8. Update CHANGELOG.md
 
 Add an entry under the `## [Unreleased]` section. Never add to an already-published version section. If there is no `Unreleased` section, create one at the top above the most recent version.
 
@@ -81,7 +88,7 @@ Add an entry under the `## [Unreleased]` section. Never add to an already-publis
 - For `bug (stylistic)` fixes related to a style guide, add under `### Changed`:
   `- Update style of xyz. [#1234](https://github.com/fsprojects/fantomas/issues/1234)`
 
-## 8. Post-task steps
+## 9. Post-task steps
 
 Run `dotnet fsi build.fsx -- -p FormatChanged`, then `dotnet fsi build.fsx -- -p AnalyzeChanged`,
 and read `analysis.sarif` afterwards: the analyzer run exits 0 whatever it found. The Post-task

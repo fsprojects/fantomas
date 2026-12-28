@@ -5,6 +5,11 @@ Fantomas is a bit of a complex project and it can be overwhelming to just dive i
 In this guide, we will try to get you started and express our expectations in terms of potential contributions.<br />
 We hope to give you proper context about fixing bugs, expressing new ideas and the technical aspects.
 
+## Sending a pull request
+
+A pull request, made with AI or not, is the best way to show me ([nojaf](https://github.com/nojaf), the maintainer) that a problem matters to you.
+[What happens to your pull request](https://fsprojects.github.io/fantomas/docs/contributors/Pull%20request%20ground%20rules.html#What-happens-to-your-pull-request) explains what to focus on, and why I might change things and merge it myself.
+
 ## What are we not looking for?
 
 ### Stylistic features
@@ -108,7 +113,7 @@ Install it with `npx skills add fsprojects/fantomas --skill fantomas-report -g`,
 
 Be careful before claiming that a bug is related to another issue or is a duplicate.
 If you don't know the Fantomas code base, you might find that issues which look very similar actually have very different causes.
-**Please always create a new issue and let the maintainers decide.**
+**When you run into a problem, please always create a new issue and let the maintainers decide.**
 The maintainers know the code and will be able to tell.
 
 # Community

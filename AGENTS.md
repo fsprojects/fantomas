@@ -15,7 +15,8 @@ beside the result formatting gives for it; that project's README says how to wri
 `Fantomas.Core.Tests` holds the unit tests of internals.
 
 A layout you check by hand while working, at another setting or in another position, becomes a case
-when no case covers it yet. A check that ran once guards nothing the next time that code changes.
+when the printer takes a path for it that no case covers yet: a check that ran once guards nothing
+the next time that code changes. When it takes the same path as an existing case, it stays a check.
 
 ## Diagnostic Scripts
 
@@ -38,6 +39,13 @@ its golds, only running the case says.
 Scripts require a debug build first (`dotnet build src/Fantomas.Core.SnapshotTests`): they reference
 the snapshot test assembly, and building it builds Fantomas.Core, Fantomas.EditorConfig and
 Fantomas.FCS too.
+
+## Before a pull request
+
+Read [.claude/skills/challenge-change/SKILL.md](.claude/skills/challenge-change/SKILL.md) and put
+your change through it before opening a pull request that touches `Fantomas.Core`, and when
+reviewing one. It holds what the maintainer keeps correcting by hand: more than the report asks for,
+cases that repeat each other, and a fix bolted on beside the code that should decide.
 
 ## Breaking changes to the Oak
 
