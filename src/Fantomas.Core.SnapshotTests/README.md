@@ -72,7 +72,15 @@ dotnet fsi build.fsx -- -p UpdateSnapshots
 4. Read the gold. It is the formatting the case now pins down, so check it is what you expected.
    The checks do not see a comment that moved, or code that was lost while the result stays valid
    F#: only reading does.
-5. Run the reports to see what the folder still misses.
+5. Check that the case proves something no other case does. Two cases that fail for the same reason
+   are one case too many. The same layout at another position, setting or indent is a new case only
+   when the printer takes another path for it. This switches off your change piece by piece and
+   groups the new cases by the pieces they notice:
+
+   ```bash
+   dotnet fsi .claude/skills/challenge-change/cases.fsx
+   ```
+6. When filling a folder, rather than fixing a bug, run the reports to see what it still misses.
 
 ## A case
 

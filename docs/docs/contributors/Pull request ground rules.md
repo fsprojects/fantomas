@@ -5,6 +5,41 @@ index: 12
 ---
 # Pull request ground rules
 
+## What happens to your pull request
+
+I'm [nojaf](https://github.com/nojaf), the maintainer of Fantomas. These days that is mostly just me, so this is what you can expect from me.
+
+**A pull request is the best way to get my attention.**
+From an issue alone I often can't tell what the problem means to you: whether you are blocked, or just noticed something odd.
+Plenty of open issues describe a real bug that nobody seems to be waiting for, and I am fine with letting those sit.
+When you take the time to send a fix, I know you want it solved, and that is a good reason for me to look into it.
+So tell me where you ran into the problem, that helps more than anything else.
+
+**You can use AI**, for an issue as well as for a pull request. I do too.
+Point your agent at this repository's [AGENTS.md](https://github.com/fsprojects/fantomas/blob/main/AGENTS.md), and have it go through the [challenge-change](https://github.com/fsprojects/fantomas/blob/main/.claude/skills/challenge-change/SKILL.md) skill before you open the pull request.
+That skill lists the remarks I would otherwise make myself.
+
+**I might finish it for you.**
+Instead of sending you a list of remarks, I often push my own commits to your branch and merge the result.
+I might restructure your fix, drop some tests, or change something next to it that you never mentioned.
+Don't be surprised by that, and don't read it as criticism: I am grateful for your first attempt, it is what got the problem fixed, and your commits stay in.
+Please leave *Allow edits by maintainers* checked so I can do this.
+
+**Keep it small.**
+Fix the problem you have, with as few tests as prove it.
+When you send ten tests, I have to work out whether they prove ten different things. The skill comes with a script that points out the ones that look alike.
+Going further is something I can do myself once I am in that code.
+If a pull request changes a lot more than the issue asks for, I will likely close it, however well it is tested, and explain what a smaller one would look like.
+
+**Not every bug needs a fix.**
+An agent that goes looking will always find some combination that breaks, a block comment squeezed in between two tokens for example.
+I ask one thing about those: did anyone run into this in real code?
+If not, a line in your pull request is enough. Every special case in `CodePrinter.fs` has to be read by whoever changes that code next.
+The same goes for issues: please only open one for something you ran into yourself.
+If an agent found it by trying odd combinations, I'd rather not have it in the list.
+
+## Before you start
+
 We expect some things from code changes.
 In general, changes should be made as consistent to the current code base as possible.
 Don't introduce unnecessary new concepts and try and change as little code as possible to achieve your goal.
@@ -38,7 +73,7 @@ FANTOMAS_UPDATE_SNAPSHOTS=1 dotnet test src/Fantomas.Core.SnapshotTests --filter
 The [snapshot tests' README](https://github.com/fsprojects/fantomas/blob/main/src/Fantomas.Core.SnapshotTests/README.md) has the rest: where a case goes, what every case checks, how to keep an input formatting must leave alone, and how to write the case for a bug that is not fixed yet.
 `Fantomas.Core.Tests` is for what a case cannot show: unit tests of internals.
 
-When developing a new feature, add new tests to cover all code paths.
+Add as few cases as prove the change: one for each code path you add or change, and none that fails for the same reason as another.
 
 If you come across an issue, which can't be reproduced with the latest version of Fantomas but is still open, please submit a regression test.
 That way, we can ensure the issue stays fixed after closing it.
@@ -67,8 +102,8 @@ Verify if the change you are making should also apply to signature files (`*.fsi
 
 ### Verify slight variations
 
-- Check if you need additional tests to cope with a different combination of settings.
-- Check if you need additional tests to cope with a different combination of defines (`#if DEBUG`, ...).
+Try your change with other settings and with defines (`#if DEBUG`, ...).
+Trying a variation doesn't mean it needs a test: add one only when it takes a code path that no other case covers.
 
 ### Changing the Oak
 
