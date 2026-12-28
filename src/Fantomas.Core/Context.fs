@@ -1031,7 +1031,7 @@ let indentPast (column: int) (f: Context -> Context) (ctx: Context) : Context =
     // One whole level at a time, so every column stays a multiple of the indent size.
     let levels: int = (column - freshLineColumn) / ctx.Config.IndentSize + 1
 
-    (rep levels indent +> f +> rep levels unindent) ctx
+    (rep levels indent +> f +> rep levels unindentWithTriviaAwareness) ctx
 
 let exceedsWidth maxWidth f (ctx: Context) =
     let dummyResult = ctx.WithDummy(f, keepPageWidth = true)
