@@ -577,7 +577,7 @@ let genLambdaParenArg
                         && ctx.Config.MultiLineLambdaClosingNewline
                         && not (isStroustrupStyleExpr ctx.Config lambdaNode.Expr)
                     )
-                    sepNln
+                    sepNlnUnlessLastEventIsNewline
                     (sepNlnWhenWriteBeforeNewlineNotEmpty +> addFixedSpaces startColumn)
                 +> genSingleTextNode parenNode.ClosingParen
             )
@@ -673,7 +673,7 @@ let genMatchLambdaParenArg (parenNode: ExprParenNode) (matchLambdaNode: ExprMatc
             +> genClauses matchLambdaNode.Clauses
             |> genNode matchLambdaNode
         )
-        +> sepNln
+        +> sepNlnUnlessLastEventIsNewline
         +> genSingleTextNode parenNode.ClosingParen
 
     // Where the call sits in its chain has no say here: a match lambda is laid out the same way as
