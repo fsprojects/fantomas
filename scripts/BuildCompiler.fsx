@@ -37,9 +37,26 @@ let updateFileRaw (file: FileInfo) =
 
     File.WriteAllLines(file.FullName, updatedLines)
 
-/// GitHub now and then resets the connection during the TLS handshake, and a few seconds later the
-/// same request works. A `ProtocolError` is an HTTP error response, such as a 404, which asking again
-/// will not change.
+/// GitHub now and then resets the connection during the TLS handshake, or answers with a server error
+/// such as "503 Backend.max_conn reached", and a little later the same request works. Any other HTTP
+/// error response, such as a 404, is one that asking again will not change.
+let private isTransient (ex: WebException) : bool =
+    // When the error response has a body, FSharp.Data throws an exception of its own, with a response
+    // that has no status code, and the original is the inner exception. Without a body it throws the
+    // original itself.
+    let original: WebException =
+        match ex.InnerException with
+        | :? WebException as inner -> inner
+        | _ -> ex
+
+    match original.Response with
+    | :? HttpWebResponse as response ->
+        response.StatusCode >= HttpStatusCode.InternalServerError
+        || response.StatusCode = HttpStatusCode.TooManyRequests
+    | _ -> original.Status <> WebExceptionStatus.ProtocolError
+
+/// Waits longer after each failed attempt, 50 seconds in total, to give an overloaded server time to
+/// recover.
 let rec private requestWithRetry
     (attempt: int)
     (url: string)
@@ -49,9 +66,13 @@ let rec private requestWithRetry
     async {
         try
             return! Http.AsyncRequestStream(url, headers = headers)
-        with :? WebException as ex when ex.Status <> WebExceptionStatus.ProtocolError && attempt < 5 ->
-            printfn $"Could not connect to %s{url}: %s{ex.Message} Trying again in 5 seconds."
-            do! Async.Sleep(TimeSpan.FromSeconds 5.0)
+        with :? WebException as ex when isTransient ex && attempt < 5 ->
+            let delayInSeconds: int = 5 * attempt
+            // The message of an HTTP error response can go on with the whole body, often an HTML page.
+            let reason: string = ex.Message.Split '\n' |> Array.head
+            // In one write, because the downloads run side by side and `printfn` would mix their lines.
+            Console.WriteLine $"Could not download %s{url}: %s{reason} Trying again in %i{delayInSeconds} seconds."
+            do! Async.Sleep(TimeSpan.FromSeconds(float delayInSeconds))
             return! requestWithRetry (attempt + 1) url headers
     }
 
