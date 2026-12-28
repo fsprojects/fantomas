@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- With `fsharp_multi_line_lambda_closing_newline = true`, formatting a dotted call whose lambda ends in a line comment no longer adds a blank line before the closing parenthesis on each pass. [#3594](https://github.com/fsprojects/fantomas/issues/3594)
+
 ## [8.1.5] - 2026-12-28
 
 ### Fixed
