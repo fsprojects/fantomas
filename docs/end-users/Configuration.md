@@ -14,7 +14,7 @@ Your IDE should respect your settings, however the implementation of that is edi
 UI might be available depending on the IDE.
 
 ```
-version: 8.1.6+d7851db2ed8df8120b8d17ca62a8e8fc6c5344e3
+version: 8.1.6+e2bb1848240a1f18655ba6dcd1b0c8ab764fb50e
 ```
 
 ## Usage
@@ -1335,7 +1335,7 @@ Some additional settings that don't fit into any style guide.
 <copy-to-clipboard text="fsharp_blank_lines_around_nested_multiline_expressions = false"></copy-to-clipboard>
 Surround **nested** multi-line expressions with blank lines.  
 Existing blank lines are always preserved (via trivia), with exception when [fsharp_keep_max_number_of_blank_lines](#fsharp_keep_max_number_of_blank_lines) is used.  
-Top level expressions will always follow the [2020 blank lines revision](https://github.com/fsprojects/fantomas/blob/main/docs-old/FormattingConventions.md#2020-revision) principle.
+Top level expressions will always follow the [2020 blank lines revision](../contributors/Formatting%20Conventions.html#2020-Revision) principle.
 
 ```
 # Default

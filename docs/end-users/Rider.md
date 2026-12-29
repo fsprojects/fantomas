@@ -17,7 +17,4 @@ dotnet tool install fantomas
 ```
 
 <img class="mt-2" src="../../images/rider-fantomas.png" alt="drawing" width="70%"/>
-Prior to Rider 2022.3 it did not [respect](https://youtrack.jetbrains.com/issue/RIDER-83997/Rider-doesnt-respect-Fantomas-default-settings-not-explicitly-set-in-editorconfig) the default settings of Fantomas.
-If you are stuck on version 2022.2 (or earlier) consider adding the default settings of Fantomas to your `.editorconfig` file.
-
 <fantomas-nav source="docs/end-users/Rider.md" previous="GitHooks.md" next="VSCode.md"></fantomas-nav>
