@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Bump `MessagePack` to `2.5.307`. This clears the NuGet vulnerability warning coming from the transitive dependency of `StreamJsonRpc`. [#3600](https://github.com/fsprojects/fantomas/pull/3600)
+
 ## [8.1.6] - 2026-12-29
 
 ### Fixed
