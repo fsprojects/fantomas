@@ -6,6 +6,7 @@ index: 13
 # Style guide
 
 Fantomas tries to adhere to two F# style guides:
+
 - [Microsoft](https://docs.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting)
 - [G-Research](https://github.com/G-Research/fsharp-formatting-conventions)
 
@@ -34,20 +35,46 @@ If there were a _gazillion of settings_ to please everybody it would be a _misse
 And more importantly the maintenance cost of each setting is always carried by only a handful of people. **The hardship of having a setting is so high that in almost all cases it is not worth having it**.  
 Even when someone proposes to contribute the setting, it always leads to lament and sorrow for the maintainers to carry. 
 
-## Default style guide
+## Why style changes are rare
 
-As mentioned, the default style guide is not to be discussed on the Fantomas repository. The majority of the maintainers is burnt out talking about style at this point.  
-If you want to discuss the style, you are more than welcome on [fsharp/fslang-design](https://github.com/fsharp/fslang-design#style-guide).  
+We know the default style isn't perfect for everyone. That is a trade-off: one style for the whole community is worth more than a style that suits each of us.
 
-However, we greatly encourage that you take some time to **understand the Fantomas code base**.  Having an opinion on code style is easy, everybody writes code so we all have our thoughts and feelings about it.
-Being able to **translate your thoughts/opinions** and **prototyping them in Fantomas** will gain you a **much larger insight** on how quickly things can get quite complex.  
+F# also wasn't designed with a code formatter in mind. Some layouts that look nice don't parse, or only work in some places.
+So Fantomas does its best to be consistent, even where the result isn't the prettiest.
 
-At the end of the day, if some new idea is validated on `fsharp/fslang-design`, it needs to be:
+Everybody reads code, so everybody has an idea of how it should look. The hard part is turning that idea into rules a machine can follow.
+
+Usually we get one code example and a reason why it should look different. That is a start, but it isn't the whole story.
+Fantomas works on the syntax tree, where the same idea shows up in several shapes. Say you want to change how records look:
+
+```fsharp
+// a record type
+type Point = { X: int; Y: int }
+
+// a record expression
+let p = { X = 1; Y = 2 }
+
+// a record pattern
+let { X = x; Y = y } = p
+```
+
+All three are records, but each has its own rules. Does your idea work for all of them?
+
+Before you propose a change, ask yourself:
+
+- What happens when the code doesn't fit on one line?
+- What happens when it sits inside other code, such as a function argument or a `match`?
+- What happens when there is a comment in the middle?
+- Does it still parse everywhere?
+- Is it worth changing everyone's code for?
+
+Most proposals stop because nobody worked through these questions. If you do, you have a real chance.
+Make your case at [fsharp/fslang-design](https://github.com/fsharp/fslang-design#style-guide), not in the Fantomas repository. Once it is agreed there, it needs to be:
 
 - Documented in the style guide (over at [dotnet/docs](https://github.com/dotnet/docs/blob/main/docs/fsharp/style-guide/formatting.md))
-- Implemented in `Fantomas`
+- Implemented in Fantomas
 
-> There’s no such thing as a free lunch, so please consider all aspects of debating code style.
+If your team really needs something else, you can also maintain your own version of Fantomas. That's fine, it's open source.
 
 ## G-Research Style
 

@@ -99,6 +99,80 @@ class Navigation extends LitElement {
     }
 }
 
+// A tooltip is a popover, like the ones the fsdocs template shows on code: the browser draws it above
+// the page, where the scrolling content area cannot cut it off.
+const tooltipStyles = css`
+  .tooltip {
+    --tooltip-background: rgba(0, 0, 0, .95);
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: none;
+    overflow: visible;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(400px, calc(100vw - 2 * var(--spacing-100)));
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--tooltip-background);
+    color: #FFF;
+    text-align: center;
+    border-radius: var(--radius);
+    padding: var(--spacing-100);
+    transition: opacity 200ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &::after {
+      content: " ";
+      position: absolute;
+      top: 100%;
+      left: var(--tooltip-arrow);
+      transform: translateX(-50%);
+      border-width: var(--radius);
+      border-style: solid;
+      border-color: var(--tooltip-background) transparent transparent transparent;
+    }
+
+    &.below::after {
+      top: auto;
+      bottom: 100%;
+      border-color: transparent transparent var(--tooltip-background) transparent;
+    }
+  }
+`;
+
+// Centers the tooltip above its icon, as far as the edges of the window allow, and below the icon
+// when there is no room above.
+function placeTooltip(tooltip) {
+    const edge = 8;
+    const arrow = 6;
+    const icon = tooltip.previousElementSibling.getBoundingClientRect();
+    const {width, height} = tooltip.getBoundingClientRect();
+    const center = icon.left + icon.width / 2;
+    const left = Math.max(edge, Math.min(center - width / 2, document.documentElement.clientWidth - width - edge));
+    const below = icon.top - height - arrow < 0;
+    tooltip.classList.toggle("below", below);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${below ? icon.bottom + arrow : icon.top - height - arrow}px`;
+    tooltip.style.setProperty("--tooltip-arrow", `${center - left}px`);
+}
+
+function showTooltip(ev) {
+    const tooltip = ev.currentTarget.querySelector(".tooltip");
+    if (tooltip) {
+        tooltip.showPopover();
+        placeTooltip(tooltip);
+    }
+}
+
+function hideTooltip(ev) {
+    ev.currentTarget.querySelector(".tooltip")?.hidePopover();
+}
+
 class CopyToClipboard extends LitElement {
     static properties = {
         text: {type: String, reflect: true}
@@ -108,58 +182,23 @@ class CopyToClipboard extends LitElement {
         super();
     }
 
-    static styles = css`
+    static styles = [tooltipStyles, css`
       :host {
         display: inline-block;
       }
 
-      div {
-        position: relative;
-      }
-
       iconify-icon {
         cursor: pointer;
+      }
+    `];
 
-        &:hover + .tooltip {
-          visibility: visible;
-          opacity: 1;
+    // The text changes to "Copied!" while the tooltip is open.
+    updated() {
+        const tooltip = this.renderRoot.querySelector(".tooltip:popover-open");
+        if (tooltip) {
+            placeTooltip(tooltip);
         }
-      }
-
-      iconify-icon:hover + .tooltip {
-        visibility: visible;
-        opacity: 1;
-      }
-
-      .tooltip {
-        visibility: hidden;
-        opacity: 0;
-        white-space: nowrap;
-        background-color: rgba(0, 0, 0, .95);
-        color: #FFF;
-        text-align: center;
-        border-radius: var(--radius);
-        padding: var(--spacing-100);
-        margin: 0;
-        transition: all 200ms;
-        position: absolute;
-        z-index: 101;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 100%;
-
-        &::after {
-          content: " ";
-          position: absolute;
-          top: 100%;
-          left: 50%;
-          transform: translateX(-50%);
-          border-width: var(--radius);
-          border-style: solid;
-          border-color: rgba(0, 0, 0, .95) transparent transparent transparent;
-        }
-      }
-    `;
+    }
 
     render() {
         const copyText = ev => {
@@ -178,10 +217,10 @@ class CopyToClipboard extends LitElement {
         }
 
         return html`
-            <div>
+            <div @mouseenter="${showTooltip}" @mouseleave="${hideTooltip}">
                 <iconify-icon icon="ph:copy-thin" width="24" height="24" @click="${copyText}"></iconify-icon>
                 ${this.text ? html`
-                    <div class="tooltip">${this.text === "Copied!" ? "Copied!" : `Copy '${this.text}'`}</div>` : null}
+                    <div class="tooltip" popover="manual">${this.text === "Copied!" ? "Copied!" : `Copy '${this.text}'`}</div>` : null}
             </div>
         `;
     }
@@ -195,7 +234,7 @@ class FantomasSetting extends LitElement {
         gr: {type: Boolean, reflect: true}
     }
 
-    static styles = css`
+    static styles = [tooltipStyles, css`
         :host {
             display: inline-block;
         }
@@ -205,11 +244,7 @@ class FantomasSetting extends LitElement {
         }
 
         :host([green]) .tooltip {
-            background-color: #92DC84;
-        }
-
-        :host([green]) .tooltip::after {
-            border-color: #92DC84 transparent transparent transparent;
+            --tooltip-background: #92DC84;
         }
 
         :host([orange]) iconify-icon {
@@ -217,11 +252,7 @@ class FantomasSetting extends LitElement {
         }
 
         :host([orange]) .tooltip {
-            background-color: #F5BF4F;
-        }
-
-        :host([orange]) .tooltip::after {
-            border-color: #F5BF4F transparent transparent transparent;
+            --tooltip-background: #F5BF4F;
         }
 
         :host([red]) iconify-icon {
@@ -229,11 +260,7 @@ class FantomasSetting extends LitElement {
         }
 
         :host([red]) .tooltip {
-            background-color: #EA7268;
-        }
-
-        :host([red]) .tooltip::after {
-            border-color: #EA7268 transparent transparent transparent;
+            --tooltip-background: #EA7268;
         }
 
         :host([gr]) iconify-icon {
@@ -241,16 +268,11 @@ class FantomasSetting extends LitElement {
         }
 
         :host([gr]) .tooltip {
-            background-color: #00A8E2;
+            --tooltip-background: #00A8E2;
         }
 
-        :host([gr]) .tooltip::after {
-            border-color: #00A8E2 transparent transparent transparent;
-        }
-
-        div {
+        .setting {
             height: var(--configuration-icon-size);
-            position: relative;
         }
 
         img {
@@ -264,46 +286,9 @@ class FantomasSetting extends LitElement {
         }
 
         img, iconify-icon {
-            position: relative;
             cursor: pointer;
-
-            &:hover + .tooltip {
-                visibility: visible;
-                opacity: 1;
-            }
         }
-
-        .tooltip {
-            visibility: hidden;
-            opacity: 0;
-            white-space: nowrap;
-            font-size: 14px;
-            line-height: 1.5;
-            background-color: rgba(0, 0, 0, .95);
-            color: #FFF;
-            text-align: center;
-            border-radius: var(--radius);
-            padding: var(--spacing-100);
-            margin: 0;
-            transition: all 200ms;
-            position: absolute;
-            z-index: 101;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: 100%;
-
-            &::after {
-                content: " ";
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                border-width: var(--radius);
-                border-style: solid;
-                border-color: rgba(0, 0, 0, .95) transparent transparent transparent;
-            }
-        }
-    `;
+    `];
 
     constructor(props) {
         super(props);
@@ -331,11 +316,11 @@ class FantomasSetting extends LitElement {
         }
 
         return html`
-            <div>
+            <div class="setting" @mouseenter="${showTooltip}" @mouseleave="${hideTooltip}">
                 ${!this.gr ? html`
                     <iconify-icon icon="${icon}" width="24" height="24"></iconify-icon>` : null}
                 ${this.gr ? html`<img src="${root}images/gresearch.svg" alt="G-Research logo"/>` : null}
-                <div class="tooltip">${iconTooltip}</div>
+                <div class="tooltip" popover="manual">${iconTooltip}</div>
             </div>`
     }
 }
