@@ -7,4 +7,4 @@ assignees: ''
 
 ---
 
-Please review the [Contribution Guidelines](../../CONTRIBUTING.md).
+Please review the [Contribution Guidelines](https://github.com/fsprojects/fantomas/blob/main/CONTRIBUTING.md).
