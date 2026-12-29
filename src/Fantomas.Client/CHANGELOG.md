@@ -2,6 +2,11 @@
 
 This is the changelog for the Fantomas.Client package specifically. It's distinct from that of the overall libraries and command-line tool.
 
+## [Unreleased]
+
+### Changed
+- Bump `MessagePack` to `2.5.307`. This clears the NuGet vulnerability warning coming from the transitive dependency of `StreamJsonRpc`. [#3600](https://github.com/fsprojects/fantomas/pull/3600)
+
 ## [0.12.0-beta-004] - 2026-10-08
 
 ### Fixed

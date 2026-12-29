@@ -22,6 +22,7 @@
         <PackageVersion Include="Ionide.Analyzers" Version="0.22.0" />
 
         <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
+        <PackageVersion Include="MessagePack" Version="2.5.307" />
         <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageVersion Include="SemanticVersioning" Version="3.0.0" />
         <PackageVersion Include="Serilog" Version="4.4.0"/>

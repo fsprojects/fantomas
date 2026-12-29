@@ -16,5 +16,7 @@ Use the `create issue` link at the bottom, this will generate a report with ever
 
 Try and reproduce your problem against the `preview` version of the tool, this is linked to the main branch of the project.
 
+[Reporting a bug](https://fsprojects.github.io/fantomas/docs/end-users/ReportingBugs.html) has more tips, and explains what happens next.
+
 In case you wish to report another problem, continue writing this current issue.
 Please review the [Contribution Guidelines](https://github.com/fsprojects/fantomas/blob/main/CONTRIBUTING.md).

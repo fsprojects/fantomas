@@ -213,7 +213,7 @@ type FormatConfig =
 
         [<Category("Convention")>]
         [<DisplayName("How to format bracket expressions (arrays, objects, etc.) that span multiple lines")>]
-        [<Description("Possible options include cramped (default), aligned, and stroustrup")>]
+        [<Description("Possible options include cramped, aligned (default), and stroustrup")>]
         MultilineBracketStyle: MultilineBracketStyle
 
         [<Category("Convention")>]

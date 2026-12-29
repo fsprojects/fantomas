@@ -4,7 +4,13 @@ h3 {
     font-size: var(--font-300);
     max-width: calc(100% - var(--configuration-icon-size) - var(--configuration-icon-size) - var(--spacing-100) - var(--spacing-100));
     & a {
-        padding-top: var(--spacing-600);
+        scroll-margin-top: var(--spacing-600);
+        border-radius: var(--radius);
+
+        &:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: var(--spacing-50);
+        }
     }
 }
 

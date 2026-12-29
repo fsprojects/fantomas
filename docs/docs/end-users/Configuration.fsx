@@ -184,6 +184,15 @@ insert_final_newline = false
 (*** include-output ***)
 
 (**
+## Spacing before parentheses
+
+Fantomas once had a single setting for the space before a parenthesis.
+It was [split up](https://github.com/fsprojects/fantomas/pull/649) so that the G-Research style, which uses a space in more places, could be supported.
+
+By default, `foo (x)` gets a space, while `x.ToString()` does not, because that is how .NET methods are usually written and it reads better in fluent code.
+
+The two invocation settings only apply to a plain dotted name. In a longer chain such as `a.Foo(x).Bar(y)`, there is never a space.
+
 <fantomas-setting orange></fantomas-setting>
 ### fsharp_space_before_parameter
 <copy-to-clipboard text="fsharp_space_before_parameter = false"></copy-to-clipboard>
@@ -273,6 +282,8 @@ fsharp_space_before_uppercase_invocation = true
 <copy-to-clipboard text="fsharp_space_before_class_constructor = true"></copy-to-clipboard>
 
 Add a space after a type name and before the class constructor.
+
+This setting was added together with the other settings for the space before a parenthesis, but it is not part of the G-Research set.
 *)
 
 (*** hide ***)
@@ -319,11 +330,15 @@ fsharp_space_before_member = true
 (*** include-output ***)
 
 (**
+## Other spacing
+
 <fantomas-setting green></fantomas-setting>
 ### fsharp_space_before_colon
 <copy-to-clipboard text="fsharp_space_before_colon = true"></copy-to-clipboard>
 
 Add a space before `:`. Please note that not every `:` is controlled by this setting.
+
+This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.
 *)
 
 (*** hide ***)
@@ -348,6 +363,8 @@ fsharp_space_before_colon = true
 <copy-to-clipboard text="fsharp_space_after_comma = false"></copy-to-clipboard>
 
 Adds a space after `,` in tuples.
+
+This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.
 *)
 
 (*** hide ***)
@@ -395,6 +412,8 @@ fsharp_space_before_semicolon = true
 <copy-to-clipboard text="fsharp_space_after_semicolon = false"></copy-to-clipboard>
 
 Adds a space after `;` in records, arrays, lists, etc.
+
+This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.
 *)
 
 (*** hide ***)
@@ -418,7 +437,9 @@ fsharp_space_after_semicolon = false
 ### fsharp_space_around_delimiter
 <copy-to-clipboard text="fsharp_space_around_delimiter = false"></copy-to-clipboard>
 
-Adds a space around delimiters like `[`,`[|`,{`.
+Adds a space around delimiters like `[`, `[|`, `{`.
+
+This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.
 *)
 
 (*** hide ***)
@@ -440,6 +461,10 @@ fsharp_space_around_delimiter = false
 ## Maximum width constraints
 
 Settings that control the max width of certain expressions.
+
+Fantomas doesn't keep the line breaks you wrote. If it did, two team members could lay out the same code differently, and whoever wrote it first would decide for the whole team.
+
+But code that fits within `max_line_length` isn't always easy to read on one line. These settings decide when to split it, so that no person has to make that call each time.
 
 <fantomas-setting orange></fantomas-setting>
 ### fsharp_max_if_then_short_width
@@ -582,7 +607,7 @@ fsharp_max_record_number_of_items = 2
 
 Split records expressions/statements into multiple lines based on the given condition.  
 `character_width` uses character count of the expression, controlled by `fsharp_max_record_width`.  
-`number_of_items` uses the number of fields in the record, controlled by `fsharp_max_record_number_of_items`.
+`number_of_items` uses the number of fields in the record, controlled by `fsharp_max_record_number_of_items`, so records of the same size look the same, however long their contents are.
 
 Note that in either case, record expressions/statements are still governed by `max_line_length`.
 *)
@@ -666,7 +691,7 @@ fsharp_max_array_or_list_number_of_items = 2
 
 Split arrays and lists into multiple lines based on the given condition.  
 `character_width` uses character count of the expression, controlled by `fsharp_max_array_or_list_width`.  
-`number_of_items` uses the number of elements in the array or list, controlled by `fsharp_max_array_or_list_number_of_items`.
+`number_of_items` uses the number of elements in the array or list, controlled by `fsharp_max_array_or_list_number_of_items`, so lists of the same size look the same, however long their contents are.
 
 Note that in either case, list expressions are still governed by `max_line_length`.
 *)
@@ -741,9 +766,12 @@ fsharp_max_function_binding_width = 10
 ### fsharp_multiline_bracket_style
 <copy-to-clipboard text="fsharp_multiline_bracket_style = stroustrup"></copy-to-clipboard>
 
-`Cramped` Alternative way in F# to format brackets.  
-`Aligned` The default way of formatting records, arrays and lists. This will align the braces at the same column level.  
-`Stroustrup` Allow for easier reordering of members and keeping the code succinct. 
+- `cramped` is the most compact, and feels familiar if you know OCaml or Haskell. It was the default for years. Fields are harder to move around, and they don't line up with `indent_size`.
+- `aligned` is the default. Every field has its own line, so adding, removing or reordering one is easy, and the brackets line up.
+- `stroustrup` has the same benefits and saves a line. It is familiar from C-like languages, but it is the hardest of the three for the F# parser.
+
+`aligned` is the default because it works everywhere. With `stroustrup`, some expressions can't have their opening bracket on the line above, because of where they sit in the surrounding code.
+Fantomas then falls back to `aligned`, so the result is less consistent. Some of these limits come from the F# parser, and improvements there are welcome.
 *)
 
 (*** hide ***)
@@ -812,7 +840,10 @@ fsharp_multiline_bracket_style = stroustrup
 ### fsharp_newline_before_multiline_computation_expression
 <copy-to-clipboard text="fsharp_newline_before_multiline_computation_expression = false"></copy-to-clipboard>
 
-Insert a newline before a computation expression that spans multiple lines
+Insert a newline before a computation expression that spans multiple lines.
+
+By default, the name of a computation expression, such as `task` or `async`, starts on its own line. Set this to `false` to keep it on the same line as the `=`.
+It was split from the `stroustrup` style after concerns from the community, see [the discussion](https://github.com/fsprojects/fantomas/issues/2276).
 *)
 
 (*** hide ***)
@@ -836,7 +867,7 @@ fsharp_newline_before_multiline_computation_expression = false
 (**
 ## G-Research style
 
-A series of settings requicolor="red" to conform with the [G-Research style guide](https://github.com/G-Research/fsharp-formatting-conventions).  
+A series of settings required to conform with the [G-Research style guide](https://github.com/G-Research/fsharp-formatting-conventions).  
 From a consistency point of view, it is recommend to enable all these settings instead of cherry-picking a few.
 
 <fantomas-setting green gr></fantomas-setting>
@@ -1045,6 +1076,8 @@ Some additional settings that don't fit into any style guide.
 <copy-to-clipboard text="fsharp_blank_lines_around_nested_multiline_expressions = false"></copy-to-clipboard>
 
 Surround **nested** multi-line expressions with blank lines.  
+The blank lines make each part stand out. Inside a function, some people find that they break the flow. Set this to `false` to keep nested code compact.
+
 Existing blank lines are always preserved (via trivia), with exception when [fsharp_keep_max_number_of_blank_lines](#fsharp_keep_max_number_of_blank_lines) is used.  
 Top level expressions will always follow the [2020 blank lines revision](../contributors/Formatting%20Conventions.html#2020-Revision) principle.
 *)
@@ -1081,6 +1114,9 @@ fsharp_blank_lines_around_nested_multiline_expressions = false
 <copy-to-clipboard text="fsharp_keep_max_number_of_blank_lines = 1"></copy-to-clipboard>
 
 Set maximal number of consecutive blank lines to keep from original source. It doesn't change number of new blank lines generated by Fantomas.
+
+Blank lines are one of the few things Fantomas keeps from your code, because they can separate groups of related code.
+Set a low number, such as `1`, if you want the spacing to be the same whoever wrote the code.
 *)
 
 (*** hide ***)
@@ -1106,6 +1142,17 @@ fsharp_keep_max_number_of_blank_lines = 1
 
 Applies the Stroustrup style to the final (two) array or list argument(s) in a function application.  
 Note that this behaviour is also active when `fsharp_multiline_bracket_style = stroustrup`.
+
+Use this for HTML-like code, such as Fable.React, Feliz or Giraffe views. It keeps the opening bracket of the child elements on the line of the tag, which avoids deep nesting.
+See [the recipes](./Recipes.html#HTML-DSL) for examples.
+
+It works well when you only turn it on for the files that hold your views, so the rest of your code keeps its own style:
+```
+[src/Views/**.fs]
+fsharp_experimental_elmish = true
+```
+
+It is called experimental because we have had little feedback on it, and the layout may still change. If you use it, let us know how it works for you.
 *)
 
 (*** hide ***)
