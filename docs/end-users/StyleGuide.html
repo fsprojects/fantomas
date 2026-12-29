@@ -357,9 +357,11 @@
     <div id="content">
         
 <h1 data-fsdocs-heading="1"><a name="Style-guide" class="anchor" href="#Style-guide">Style guide</a></h1>
-<p>Fantomas tries to adhere to two F# style guides:
-- <a href="https://docs.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting">Microsoft</a>
-- <a href="https://github.com/G-Research/fsharp-formatting-conventions">G-Research</a></p>
+<p>Fantomas tries to adhere to two F# style guides:</p>
+<ul>
+<li><a href="https://docs.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting">Microsoft</a></li>
+<li><a href="https://github.com/G-Research/fsharp-formatting-conventions">G-Research</a></li>
+</ul>
 <p>By default Fantomas  will format the code according to the Microsoft guide.<br />
 The benefit of these guides is that this allows us, as the F# community, to write code in the same manner.</p>
 <h2 data-fsdocs-heading="2"><a name="How-Fantomas-formats-code" class="anchor" href="#How-Fantomas-formats-code">How Fantomas formats code</a></h2>
@@ -376,19 +378,38 @@ Instead, conversations are held over at <a href="https://github.com/fsharp/fslan
 If there were a <em>gazillion of settings</em> to please everybody it would be a <em>missed opportunity</em> to see all F# code bases in the same style.</p>
 <p>And more importantly the maintenance cost of each setting is always carried by only a handful of people. <strong>The hardship of having a setting is so high that in almost all cases it is not worth having it</strong>.<br />
 Even when someone proposes to contribute the setting, it always leads to lament and sorrow for the maintainers to carry.</p>
-<h2 data-fsdocs-heading="5"><a name="Default-style-guide" class="anchor" href="#Default-style-guide">Default style guide</a></h2>
-<p>As mentioned, the default style guide is not to be discussed on the Fantomas repository. The majority of the maintainers is burnt out talking about style at this point.<br />
-If you want to discuss the style, you are more than welcome on <a href="https://github.com/fsharp/fslang-design#style-guide">fsharp/fslang-design</a>.</p>
-<p>However, we greatly encourage that you take some time to <strong>understand the Fantomas code base</strong>.  Having an opinion on code style is easy, everybody writes code so we all have our thoughts and feelings about it.
-Being able to <strong>translate your thoughts/opinions</strong> and <strong>prototyping them in Fantomas</strong> will gain you a <strong>much larger insight</strong> on how quickly things can get quite complex.</p>
-<p>At the end of the day, if some new idea is validated on <code>fsharp/fslang-design</code>, it needs to be:</p>
+<h2 data-fsdocs-heading="5"><a name="Why-style-changes-are-rare" class="anchor" href="#Why-style-changes-are-rare">Why style changes are rare</a></h2>
+<p>We know the default style isn't perfect for everyone. That is a trade-off: one style for the whole community is worth more than a style that suits each of us.</p>
+<p>F# also wasn't designed with a code formatter in mind. Some layouts that look nice don't parse, or only work in some places.
+So Fantomas does its best to be consistent, even where the result isn't the prettiest.</p>
+<p>Everybody reads code, so everybody has an idea of how it should look. The hard part is turning that idea into rules a machine can follow.</p>
+<p>Usually we get one code example and a reason why it should look different. That is a start, but it isn't the whole story.
+Fantomas works on the syntax tree, where the same idea shows up in several shapes. Say you want to change how records look:</p>
+<div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="c">// a record type</span>
+<span class="k">type</span> <span data-fsdocs-tip="fs1" data-fsdocs-tip-unique="1" class="rt">Point</span> <span class="o">=</span> <span class="pn">{</span> <span data-fsdocs-tip="fs2" data-fsdocs-tip-unique="2" class="prop">X</span><span class="pn">:</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="3" class="vt">int</span><span class="pn">;</span> <span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="4" class="prop">Y</span><span class="pn">:</span> <span data-fsdocs-tip="fs3" data-fsdocs-tip-unique="5" class="vt">int</span> <span class="pn">}</span>
+
+<span class="c">// a record expression</span>
+<span class="k">let</span> <span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="6" class="id">p</span> <span class="o">=</span> <span class="pn">{</span> <span data-fsdocs-tip="fs2" data-fsdocs-tip-unique="7" class="prop">X</span> <span class="o">=</span> <span class="n">1</span><span class="pn">;</span> <span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="8" class="prop">Y</span> <span class="o">=</span> <span class="n">2</span> <span class="pn">}</span>
+
+<span class="c">// a record pattern</span>
+<span class="k">let</span> <span class="pn">{</span> <span data-fsdocs-tip="fs2" data-fsdocs-tip-unique="9" class="prop">X</span> <span class="o">=</span> <span data-fsdocs-tip="fs6" data-fsdocs-tip-unique="10" class="id">x</span><span class="pn">;</span> <span data-fsdocs-tip="fs4" data-fsdocs-tip-unique="11" class="prop">Y</span> <span class="o">=</span> <span data-fsdocs-tip="fs7" data-fsdocs-tip-unique="12" class="id">y</span> <span class="pn">}</span> <span class="o">=</span> <span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="13" class="id">p</span>
+</code></pre></div>
+<p>All three are records, but each has its own rules. Does your idea work for all of them?</p>
+<p>Before you propose a change, ask yourself:</p>
+<ul>
+<li>What happens when the code doesn't fit on one line?</li>
+<li>What happens when it sits inside other code, such as a function argument or a <code>match</code>?</li>
+<li>What happens when there is a comment in the middle?</li>
+<li>Does it still parse everywhere?</li>
+<li>Is it worth changing everyone's code for?</li>
+</ul>
+<p>Most proposals stop because nobody worked through these questions. If you do, you have a real chance.
+Make your case at <a href="https://github.com/fsharp/fslang-design#style-guide">fsharp/fslang-design</a>, not in the Fantomas repository. Once it is agreed there, it needs to be:</p>
 <ul>
 <li>Documented in the style guide (over at <a href="https://github.com/dotnet/docs/blob/main/docs/fsharp/style-guide/formatting.md">dotnet/docs</a>)</li>
-<li>Implemented in <code>Fantomas</code></li>
+<li>Implemented in Fantomas</li>
 </ul>
-<blockquote>
-<p>There’s no such thing as a free lunch, so please consider all aspects of debating code style.</p>
-</blockquote>
+<p>If your team really needs something else, you can also maintain your own version of Fantomas. That's fine, it's open source.</p>
 <h2 data-fsdocs-heading="6"><a name="G-Research-Style" class="anchor" href="#G-Research-Style">G-Research Style</a></h2>
 <p><a href="https://www.gresearch.co.uk/">G-Research</a> has been our <em>single enterprise sponsor</em> for the last five years. <strong>Fantomas would not exist</strong> in it's current form if it were <strong>not for their support</strong>.<br />
 Their interest was to have a tool that automatically format code according to their <em>internal guidelines</em>. These have been made available publicly and can be turned on via <a href="https://github.com/G-Research/fsharp-formatting-conventions/blob/master/.editorconfig">various settings</a>.</p>
@@ -398,7 +419,14 @@ The <strong>out-of-the-box experience</strong> should be a result of what the <s
 If you are <em>new</em> to the F# language, this is what you want.</p>
 <fantomas-nav source="docs/end-users/StyleGuide.md" previous="Recipes.html" next="DesignDecisions.html"></fantomas-nav>
 
-        
+        <div popover class="fsdocs-tip" id="fs1">Multiple items<br /><span class="k">type</span> Point <span class="o">=</span><br />&#160;&#160;<span class="pn">{</span><br />&#160;&#160;&#160;&#160;<span class="prop">X</span><span class="pn">:</span> <span class="vt">int</span><br />&#160;&#160;&#160;&#160;<span class="prop">Y</span><span class="pn">:</span> <span class="vt">int</span><br />&#160;&#160;<span class="pn">}</span><br /><br />--------------------<br /><span class="rt">Point</span><span class="pn">(</span><span class="id">X</span><span class="pn">:</span> <span class="vt">int</span><span class="pn">,</span> <span class="id">Y</span><span class="pn">:</span> <span class="vt">int</span><span class="pn">)</span> <span class="pn">:</span> <span class="rt">Point</span></div>
+<div popover class="fsdocs-tip" id="fs2"><span class="rt">Point</span><span class="pn">.</span><span class="prop">X</span><span class="pn">:</span> <span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs3">Multiple items<br /><span class="k">val</span> <span class="fn">int</span><span class="pn">:</span> <span class="id">value</span><span class="pn">:</span> <span class="ta">&#39;T</span> <span class="pn">-&gt;</span> <span class="vt">int</span> <span class="pn">(</span><span class="k">requires</span> <span class="k">member</span> <span class="fn">op_Explicit</span><span class="pn">)</span><br /><br />--------------------<br /><span class="k">type</span> int <span class="o">=</span> <span class="vt">int32</span><br /><br />--------------------<br /><span class="k">type</span> int<span class="pn">&lt;</span><span class="ta">&#39;Measure</span><span class="pn">&gt;</span> <span class="o">=</span><br />&#160;&#160;<span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs4"><span class="rt">Point</span><span class="pn">.</span><span class="prop">Y</span><span class="pn">:</span> <span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs5"><span class="k">val</span> <span class="fn">p</span><span class="pn">:</span> <span class="rt">Point</span></div>
+<div popover class="fsdocs-tip" id="fs6"><span class="k">val</span> <span class="fn">x</span><span class="pn">:</span> <span class="vt">int</span></div>
+<div popover class="fsdocs-tip" id="fs7"><span class="k">val</span> <span class="fn">y</span><span class="pn">:</span> <span class="vt">int</span></div>
+
     </div>
 </main>
 <aside id="fsdocs-page-menu">
@@ -425,8 +453,8 @@ If you are <em>new</em> to the F# language, this is what you want.</p>
     </a>
   </li>
   <li class="level-2" data-fsdocs-heading="5">
-    <a href="#Default-style-guide">
-      Default style guide
+    <a href="#Why-style-changes-are-rare">
+      Why style changes are rare
     </a>
   </li>
   <li class="level-2" data-fsdocs-heading="6">

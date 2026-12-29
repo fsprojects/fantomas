@@ -49,4 +49,15 @@ It never submits the issue: you read it and decide. It needs the .NET 10 SDK, an
 [Bun](https://bun.sh) or Node.js 22.18 or later. It asks before it clones the Fantomas repository,
 which makes shrinking a sample much faster.
 
+## What happens next
+
+Fantomas is a community project, maintained in spare time, mostly by one person. An issue tells me
+something is wrong, but not always how much it matters to you, so tell me where you ran into it.
+
+A pull request helps even more, and it doesn't have to be perfect. You can let a coding agent write it:
+that gives me a starting point, and I'm happy to finish it myself and merge it. See
+[what happens to your pull request](../contributors/Pull%20request%20ground%20rules.html#What-happens-to-your-pull-request).
+
+Is your idea about style rather than a bug? Read the [style guide](./StyleGuide.html) page first.
+
 <fantomas-nav source="docs/end-users/ReportingBugs.md" previous="RuleOfMultitudes.md" next="FAQ.md"></fantomas-nav>

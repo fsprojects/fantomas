@@ -29,7 +29,8 @@ function scheduleHide(name) {
 
 function showTip(evt, name, unique) {
     cancelHide();
-    if (currentTip === unique) return;
+    // The unique number counts within one snippet, so it only identifies a token together with the tip
+    if (currentTip === unique && currentTipElement === name) return;
 
     // Hide the previously shown tooltip before showing the new one
     if (currentTipElement !== null) {

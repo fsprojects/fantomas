@@ -393,6 +393,13 @@ and proposes a change to your code instead;
 <p>It never submits the issue: you read it and decide. It needs the .NET 10 SDK, and
 <a href="https://bun.sh">Bun</a> or Node.js 22.18 or later. It asks before it clones the Fantomas repository,
 which makes shrinking a sample much faster.</p>
+<h2 data-fsdocs-heading="4"><a name="What-happens-next" class="anchor" href="#What-happens-next">What happens next</a></h2>
+<p>Fantomas is a community project, maintained in spare time, mostly by one person. An issue tells me
+something is wrong, but not always how much it matters to you, so tell me where you ran into it.</p>
+<p>A pull request helps even more, and it doesn't have to be perfect. You can let a coding agent write it:
+that gives me a starting point, and I'm happy to finish it myself and merge it. See
+<a href="../contributors/Pull%20request%20ground%20rules.html#What-happens-to-your-pull-request">what happens to your pull request</a>.</p>
+<p>Is your idea about style rather than a bug? Read the <a href="./StyleGuide.html">style guide</a> page first.</p>
 <fantomas-nav source="docs/end-users/ReportingBugs.md" previous="RuleOfMultitudes.html" next="FAQ.html"></fantomas-nav>
 
         
@@ -416,17 +423,25 @@ which makes shrinking a sample much faster.</p>
       With a coding agent
     </a>
   </li>
+  <li class="level-2" data-fsdocs-heading="4">
+    <a href="#What-happens-next">
+      What happens next
+    </a>
+  </li>
 </ul><style>
-body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-main; }
+body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-main; }
 #content [data-fsdocs-heading="1"] { view-timeline-name: --fsdocs-heading-1; }
 #fsdocs-page-menu [data-fsdocs-heading="1"] { animation-timeline: --fsdocs-heading-1, --fsdocs-heading-2; }
 body:has(#content [data-fsdocs-heading="1"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="1"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="2"] { view-timeline-name: --fsdocs-heading-2; }
-#fsdocs-page-menu [data-fsdocs-heading="2"] { animation-timeline: --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="2"] { animation-timeline: --fsdocs-heading-2, --fsdocs-heading-3; }
 body:has(#content [data-fsdocs-heading="2"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="2"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="3"] { view-timeline-name: --fsdocs-heading-3; }
-#fsdocs-page-menu [data-fsdocs-heading="3"] { animation-timeline: --fsdocs-heading-3, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="3"] { animation-timeline: --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-main; }
 body:has(#content [data-fsdocs-heading="3"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="3"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="4"] { view-timeline-name: --fsdocs-heading-4; }
+#fsdocs-page-menu [data-fsdocs-heading="4"] { animation-timeline: --fsdocs-heading-4, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="4"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="4"] { --fsdocs-toc-focused: 1; }
 </style>
 </aside>
 <dialog>

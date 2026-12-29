@@ -363,7 +363,7 @@ These can be stored in an <a href="https://editorconfig.org/">.editorconfig</a> 
 commandline.<br />
 Your IDE should respect your settings, however the implementation of that is editor specific. Setting the configuration via
 UI might be available depending on the IDE.</p>
-<div class="fsdocs-snippet"><pre><code>version: 8.1.6+e2bb1848240a1f18655ba6dcd1b0c8ab764fb50e</code></pre></div>
+<div class="fsdocs-snippet"><pre><code>version: 8.1.6+71ae38b3666daf4270d5e25960e7a20d2e6a4b65</code></pre></div>
 <h2 data-fsdocs-heading="2"><a name="Usage" class="anchor" href="#Usage">Usage</a></h2>
 <p>Inside .editorconfig you can specify the file extension and code location to be use per config:</p>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="pn">[</span><span class="pn">*.</span><span class="id">fs</span><span class="pn">]</span>
@@ -468,8 +468,13 @@ insert_final_newline = true</code></pre></div>
 <span class="s">    &quot;&quot;&quot;</span>
 </code></pre></div>
 <div class="fsdocs-snippet"><pre><code>let a = 42</code></pre></div>
+<h2 data-fsdocs-heading="10"><a name="Spacing-before-parentheses" class="anchor" href="#Spacing-before-parentheses">Spacing before parentheses</a></h2>
+<p>Fantomas once had a single setting for the space before a parenthesis.
+It was <a href="https://github.com/fsprojects/fantomas/pull/649">split up</a> so that the G-Research style, which uses a space in more places, could be supported.</p>
+<p>By default, <code>foo (x)</code> gets a space, while <code>x.ToString()</code> does not, because that is how .NET methods are usually written and it reads better in fluent code.</p>
+<p>The two invocation settings only apply to a plain dotted name. In a longer chain such as <code>a.Foo(x).Bar(y)</code>, there is never a space.</p>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="10"><a name="fsharp_space_before_parameter" class="anchor" href="#fsharp_space_before_parameter">fsharp_space_before_parameter</a></h3>
+<h3 data-fsdocs-heading="11"><a name="fsharp_space_before_parameter" class="anchor" href="#fsharp_space_before_parameter">fsharp_space_before_parameter</a></h3>
 <copy-to-clipboard text="fsharp_space_before_parameter = false"></copy-to-clipboard>
 <p>Add a space after the name of a function and before the opening parenthesis of the first parameter.<br />
 This setting influences function definitions.</p>
@@ -487,7 +492,7 @@ fsharp_space_before_parameter = true</code></pre></div>
 <div class="fsdocs-snippet"><pre><code>let value(a: int) = x
 let DumpTrace() = ()</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="11"><a name="fsharp_space_before_lowercase_invocation" class="anchor" href="#fsharp_space_before_lowercase_invocation">fsharp_space_before_lowercase_invocation</a></h3>
+<h3 data-fsdocs-heading="12"><a name="fsharp_space_before_lowercase_invocation" class="anchor" href="#fsharp_space_before_lowercase_invocation">fsharp_space_before_lowercase_invocation</a></h3>
 <copy-to-clipboard text="fsharp_space_before_lowercase_invocation = false"></copy-to-clipboard>
 <p>Add a space after the name of a lowercased function and before the opening parenthesis of the first argument.
 This setting influences function invocation in expressions and patterns.
@@ -514,7 +519,7 @@ startTimer()
 match x with
 | value(a, b) -&gt; ()</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="12"><a name="fsharp_space_before_uppercase_invocation" class="anchor" href="#fsharp_space_before_uppercase_invocation">fsharp_space_before_uppercase_invocation</a></h3>
+<h3 data-fsdocs-heading="13"><a name="fsharp_space_before_uppercase_invocation" class="anchor" href="#fsharp_space_before_uppercase_invocation">fsharp_space_before_uppercase_invocation</a></h3>
 <copy-to-clipboard text="fsharp_space_before_uppercase_invocation = true"></copy-to-clipboard>
 <p>Add a space after the name of a uppercase function and before the opening parenthesis of the first argument.
 This setting influences function invocation in expressions and patterns.
@@ -541,9 +546,10 @@ person.ToString ()
 match x with
 | Value (a, b) -&gt; ()</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="13"><a name="fsharp_space_before_class_constructor" class="anchor" href="#fsharp_space_before_class_constructor">fsharp_space_before_class_constructor</a></h3>
+<h3 data-fsdocs-heading="14"><a name="fsharp_space_before_class_constructor" class="anchor" href="#fsharp_space_before_class_constructor">fsharp_space_before_class_constructor</a></h3>
 <copy-to-clipboard text="fsharp_space_before_class_constructor = true"></copy-to-clipboard>
 <p>Add a space after a type name and before the class constructor.</p>
+<p>This setting was added together with the other settings for the space before a parenthesis, but it is not part of the G-Research set.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_space_before_class_constructor = false</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="122" class="fn">formatCode</span>
@@ -558,7 +564,7 @@ fsharp_space_before_class_constructor = false</code></pre></div>
 </code></pre></div>
 <div class="fsdocs-snippet"><pre><code>type Person () = class end</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="14"><a name="fsharp_space_before_member" class="anchor" href="#fsharp_space_before_member">fsharp_space_before_member</a></h3>
+<h3 data-fsdocs-heading="15"><a name="fsharp_space_before_member" class="anchor" href="#fsharp_space_before_member">fsharp_space_before_member</a></h3>
 <copy-to-clipboard text="fsharp_space_before_member = true"></copy-to-clipboard>
 <p>Add a space after a member name and before the opening parenthesis of the first parameter.</p>
 <div class="fsdocs-snippet"><pre><code># Default
@@ -580,10 +586,12 @@ fsharp_space_before_member = false</code></pre></div>
     member this.Sleep () = ignore
     member __.singAlong () = ()
     member __.swim (duration: TimeSpan) = ()</code></pre></div>
+<h2 data-fsdocs-heading="16"><a name="Other-spacing" class="anchor" href="#Other-spacing">Other spacing</a></h2>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="15"><a name="fsharp_space_before_colon" class="anchor" href="#fsharp_space_before_colon">fsharp_space_before_colon</a></h3>
+<h3 data-fsdocs-heading="17"><a name="fsharp_space_before_colon" class="anchor" href="#fsharp_space_before_colon">fsharp_space_before_colon</a></h3>
 <copy-to-clipboard text="fsharp_space_before_colon = true"></copy-to-clipboard>
 <p>Add a space before <code>:</code>. Please note that not every <code>:</code> is controlled by this setting.</p>
+<p>This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_space_before_colon = false</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="144" class="fn">formatCode</span>
@@ -600,9 +608,10 @@ fsharp_space_before_colon = false</code></pre></div>
 let myValue : int = 42
 let update (msg : Msg) (model : Model) : Model = model</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="16"><a name="fsharp_space_after_comma" class="anchor" href="#fsharp_space_after_comma">fsharp_space_after_comma</a></h3>
+<h3 data-fsdocs-heading="18"><a name="fsharp_space_after_comma" class="anchor" href="#fsharp_space_after_comma">fsharp_space_after_comma</a></h3>
 <copy-to-clipboard text="fsharp_space_after_comma = false"></copy-to-clipboard>
 <p>Adds a space after <code>,</code> in tuples.</p>
+<p>This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_space_after_comma = true</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="155" class="fn">formatCode</span>
@@ -617,7 +626,7 @@ fsharp_space_after_comma = true</code></pre></div>
 <div class="fsdocs-snippet"><pre><code>myValue.SomeFunction(foo,bar,somethingElse)
 (a,b,c)</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="17"><a name="fsharp_space_before_semicolon" class="anchor" href="#fsharp_space_before_semicolon">fsharp_space_before_semicolon</a></h3>
+<h3 data-fsdocs-heading="19"><a name="fsharp_space_before_semicolon" class="anchor" href="#fsharp_space_before_semicolon">fsharp_space_before_semicolon</a></h3>
 <copy-to-clipboard text="fsharp_space_before_semicolon = true"></copy-to-clipboard>
 <p>Adds a space before <code>;</code> in records, arrays, lists, etc.</p>
 <div class="fsdocs-snippet"><pre><code># Default
@@ -636,9 +645,10 @@ fsharp_space_before_semicolon = false</code></pre></div>
 let b = [| foo ; bar |]
 type C = { X: int ; Y: int }</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="18"><a name="fsharp_space_after_semicolon" class="anchor" href="#fsharp_space_after_semicolon">fsharp_space_after_semicolon</a></h3>
+<h3 data-fsdocs-heading="20"><a name="fsharp_space_after_semicolon" class="anchor" href="#fsharp_space_after_semicolon">fsharp_space_after_semicolon</a></h3>
 <copy-to-clipboard text="fsharp_space_after_semicolon = false"></copy-to-clipboard>
 <p>Adds a space after <code>;</code> in records, arrays, lists, etc.</p>
+<p>This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_space_after_semicolon = true</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="177" class="fn">formatCode</span>
@@ -655,9 +665,10 @@ fsharp_space_after_semicolon = true</code></pre></div>
 let b = [| foo;bar |]
 type C = { X: int;Y: int }</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="19"><a name="fsharp_space_around_delimiter" class="anchor" href="#fsharp_space_around_delimiter">fsharp_space_around_delimiter</a></h3>
+<h3 data-fsdocs-heading="21"><a name="fsharp_space_around_delimiter" class="anchor" href="#fsharp_space_around_delimiter">fsharp_space_around_delimiter</a></h3>
 <copy-to-clipboard text="fsharp_space_around_delimiter = false"></copy-to-clipboard>
-<p>Adds a space around delimiters like <code>[</code>,<code>[|</code>,{`.</p>
+<p>Adds a space around delimiters like <code>[</code>, <code>[|</code>, <code>{</code>.</p>
+<p>This setting has been in Fantomas since its first versions in 2013. It is a matter of taste and is kept for the code bases that rely on it.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_space_around_delimiter = true</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="188" class="fn">formatCode</span>
@@ -671,10 +682,12 @@ fsharp_space_around_delimiter = true</code></pre></div>
 </code></pre></div>
 <div class="fsdocs-snippet"><pre><code>let a = [1; 2; 3]
 let b = [|4; 5; 6|]</code></pre></div>
-<h2 data-fsdocs-heading="20"><a name="Maximum-width-constraints" class="anchor" href="#Maximum-width-constraints">Maximum width constraints</a></h2>
+<h2 data-fsdocs-heading="22"><a name="Maximum-width-constraints" class="anchor" href="#Maximum-width-constraints">Maximum width constraints</a></h2>
 <p>Settings that control the max width of certain expressions.</p>
+<p>Fantomas doesn't keep the line breaks you wrote. If it did, two team members could lay out the same code differently, and whoever wrote it first would decide for the whole team.</p>
+<p>But code that fits within <code>max_line_length</code> isn't always easy to read on one line. These settings decide when to split it, so that no person has to make that call each time.</p>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="21"><a name="fsharp_max_if_then_short_width" class="anchor" href="#fsharp_max_if_then_short_width">fsharp_max_if_then_short_width</a></h3>
+<h3 data-fsdocs-heading="23"><a name="fsharp_max_if_then_short_width" class="anchor" href="#fsharp_max_if_then_short_width">fsharp_max_if_then_short_width</a></h3>
 <copy-to-clipboard text="fsharp_max_if_then_short_width = 15"></copy-to-clipboard>
 <p>Control the maximum length for which if/then expression without an else expression can be on one line.<br />
 The <a href="https://docs.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting#formatting-if-expressions">Microsoft F# style guide</a> recommends to never write such an expression in one line.</p>
@@ -694,7 +707,7 @@ fsharp_max_if_then_short_width = 0</code></pre></div>
 </code></pre></div>
 <div class="fsdocs-snippet"><pre><code>if a then ()</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="22"><a name="fsharp_max_if_then_else_short_width" class="anchor" href="#fsharp_max_if_then_else_short_width">fsharp_max_if_then_else_short_width</a></h3>
+<h3 data-fsdocs-heading="24"><a name="fsharp_max_if_then_else_short_width" class="anchor" href="#fsharp_max_if_then_else_short_width">fsharp_max_if_then_else_short_width</a></h3>
 <copy-to-clipboard text="fsharp_max_if_then_else_short_width = 80"></copy-to-clipboard>
 <p>Fantomas by default follows the if/then/else conventions listed in the <a href="https://docs.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting#formatting-if-expressions">Microsoft F# style guide</a>.<br />
 This setting facilitates this by determining the maximum character width where the if/then/else expression stays in one line.</p>
@@ -713,7 +726,7 @@ fsharp_max_if_then_else_short_width = 60</code></pre></div>
 else
     bogus</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="23"><a name="fsharp_max_infix_operator_expression" class="anchor" href="#fsharp_max_infix_operator_expression">fsharp_max_infix_operator_expression</a></h3>
+<h3 data-fsdocs-heading="25"><a name="fsharp_max_infix_operator_expression" class="anchor" href="#fsharp_max_infix_operator_expression">fsharp_max_infix_operator_expression</a></h3>
 <copy-to-clipboard text="fsharp_max_infix_operator_expression = 100"></copy-to-clipboard>
 <p>Control the maximum length for which infix expression can be on one line.</p>
 <div class="fsdocs-snippet"><pre><code># Default
@@ -732,7 +745,7 @@ fsharp_max_infix_operator_expression = 80</code></pre></div>
     &gt;=&gt; authorized
     &gt;=&gt; text "pong"</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="24"><a name="fsharp_max_record_width" class="anchor" href="#fsharp_max_record_width">fsharp_max_record_width</a></h3>
+<h3 data-fsdocs-heading="26"><a name="fsharp_max_record_width" class="anchor" href="#fsharp_max_record_width">fsharp_max_record_width</a></h3>
 <copy-to-clipboard text="fsharp_max_record_width = 60"></copy-to-clipboard>
 <p>Control the maximum width for which records should be in one line.</p>
 <p>Requires <code>fsharp_record_multiline_formatter</code> to be <code>character_width</code> to take effect.</p>
@@ -761,7 +774,7 @@ let myInstance =
         Length = 90
     }</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="25"><a name="fsharp_max_record_number_of_items" class="anchor" href="#fsharp_max_record_number_of_items">fsharp_max_record_number_of_items</a></h3>
+<h3 data-fsdocs-heading="27"><a name="fsharp_max_record_number_of_items" class="anchor" href="#fsharp_max_record_number_of_items">fsharp_max_record_number_of_items</a></h3>
 <copy-to-clipboard text="fsharp_max_record_number_of_items = 2"></copy-to-clipboard>
 <p>Control the maximum number of fields for which records should be in one line.</p>
 <p>Requires <code>fsharp_record_multiline_formatter</code> to be
@@ -813,11 +826,11 @@ let myRecord''' =
         z = 0.0
     }</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="26"><a name="fsharp_record_multiline_formatter" class="anchor" href="#fsharp_record_multiline_formatter">fsharp_record_multiline_formatter</a></h3>
+<h3 data-fsdocs-heading="28"><a name="fsharp_record_multiline_formatter" class="anchor" href="#fsharp_record_multiline_formatter">fsharp_record_multiline_formatter</a></h3>
 <copy-to-clipboard text="fsharp_record_multiline_formatter = number_of_items"></copy-to-clipboard>
 <p>Split records expressions/statements into multiple lines based on the given condition.<br />
 <code>character_width</code> uses character count of the expression, controlled by <code>fsharp_max_record_width</code>.<br />
-<code>number_of_items</code> uses the number of fields in the record, controlled by <code>fsharp_max_record_number_of_items</code>.</p>
+<code>number_of_items</code> uses the number of fields in the record, controlled by <code>fsharp_max_record_number_of_items</code>, so records of the same size look the same, however long their contents are.</p>
 <p>Note that in either case, record expressions/statements are still governed by <code>max_line_length</code>.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_record_multiline_formatter = character_width</code></pre></div>
@@ -855,7 +868,7 @@ let myRecord'' =
         y = "hello"
     }</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="27"><a name="fsharp_max_array_or_list_width" class="anchor" href="#fsharp_max_array_or_list_width">fsharp_max_array_or_list_width</a></h3>
+<h3 data-fsdocs-heading="29"><a name="fsharp_max_array_or_list_width" class="anchor" href="#fsharp_max_array_or_list_width">fsharp_max_array_or_list_width</a></h3>
 <copy-to-clipboard text="fsharp_max_array_or_list_width = 100"></copy-to-clipboard>
 <p>Control the maximum width for which lists and arrays can be in one line.</p>
 <p>Requires <code>fsharp_array_or_list_multiline_formatter</code> to be <code>character_width</code> to take effect</p>
@@ -876,7 +889,7 @@ fsharp_max_array_or_list_width = 80</code></pre></div>
         three
     |]</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="28"><a name="fsharp_max_array_or_list_number_of_items" class="anchor" href="#fsharp_max_array_or_list_number_of_items">fsharp_max_array_or_list_number_of_items</a></h3>
+<h3 data-fsdocs-heading="30"><a name="fsharp_max_array_or_list_number_of_items" class="anchor" href="#fsharp_max_array_or_list_number_of_items">fsharp_max_array_or_list_number_of_items</a></h3>
 <copy-to-clipboard text="fsharp_max_array_or_list_number_of_items = 2"></copy-to-clipboard>
 <p>Control the maximum number of elements for which lists and arrays can be in one line.</p>
 <p>Requires <code>fsharp_array_or_list_multiline_formatter</code> to be <code>number_of_items</code> to take effect.</p>
@@ -901,11 +914,11 @@ let myArray =
         three
     |]</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="29"><a name="fsharp_array_or_list_multiline_formatter" class="anchor" href="#fsharp_array_or_list_multiline_formatter">fsharp_array_or_list_multiline_formatter</a></h3>
+<h3 data-fsdocs-heading="31"><a name="fsharp_array_or_list_multiline_formatter" class="anchor" href="#fsharp_array_or_list_multiline_formatter">fsharp_array_or_list_multiline_formatter</a></h3>
 <copy-to-clipboard text="fsharp_array_or_list_multiline_formatter = number_of_items"></copy-to-clipboard>
 <p>Split arrays and lists into multiple lines based on the given condition.<br />
 <code>character_width</code> uses character count of the expression, controlled by <code>fsharp_max_array_or_list_width</code>.<br />
-<code>number_of_items</code> uses the number of elements in the array or list, controlled by <code>fsharp_max_array_or_list_number_of_items</code>.</p>
+<code>number_of_items</code> uses the number of elements in the array or list, controlled by <code>fsharp_max_array_or_list_number_of_items</code>, so lists of the same size look the same, however long their contents are.</p>
 <p>Note that in either case, list expressions are still governed by <code>max_line_length</code>.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_array_or_list_multiline_formatter = character_width</code></pre></div>
@@ -924,7 +937,7 @@ fsharp_array_or_list_multiline_formatter = character_width</code></pre></div>
         three
     |]</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="30"><a name="fsharp_max_value_binding_width" class="anchor" href="#fsharp_max_value_binding_width">fsharp_max_value_binding_width</a></h3>
+<h3 data-fsdocs-heading="32"><a name="fsharp_max_value_binding_width" class="anchor" href="#fsharp_max_value_binding_width">fsharp_max_value_binding_width</a></h3>
 <copy-to-clipboard text="fsharp_max_value_binding_width = 100"></copy-to-clipboard>
 <p>Control the maximum expression width for which let and member value/property bindings should be in one line.<br />
 The width is that of the pattern for the binding plus the right-hand expression but not the keywords (e.g. "let").</p>
@@ -947,7 +960,7 @@ type MyType() =
     member this.HelpText =
         "Some help text"</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="31"><a name="fsharp_max_function_binding_width" class="anchor" href="#fsharp_max_function_binding_width">fsharp_max_function_binding_width</a></h3>
+<h3 data-fsdocs-heading="33"><a name="fsharp_max_function_binding_width" class="anchor" href="#fsharp_max_function_binding_width">fsharp_max_function_binding_width</a></h3>
 <copy-to-clipboard text="fsharp_max_function_binding_width = 40"></copy-to-clipboard>
 <p>Control the maximum width for which function and member bindings should be in one line.<br />
 In contrast to <code>fsharp_max_value_binding_width</code>, only the right-hand side expression of the binding is measured.</p>
@@ -971,11 +984,15 @@ type Triangle() =
     member this.CalculateSurface(width: int, height: int) =
         width * height / 2</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="32"><a name="fsharp_multiline_bracket_style" class="anchor" href="#fsharp_multiline_bracket_style">fsharp_multiline_bracket_style</a></h3>
+<h3 data-fsdocs-heading="34"><a name="fsharp_multiline_bracket_style" class="anchor" href="#fsharp_multiline_bracket_style">fsharp_multiline_bracket_style</a></h3>
 <copy-to-clipboard text="fsharp_multiline_bracket_style = stroustrup"></copy-to-clipboard>
-<p><code>Cramped</code> Alternative way in F# to format brackets.<br />
-<code>Aligned</code> The default way of formatting records, arrays and lists. This will align the braces at the same column level.<br />
-<code>Stroustrup</code> Allow for easier reordering of members and keeping the code succinct.</p>
+<ul>
+<li><code>cramped</code> is the most compact, and feels familiar if you know OCaml or Haskell. It was the default for years. Fields are harder to move around, and they don't line up with <code>indent_size</code>.</li>
+<li><code>aligned</code> is the default. Every field has its own line, so adding, removing or reordering one is easy, and the brackets line up.</li>
+<li><code>stroustrup</code> has the same benefits and saves a line. It is familiar from C-like languages, but it is the hardest of the three for the F# parser.</li>
+</ul>
+<p><code>aligned</code> is the default because it works everywhere. With <code>stroustrup</code>, some expressions can't have their opening bracket on the line above, because of where they sit in the surrounding code.
+Fantomas then falls back to <code>aligned</code>, so the result is less consistent. Some of these limits come from the F# parser, and improvements there are welcome.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_multiline_bracket_style = aligned</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="314" class="fn">formatCode</span>
@@ -1082,9 +1099,11 @@ let a = [|
     (19, 20, 21)
 |]</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="33"><a name="fsharp_newline_before_multiline_computation_expression" class="anchor" href="#fsharp_newline_before_multiline_computation_expression">fsharp_newline_before_multiline_computation_expression</a></h3>
+<h3 data-fsdocs-heading="35"><a name="fsharp_newline_before_multiline_computation_expression" class="anchor" href="#fsharp_newline_before_multiline_computation_expression">fsharp_newline_before_multiline_computation_expression</a></h3>
 <copy-to-clipboard text="fsharp_newline_before_multiline_computation_expression = false"></copy-to-clipboard>
-<p>Insert a newline before a computation expression that spans multiple lines</p>
+<p>Insert a newline before a computation expression that spans multiple lines.</p>
+<p>By default, the name of a computation expression, such as <code>task</code> or <code>async</code>, starts on its own line. Set this to <code>false</code> to keep it on the same line as the <code>=</code>.
+It was split from the <code>stroustrup</code> style after concerns from the community, see <a href="https://github.com/fsprojects/fantomas/issues/2276">the discussion</a>.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_newline_before_multiline_computation_expression = true</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="326" class="fn">formatCode</span>
@@ -1103,11 +1122,11 @@ fsharp_newline_before_multiline_computation_expression = true</code></pre></div>
     let! thing = otherThing ()
     return 5
 }</code></pre></div>
-<h2 data-fsdocs-heading="34"><a name="G-Research-style" class="anchor" href="#G-Research-style">G-Research style</a></h2>
-<p>A series of settings requicolor="red" to conform with the <a href="https://github.com/G-Research/fsharp-formatting-conventions">G-Research style guide</a>.<br />
+<h2 data-fsdocs-heading="36"><a name="G-Research-style" class="anchor" href="#G-Research-style">G-Research style</a></h2>
+<p>A series of settings required to conform with the <a href="https://github.com/G-Research/fsharp-formatting-conventions">G-Research style guide</a>.<br />
 From a consistency point of view, it is recommend to enable all these settings instead of cherry-picking a few.</p>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="35"><a name="fsharp_newline_between_type_definition_and_members" class="anchor" href="#fsharp_newline_between_type_definition_and_members">fsharp_newline_between_type_definition_and_members</a></h3>
+<h3 data-fsdocs-heading="37"><a name="fsharp_newline_between_type_definition_and_members" class="anchor" href="#fsharp_newline_between_type_definition_and_members">fsharp_newline_between_type_definition_and_members</a></h3>
 <copy-to-clipboard text="fsharp_newline_between_type_definition_and_members = false"></copy-to-clipboard>
 <p>Adds a new line between a type definition and its first member.</p>
 <div class="fsdocs-snippet"><pre><code># Default
@@ -1132,7 +1151,7 @@ fsharp_newline_between_type_definition_and_members = true</code></pre></div>
 
     member this.Length = this.To - this.From</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="36"><a name="fsharp_align_function_signature_to_indentation" class="anchor" href="#fsharp_align_function_signature_to_indentation">fsharp_align_function_signature_to_indentation</a></h3>
+<h3 data-fsdocs-heading="38"><a name="fsharp_align_function_signature_to_indentation" class="anchor" href="#fsharp_align_function_signature_to_indentation">fsharp_align_function_signature_to_indentation</a></h3>
 <copy-to-clipboard text="fsharp_align_function_signature_to_indentation = true"></copy-to-clipboard>
 <p>When a function signature exceeds the <code>max_line_length</code>, Fantomas will put all parameters on separate lines.<br />
 This setting also places the equals sign and return type on a new line.</p>
@@ -1159,7 +1178,7 @@ let run
     =
     Http.main CodeFormatter.GetVersion format FormatConfig.FormatConfig.Default log req</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="37"><a name="fsharp_alternative_long_member_definitions" class="anchor" href="#fsharp_alternative_long_member_definitions">fsharp_alternative_long_member_definitions</a></h3>
+<h3 data-fsdocs-heading="39"><a name="fsharp_alternative_long_member_definitions" class="anchor" href="#fsharp_alternative_long_member_definitions">fsharp_alternative_long_member_definitions</a></h3>
 <copy-to-clipboard text="fsharp_alternative_long_member_definitions = true"></copy-to-clipboard>
 <p>Provides an alternative way of formatting long member and constructor definitions,
 where the difference is mainly in the equal sign and returned type placement.</p>
@@ -1226,7 +1245,7 @@ type E() =
         =
         E()</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="38"><a name="fsharp_multi_line_lambda_closing_newline" class="anchor" href="#fsharp_multi_line_lambda_closing_newline">fsharp_multi_line_lambda_closing_newline</a></h3>
+<h3 data-fsdocs-heading="40"><a name="fsharp_multi_line_lambda_closing_newline" class="anchor" href="#fsharp_multi_line_lambda_closing_newline">fsharp_multi_line_lambda_closing_newline</a></h3>
 <copy-to-clipboard text="fsharp_multi_line_lambda_closing_newline = true"></copy-to-clipboard>
 <p>Places the closing parenthesis of a multiline lambda argument on the next line.</p>
 <div class="fsdocs-snippet"><pre><code># Default
@@ -1266,7 +1285,7 @@ let printListWithOffset a list1 =
         printfn "%d" (a + elem)
     )</code></pre></div>
 <fantomas-setting orange gr></fantomas-setting>
-<h3 data-fsdocs-heading="39"><a name="fsharp_experimental_keep_indent_in_branch" class="anchor" href="#fsharp_experimental_keep_indent_in_branch">fsharp_experimental_keep_indent_in_branch</a></h3>
+<h3 data-fsdocs-heading="41"><a name="fsharp_experimental_keep_indent_in_branch" class="anchor" href="#fsharp_experimental_keep_indent_in_branch">fsharp_experimental_keep_indent_in_branch</a></h3>
 <copy-to-clipboard text="fsharp_experimental_keep_indent_in_branch = true"></copy-to-clipboard>
 <p>Breaks the normal indentation flow for the last branch of a pattern match or if/then/else expression.<br />
 Only when the last pattern match or else branch was already at the same level of the entire match or if expression.</p>
@@ -1309,7 +1328,7 @@ fsharp_experimental_keep_indent_in_branch = false</code></pre></div>
     // do more stuff
     0</code></pre></div>
 <fantomas-setting green gr></fantomas-setting>
-<h3 data-fsdocs-heading="40"><a name="fsharp_bar_before_discriminated_union_declaration" class="anchor" href="#fsharp_bar_before_discriminated_union_declaration">fsharp_bar_before_discriminated_union_declaration</a></h3>
+<h3 data-fsdocs-heading="42"><a name="fsharp_bar_before_discriminated_union_declaration" class="anchor" href="#fsharp_bar_before_discriminated_union_declaration">fsharp_bar_before_discriminated_union_declaration</a></h3>
 <copy-to-clipboard text="fsharp_bar_before_discriminated_union_declaration = true"></copy-to-clipboard>
 <p>Always use a <code>|</code> before every case in the declaration of a discriminated union.<br />
 If <code>false</code>, a <code>|</code> character is used only in multiple-case discriminated unions, and is omitted in short single-case DUs.</p>
@@ -1324,13 +1343,14 @@ fsharp_bar_before_discriminated_union_declaration = false</code></pre></div>
 <span class="s">    &quot;&quot;&quot;</span>
 </code></pre></div>
 <div class="fsdocs-snippet"><pre><code>type MyDU = | Short of int</code></pre></div>
-<h2 data-fsdocs-heading="41"><a name="Other" class="anchor" href="#Other">Other</a></h2>
+<h2 data-fsdocs-heading="43"><a name="Other" class="anchor" href="#Other">Other</a></h2>
 <p>Some additional settings that don't fit into any style guide.</p>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="42"><a name="fsharp_blank_lines_around_nested_multiline_expressions" class="anchor" href="#fsharp_blank_lines_around_nested_multiline_expressions">fsharp_blank_lines_around_nested_multiline_expressions</a></h3>
+<h3 data-fsdocs-heading="44"><a name="fsharp_blank_lines_around_nested_multiline_expressions" class="anchor" href="#fsharp_blank_lines_around_nested_multiline_expressions">fsharp_blank_lines_around_nested_multiline_expressions</a></h3>
 <copy-to-clipboard text="fsharp_blank_lines_around_nested_multiline_expressions = false"></copy-to-clipboard>
 <p>Surround <strong>nested</strong> multi-line expressions with blank lines.<br />
-Existing blank lines are always preserved (via trivia), with exception when <a href="#fsharp_keep_max_number_of_blank_lines">fsharp_keep_max_number_of_blank_lines</a> is used.<br />
+The blank lines make each part stand out. Inside a function, some people find that they break the flow. Set this to <code>false</code> to keep nested code compact.</p>
+<p>Existing blank lines are always preserved (via trivia), with exception when <a href="#fsharp_keep_max_number_of_blank_lines">fsharp_keep_max_number_of_blank_lines</a> is used.<br />
 Top level expressions will always follow the <a href="../contributors/Formatting%20Conventions.html#2020-Revision">2020 blank lines revision</a> principle.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_blank_lines_around_nested_multiline_expressions = true</code></pre></div>
@@ -1367,9 +1387,11 @@ let secondTopLevelFunction () =
     // ...
     ()</code></pre></div>
 <fantomas-setting green></fantomas-setting>
-<h3 data-fsdocs-heading="43"><a name="fsharp_keep_max_number_of_blank_lines" class="anchor" href="#fsharp_keep_max_number_of_blank_lines">fsharp_keep_max_number_of_blank_lines</a></h3>
+<h3 data-fsdocs-heading="45"><a name="fsharp_keep_max_number_of_blank_lines" class="anchor" href="#fsharp_keep_max_number_of_blank_lines">fsharp_keep_max_number_of_blank_lines</a></h3>
 <copy-to-clipboard text="fsharp_keep_max_number_of_blank_lines = 1"></copy-to-clipboard>
 <p>Set maximal number of consecutive blank lines to keep from original source. It doesn't change number of new blank lines generated by Fantomas.</p>
+<p>Blank lines are one of the few things Fantomas keeps from your code, because they can separate groups of related code.
+Set a low number, such as <code>1</code>, if you want the spacing to be the same whoever wrote the code.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_keep_max_number_of_blank_lines = 100</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="413" class="fn">formatCode</span>
@@ -1386,10 +1408,17 @@ fsharp_keep_max_number_of_blank_lines = 100</code></pre></div>
 
 let x = 42</code></pre></div>
 <fantomas-setting orange></fantomas-setting>
-<h3 data-fsdocs-heading="44"><a name="fsharp_experimental_elmish" class="anchor" href="#fsharp_experimental_elmish">fsharp_experimental_elmish</a></h3>
+<h3 data-fsdocs-heading="46"><a name="fsharp_experimental_elmish" class="anchor" href="#fsharp_experimental_elmish">fsharp_experimental_elmish</a></h3>
 <copy-to-clipboard text="fsharp_experimental_elmish = true"></copy-to-clipboard>
 <p>Applies the Stroustrup style to the final (two) array or list argument(s) in a function application.<br />
 Note that this behaviour is also active when <code>fsharp_multiline_bracket_style = stroustrup</code>.</p>
+<p>Use this for HTML-like code, such as Fable.React, Feliz or Giraffe views. It keeps the opening bracket of the child elements on the line of the tag, which avoids deep nesting.
+See <a href="./Recipes.html#HTML-DSL">the recipes</a> for examples.</p>
+<p>It works well when you only turn it on for the files that hold your views, so the rest of your code keeps its own style:</p>
+<div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span class="pn">[</span><span class="id">src</span><span class="o">/</span><span class="id">Views</span><span class="o">/**.</span><span class="id">fs</span><span class="pn">]</span>
+<span class="id">fsharp_experimental_elmish</span> <span class="o">=</span> <span class="k">true</span>
+</code></pre></div>
+<p>It is called experimental because we have had little feedback on it, and the layout may still change. If you use it, let us know how it works for you.</p>
 <div class="fsdocs-snippet"><pre><code># Default
 fsharp_experimental_elmish = false</code></pre></div>
 <div class="fsdocs-snippet"><pre class="fssnip highlighted"><code lang="fsharp"><span data-fsdocs-tip="fs5" data-fsdocs-tip-unique="424" class="fn">formatCode</span>
@@ -1573,183 +1602,193 @@ let singleList =
       insert_final_newline
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="10">
+  <li class="level-2" data-fsdocs-heading="10">
+    <a href="#Spacing-before-parentheses">
+      Spacing before parentheses
+    </a>
+  </li>
+  <li class="level-3" data-fsdocs-heading="11">
     <a href="#fsharp_space_before_parameter">
       fsharp_space_before_parameter
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="11">
+  <li class="level-3" data-fsdocs-heading="12">
     <a href="#fsharp_space_before_lowercase_invocation">
       fsharp_space_before_lowercase_invocation
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="12">
+  <li class="level-3" data-fsdocs-heading="13">
     <a href="#fsharp_space_before_uppercase_invocation">
       fsharp_space_before_uppercase_invocation
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="13">
+  <li class="level-3" data-fsdocs-heading="14">
     <a href="#fsharp_space_before_class_constructor">
       fsharp_space_before_class_constructor
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="14">
+  <li class="level-3" data-fsdocs-heading="15">
     <a href="#fsharp_space_before_member">
       fsharp_space_before_member
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="15">
+  <li class="level-2" data-fsdocs-heading="16">
+    <a href="#Other-spacing">
+      Other spacing
+    </a>
+  </li>
+  <li class="level-3" data-fsdocs-heading="17">
     <a href="#fsharp_space_before_colon">
       fsharp_space_before_colon
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="16">
+  <li class="level-3" data-fsdocs-heading="18">
     <a href="#fsharp_space_after_comma">
       fsharp_space_after_comma
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="17">
+  <li class="level-3" data-fsdocs-heading="19">
     <a href="#fsharp_space_before_semicolon">
       fsharp_space_before_semicolon
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="18">
+  <li class="level-3" data-fsdocs-heading="20">
     <a href="#fsharp_space_after_semicolon">
       fsharp_space_after_semicolon
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="19">
+  <li class="level-3" data-fsdocs-heading="21">
     <a href="#fsharp_space_around_delimiter">
       fsharp_space_around_delimiter
     </a>
   </li>
-  <li class="level-2" data-fsdocs-heading="20">
+  <li class="level-2" data-fsdocs-heading="22">
     <a href="#Maximum-width-constraints">
       Maximum width constraints
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="21">
+  <li class="level-3" data-fsdocs-heading="23">
     <a href="#fsharp_max_if_then_short_width">
       fsharp_max_if_then_short_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="22">
+  <li class="level-3" data-fsdocs-heading="24">
     <a href="#fsharp_max_if_then_else_short_width">
       fsharp_max_if_then_else_short_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="23">
+  <li class="level-3" data-fsdocs-heading="25">
     <a href="#fsharp_max_infix_operator_expression">
       fsharp_max_infix_operator_expression
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="24">
+  <li class="level-3" data-fsdocs-heading="26">
     <a href="#fsharp_max_record_width">
       fsharp_max_record_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="25">
+  <li class="level-3" data-fsdocs-heading="27">
     <a href="#fsharp_max_record_number_of_items">
       fsharp_max_record_number_of_items
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="26">
+  <li class="level-3" data-fsdocs-heading="28">
     <a href="#fsharp_record_multiline_formatter">
       fsharp_record_multiline_formatter
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="27">
+  <li class="level-3" data-fsdocs-heading="29">
     <a href="#fsharp_max_array_or_list_width">
       fsharp_max_array_or_list_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="28">
+  <li class="level-3" data-fsdocs-heading="30">
     <a href="#fsharp_max_array_or_list_number_of_items">
       fsharp_max_array_or_list_number_of_items
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="29">
+  <li class="level-3" data-fsdocs-heading="31">
     <a href="#fsharp_array_or_list_multiline_formatter">
       fsharp_array_or_list_multiline_formatter
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="30">
+  <li class="level-3" data-fsdocs-heading="32">
     <a href="#fsharp_max_value_binding_width">
       fsharp_max_value_binding_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="31">
+  <li class="level-3" data-fsdocs-heading="33">
     <a href="#fsharp_max_function_binding_width">
       fsharp_max_function_binding_width
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="32">
+  <li class="level-3" data-fsdocs-heading="34">
     <a href="#fsharp_multiline_bracket_style">
       fsharp_multiline_bracket_style
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="33">
+  <li class="level-3" data-fsdocs-heading="35">
     <a href="#fsharp_newline_before_multiline_computation_expression">
       fsharp_newline_before_multiline_computation_expression
     </a>
   </li>
-  <li class="level-2" data-fsdocs-heading="34">
+  <li class="level-2" data-fsdocs-heading="36">
     <a href="#G-Research-style">
       G-Research style
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="35">
+  <li class="level-3" data-fsdocs-heading="37">
     <a href="#fsharp_newline_between_type_definition_and_members">
       fsharp_newline_between_type_definition_and_members
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="36">
+  <li class="level-3" data-fsdocs-heading="38">
     <a href="#fsharp_align_function_signature_to_indentation">
       fsharp_align_function_signature_to_indentation
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="37">
+  <li class="level-3" data-fsdocs-heading="39">
     <a href="#fsharp_alternative_long_member_definitions">
       fsharp_alternative_long_member_definitions
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="38">
+  <li class="level-3" data-fsdocs-heading="40">
     <a href="#fsharp_multi_line_lambda_closing_newline">
       fsharp_multi_line_lambda_closing_newline
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="39">
+  <li class="level-3" data-fsdocs-heading="41">
     <a href="#fsharp_experimental_keep_indent_in_branch">
       fsharp_experimental_keep_indent_in_branch
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="40">
+  <li class="level-3" data-fsdocs-heading="42">
     <a href="#fsharp_bar_before_discriminated_union_declaration">
       fsharp_bar_before_discriminated_union_declaration
     </a>
   </li>
-  <li class="level-2" data-fsdocs-heading="41">
+  <li class="level-2" data-fsdocs-heading="43">
     <a href="#Other">
       Other
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="42">
+  <li class="level-3" data-fsdocs-heading="44">
     <a href="#fsharp_blank_lines_around_nested_multiline_expressions">
       fsharp_blank_lines_around_nested_multiline_expressions
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="43">
+  <li class="level-3" data-fsdocs-heading="45">
     <a href="#fsharp_keep_max_number_of_blank_lines">
       fsharp_keep_max_number_of_blank_lines
     </a>
   </li>
-  <li class="level-3" data-fsdocs-heading="44">
+  <li class="level-3" data-fsdocs-heading="46">
     <a href="#fsharp_experimental_elmish">
       fsharp_experimental_elmish
     </a>
   </li>
 </ul><style>
-body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-heading-9, --fsdocs-heading-10, --fsdocs-heading-11, --fsdocs-heading-12, --fsdocs-heading-13, --fsdocs-heading-14, --fsdocs-heading-15, --fsdocs-heading-16, --fsdocs-heading-17, --fsdocs-heading-18, --fsdocs-heading-19, --fsdocs-heading-20, --fsdocs-heading-21, --fsdocs-heading-22, --fsdocs-heading-23, --fsdocs-heading-24, --fsdocs-heading-25, --fsdocs-heading-26, --fsdocs-heading-27, --fsdocs-heading-28, --fsdocs-heading-29, --fsdocs-heading-30, --fsdocs-heading-31, --fsdocs-heading-32, --fsdocs-heading-33, --fsdocs-heading-34, --fsdocs-heading-35, --fsdocs-heading-36, --fsdocs-heading-37, --fsdocs-heading-38, --fsdocs-heading-39, --fsdocs-heading-40, --fsdocs-heading-41, --fsdocs-heading-42, --fsdocs-heading-43, --fsdocs-heading-44, --fsdocs-main; }
+body { timeline-scope: --fsdocs-heading-1, --fsdocs-heading-2, --fsdocs-heading-3, --fsdocs-heading-4, --fsdocs-heading-5, --fsdocs-heading-6, --fsdocs-heading-7, --fsdocs-heading-8, --fsdocs-heading-9, --fsdocs-heading-10, --fsdocs-heading-11, --fsdocs-heading-12, --fsdocs-heading-13, --fsdocs-heading-14, --fsdocs-heading-15, --fsdocs-heading-16, --fsdocs-heading-17, --fsdocs-heading-18, --fsdocs-heading-19, --fsdocs-heading-20, --fsdocs-heading-21, --fsdocs-heading-22, --fsdocs-heading-23, --fsdocs-heading-24, --fsdocs-heading-25, --fsdocs-heading-26, --fsdocs-heading-27, --fsdocs-heading-28, --fsdocs-heading-29, --fsdocs-heading-30, --fsdocs-heading-31, --fsdocs-heading-32, --fsdocs-heading-33, --fsdocs-heading-34, --fsdocs-heading-35, --fsdocs-heading-36, --fsdocs-heading-37, --fsdocs-heading-38, --fsdocs-heading-39, --fsdocs-heading-40, --fsdocs-heading-41, --fsdocs-heading-42, --fsdocs-heading-43, --fsdocs-heading-44, --fsdocs-heading-45, --fsdocs-heading-46, --fsdocs-main; }
 #content [data-fsdocs-heading="1"] { view-timeline-name: --fsdocs-heading-1; }
 #fsdocs-page-menu [data-fsdocs-heading="1"] { animation-timeline: --fsdocs-heading-1, --fsdocs-heading-2; }
 body:has(#content [data-fsdocs-heading="1"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="1"] { --fsdocs-toc-focused: 1; }
@@ -1877,11 +1916,17 @@ body:has(#content [data-fsdocs-heading="41"]:is(:focus, .fsdocs-hotkey-focus)) #
 #fsdocs-page-menu [data-fsdocs-heading="42"] { animation-timeline: --fsdocs-heading-42, --fsdocs-heading-43; }
 body:has(#content [data-fsdocs-heading="42"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="42"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="43"] { view-timeline-name: --fsdocs-heading-43; }
-#fsdocs-page-menu [data-fsdocs-heading="43"] { animation-timeline: --fsdocs-heading-43, --fsdocs-heading-44, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="43"] { animation-timeline: --fsdocs-heading-43, --fsdocs-heading-44; }
 body:has(#content [data-fsdocs-heading="43"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="43"] { --fsdocs-toc-focused: 1; }
 #content [data-fsdocs-heading="44"] { view-timeline-name: --fsdocs-heading-44; }
-#fsdocs-page-menu [data-fsdocs-heading="44"] { animation-timeline: --fsdocs-heading-44, --fsdocs-main; }
+#fsdocs-page-menu [data-fsdocs-heading="44"] { animation-timeline: --fsdocs-heading-44, --fsdocs-heading-45; }
 body:has(#content [data-fsdocs-heading="44"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="44"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="45"] { view-timeline-name: --fsdocs-heading-45; }
+#fsdocs-page-menu [data-fsdocs-heading="45"] { animation-timeline: --fsdocs-heading-45, --fsdocs-heading-46, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="45"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="45"] { --fsdocs-toc-focused: 1; }
+#content [data-fsdocs-heading="46"] { view-timeline-name: --fsdocs-heading-46; }
+#fsdocs-page-menu [data-fsdocs-heading="46"] { animation-timeline: --fsdocs-heading-46, --fsdocs-main; }
+body:has(#content [data-fsdocs-heading="46"]:is(:focus, .fsdocs-hotkey-focus)) #fsdocs-page-menu [data-fsdocs-heading="46"] { --fsdocs-toc-focused: 1; }
 </style>
 </aside>
 <dialog>
