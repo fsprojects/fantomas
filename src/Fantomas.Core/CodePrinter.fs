@@ -648,10 +648,19 @@ let genLambdaParenArg
             indentSepNlnUnindent genParenLambda ctx
         else
 
+        // A trivia comment at the end of the body has already written the newline the `)` goes on, so
+        // the unindent has to reach back to that line:
+        //
+        //     .Bar(
+        //         fun
+        //             (a, b) ->
+        //             body
+        //             // comment
+        //     ) // not one level further in
         (genSingleTextNode parenNode.OpeningParen
          +> indent
          +> sepNln
-         +> genLambdaAndClosingParen ctx.WriterModel.Indent unindent)
+         +> genLambdaAndClosingParen ctx.WriterModel.Indent unindentWithTriviaAwareness)
             ctx
 
 /// Layout for `(function | ... -> ...)`. Identical wherever the call sits in its chain:
