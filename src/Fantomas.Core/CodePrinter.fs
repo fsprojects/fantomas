@@ -3940,6 +3940,7 @@ let genPatInClause (pat: Pattern) =
             +> genAs
             +> sepSpace
             +> genPat p.RightHandSide
+            |> genNode p
 
         | p -> atCurrentColumn (genPat p)
 
@@ -4361,7 +4362,7 @@ let genTypeConstraints (tcs: TypeConstraint list) =
     let short = colPre (sepSpace +> !-"when ") wordAnd tcs genTypeConstraint
 
     let long =
-        colPre (!-"when ") (sepNln +> wordAndFixed +> sepSpace) tcs genTypeConstraint
+        colPre (sepSpace +> !-"when ") (sepNln +> wordAndFixed +> sepSpace) tcs genTypeConstraint
 
     autoIndentAndNlnIfExpressionExceedsPageWidth (expressionFitsOnRestOfLine short long)
 
