@@ -65,8 +65,8 @@ match e with
 Implemented for what section 1 covers.
 
 Cramped, aligned and Stroustrup each apply to patterns as they do to expressions. They start to
-differ with lists (1.15, 1.16) and records (1.21, 2.14). For named fields the three give the
-same output.
+differ with lists (1.15, 1.16) and records (1.21, 1.22, 2.14). For named
+fields whose value is not a list or record, the three give the same output.
 
 ✅ Cramped, aligned and Stroustrup alike:
 
@@ -1850,8 +1850,7 @@ the next line, as they do for an expression.
 A comment or directive on the line above the bracket or brace takes it off that line. The list or
 record then goes one indent level in, as with aligned brackets.
 
-Only the record without parentheses after a name is decided. As the value of a named field and in
-parentheses, `Some({`, it is open (2.14a).
+This is about the record without parentheses. In parentheses, `Some({`, it is open (2.14a).
 
 🟦 Stroustrup:
 
@@ -1888,6 +1887,47 @@ match e with
         Expr = Some fieldExpression
         Range = range
     } ->
+    body
+| _ -> ()
+```
+
+### 1.22 A Stroustrup record that is the value of a named field opens on the line of the field
+
+Implemented.
+
+With `fsharp_multiline_bracket_style = stroustrup`, a record that is the value of a named field keeps
+its brace on the line of the field, `copyInfo = {`. That is what the Stroustrup expression does, and
+what a list in the same place does, `exprs = [` (1.16). The record's fields go one indent level in
+from the named field, and `}` goes back to where that field starts. Aligned and cramped put the
+record on the next line, as they do for an expression.
+
+A comment or directive on the line above the brace takes it off that line. The record then goes one
+indent level in, as with aligned brackets.
+
+🟦 Stroustrup:
+
+```fsharp
+match e with
+| SynExpr.Record(
+    copyInfo = {
+                   FieldName = fieldName
+                   Expr = Some fieldExpression
+                   Range = range
+               }) -> body
+| _ -> ()
+```
+
+✅ Stroustrup:
+
+```fsharp
+match e with
+| SynExpr.Record(
+    copyInfo = {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    }
+  ) ->
     body
 | _ -> ()
 ```
@@ -2586,23 +2626,13 @@ Expected '->' or other token.
 
 #### 2.14a Inside another pattern
 
-After a name, `Some {` under Stroustrup is decided (1.21). Open is a Stroustrup record as the value of
-a named field, and in the parentheses of a name.
+After a name, `Some {` (1.21), and as the value of a named field, `copyInfo = {` (1.22), a Stroustrup
+record is decided. Two places are open.
 
-✅ Today, Stroustrup. The record goes on the next line, one indent level in, and puts its fields on
-lines of their own:
+**In the parentheses of a name.** ✅ Today, Stroustrup:
 
 ```fsharp
 match e with
-| SynExpr.Record(
-    copyInfo =
-        {
-            FieldName = fieldName
-            Expr = Some fieldExpression
-            Range = range
-        }
-  ) ->
-    body
 | Some(
     {
         FieldName = fieldName
@@ -2614,36 +2644,63 @@ match e with
 | _ -> ()
 ```
 
-The named field as an expression keeps the brace on the line, `= {`:
-
-```fsharp
-let y =
-    SynExpr.Record(
-        copyInfo = {
-            FieldName = fieldName
-            Expr = Some fieldExpression
-            Range = range
-        }
-    )
-```
-
-Option, `= {` as the expression does, and `Some({` as a list there does, `Some([` (1.16):
+Option, `Some({` as a list there does, `Some([` (1.16):
 
 ```fsharp
 match e with
-| SynExpr.Record(
-    copyInfo = {
-        FieldName = fieldName
-        Expr = Some fieldExpression
-        Range = range
-    }
-  ) ->
-    body
 | Some({
     FieldName = fieldName
     Expr = Some fieldExpression
     Range = range
   }) ->
+    body
+| _ -> ()
+```
+
+**As the value of a field of another record.** ✅ Today, Stroustrup. The fields of the inner record
+line up after its brace:
+
+```fsharp
+match e with
+| Some {
+    Inner = {
+                FieldName = fieldName
+                Expr = Some fieldExpression
+                Range = range
+            }
+    Other = other
+  } ->
+    body
+| _ -> ()
+```
+
+A record pattern cannot break after its `=` (the parser rejects it), so the brace has to stay there.
+The expression does this:
+
+```fsharp
+let x =
+    Some {
+        Inner = {
+            FieldName = fieldName
+            Expr = Some fieldExpression
+            Range = range
+        }
+        Other = other
+    }
+```
+
+Option, the same as the expression:
+
+```fsharp
+match e with
+| Some {
+    Inner = {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    }
+    Other = other
+  } ->
     body
 | _ -> ()
 ```
@@ -2736,8 +2793,8 @@ match e with
 ### 2.16 A list or record after `as` with Stroustrup brackets
 
 With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
-before it after a name or a field, `Some [`, `field = [` (1.16) and
-`Some {` (1.21). After `as` it does not: what
+before it after a name or a field: `Some [` and `field = [` (1.16), `Some {` (1.21) and
+`field = {` (1.22). After `as` it does not: what
 follows `as` goes on the next line (1.19), bracket and all. To pick up when `as` is finalised.
 
 🟦 Stroustrup:

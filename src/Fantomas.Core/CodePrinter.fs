@@ -3943,8 +3943,37 @@ let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode
         ValueSome listNode
     | _ -> ValueNone
 
+/// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment or directive on the
+/// line above the brace takes it off the line it would open on, as it does for `StroustrupListPattern`.
+[<return: Struct>]
+let (|StroustrupRecordPattern|_|) (ctx: Context) (p: Pattern) : PatRecordNode voption =
+    match p with
+    | Pattern.Record recordNode when ctx.Config.IsStroustrupStyle && not recordNode.HasContentBefore ->
+        ValueSome recordNode
+    | _ -> ValueNone
+
+/// A list or record that opens on the line of its name or field, with Stroustrup brackets:
+/// Some [      Some([      Some {        field = {
+///     a           a           A = a         A = a
+/// ]           ])          }             }
+/// `indentItems` wraps the items, and `beforeClosing` is written before the closing bracket.
+let genPatStroustrup
+    (indentItems: (Context -> Context) -> Context -> Context)
+    (beforeClosing: Context -> Context)
+    (openToken: SingleTextNode)
+    (genItems: Context -> Context)
+    (closeToken: SingleTextNode)
+    : Context -> Context
+    =
+    genSingleTextNode openToken
+    +> indentItems (indentSepNlnUnindent genItems)
+    +> sepNln
+    +> beforeClosing
+    +> genSingleTextNode closeToken
+
 /// A pattern that does not fit behind the `=` of its field goes on the next line, one indent level in,
-/// as the value of a named argument does. A record pattern cannot do this, so it keeps `genNamePatPair`.
+/// as the value of a named argument does. With Stroustrup brackets a list or record opens behind the `=`.
+/// The fields of a record pattern cannot break after their `=`, so they keep `genNamePatPair`.
 /// When the fields go on lines of their own, `indentFields` wraps them, and `beforeClosing` is written
 /// before the closing parenthesis.
 let genPatNamePatPairsBetter
@@ -3960,6 +3989,20 @@ let genPatNamePatPairsBetter
             //     a
             // ]
             | StroustrupListPattern ctx _ -> sepSpace +> genPat pair.Pattern
+            // field = {
+            //     A = a
+            // }
+            | StroustrupRecordPattern ctx recordNode ->
+                let long: Context -> Context =
+                    genPatStroustrup
+                        id
+                        id
+                        recordNode.OpeningNode
+                        (col sepNln recordNode.Fields genNamePatPair)
+                        recordNode.ClosingNode
+                    |> genNode recordNode
+
+                sepSpace +> expressionFitsOnRestOfLine (genPat pair.Pattern) long
             | p -> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
 
         (genIdentListNode pair.FieldName
@@ -3996,23 +4039,13 @@ let genPatLongIdentBetter
     (ctx: Context)
     : Context
     =
-    // Some [      Some([      Some {
-    //     a           a           A = a
-    // ]           ])          }
-    let genStroustrup
-        (openToken: SingleTextNode)
-        (genItems: Context -> Context)
-        (closeToken: SingleTextNode)
-        : Context -> Context
-        =
-        genSingleTextNode openToken
-        +> indentArgument (indentSepNlnUnindent genItems)
-        +> sepNln
-        +> beforeClosing
-        +> genSingleTextNode closeToken
-
     let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
-        genStroustrup listNode.OpenToken (col sepNln listNode.Patterns genPat) listNode.CloseToken
+        genPatStroustrup
+            indentArgument
+            beforeClosing
+            listNode.OpenToken
+            (col sepNln listNode.Patterns genPat)
+            listNode.CloseToken
         |> genNode listNode
 
     match node.Parameters with
@@ -4065,9 +4098,11 @@ let genPatLongIdentBetter
         let long: Context -> Context =
             match parameters with
             | [ StroustrupListPattern ctx listNode ] -> sepSpace +> genListStroustrup listNode
-            | [ Pattern.Record recordNode ] when ctx.Config.IsStroustrupStyle && not recordNode.HasContentBefore ->
+            | [ StroustrupRecordPattern ctx recordNode ] ->
                 sepSpace
-                +> (genStroustrup
+                +> (genPatStroustrup
+                        indentArgument
+                        beforeClosing
                         recordNode.OpeningNode
                         (col sepNln recordNode.Fields genNamePatPair)
                         recordNode.ClosingNode
