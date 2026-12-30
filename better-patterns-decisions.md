@@ -24,9 +24,10 @@ Implemented for what section 1 covers.
 The style guide says "Pattern matching formatting should be consistent with expression formatting".
 When a pattern has an expression counterpart, it takes that layout. It deviates where the parser
 rejects the expression layout, and each deviation below names the error it avoids. The
-deviations by choice are a single list in parentheses under Stroustrup, `Some([` (1.16), the
-parentheses around a `::` chain inside another pattern (1.17), and the parentheses around a pattern
-at the top of a clause (1.18).
+deviations by choice are a single list or record in parentheses under Stroustrup, `Some([` (1.16) and
+`Some({` (1.24), the parentheses around a `::` chain inside another pattern (1.17), and the
+parentheses around a pattern at the top of a clause (1.18). Section 4 keeps the ones to bring to
+expressions later.
 
 Expression:
 
@@ -65,7 +66,7 @@ match e with
 Implemented for what section 1 covers.
 
 Cramped, aligned and Stroustrup each apply to patterns as they do to expressions. They start to
-differ with lists (1.15, 1.16) and records (1.21, 1.22, 1.23, 2.14). For named
+differ with lists (1.15, 1.16) and records (1.21 to 1.24, 2.14). For named
 fields whose value is not a list or record, the three give the same output.
 
 ✅ Cramped, aligned and Stroustrup alike:
@@ -690,7 +691,11 @@ arguments, or a tuple in parentheses, nothing changes.
 
 `Some [` and `bindings = [` are what the Stroustrup expression does. `Some([` is not: the expression
 puts the list on a line of its own inside the parentheses. The pattern keeps the bracket on the line
-anyway, because that is what users of Stroustrup expect.
+anyway, because that is what users of Stroustrup expect (4.1).
+
+A comment, directive or blank line between `]` and `)` keeps the two from closing together, and a line
+comment behind `Some(`, `Some` or `bindings =` takes the rest of the line. The list then goes on a line of
+its own, as with aligned brackets. Trivia that belongs to `)` itself still breaks a clause (3.5).
 
 What is inside an item is laid out as it would be anywhere else. A list at the top of a clause,
 also as an item of a tuple there, follows 1.15.
@@ -1850,7 +1855,7 @@ the next line, as they do for an expression.
 A comment or directive on the line above the bracket or brace takes it off that line. The list or
 record then goes one indent level in, as with aligned brackets.
 
-This is about the record without parentheses. In parentheses, `Some({`, it is open (2.14a).
+In parentheses, `Some({`, the same goes for the brace (1.24).
 
 🟦 Stroustrup:
 
@@ -1974,6 +1979,46 @@ match e with
     }
     Other = other
   } ->
+    body
+| _ -> ()
+```
+
+### 1.24 A Stroustrup record in the parentheses of a name opens on that line
+
+Implemented.
+
+With `fsharp_multiline_bracket_style = stroustrup`, a record that is the single argument of a name, in
+parentheses, keeps its brace on that line, `Some({`, and closes with `})`. A list in the same place does
+this, `Some([` (1.16), and so does the record without parentheses, `Some {` (1.21): the parentheses
+change nothing else.
+
+The expression puts the record on a line of its own inside the parentheses. This deviates by choice, as
+`Some([` does (4.1).
+
+What keeps a list off that line does the same for the record: trivia above the brace, trivia between `}`
+and `)`, and a line comment behind `Some(` (1.16). With several arguments, or a tuple in parentheses, nothing changes.
+
+🟦 Stroustrup:
+
+```fsharp
+match e with
+| Some({
+           FieldName = fieldName
+           Expr = Some fieldExpression
+           Range = range
+       }) -> body
+| _ -> ()
+```
+
+✅ Stroustrup:
+
+```fsharp
+match e with
+| Some({
+    FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range
+  }) ->
     body
 | _ -> ()
 ```
@@ -2668,43 +2713,9 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 2.14 Records
+### 2.14 A record as the pattern of a clause
 
-#### 2.14a Inside another pattern
-
-After a name, `Some {` (1.21), and as the value of a named field, `copyInfo = {` (1.22), a Stroustrup
-record is decided, and so is one inside another record, `Inner = {` (1.23). In the parentheses of a name
-it is open.
-
-✅ Today, Stroustrup:
-
-```fsharp
-match e with
-| Some(
-    {
-        FieldName = fieldName
-        Expr = Some fieldExpression
-        Range = range
-    }
-  ) ->
-    body
-| _ -> ()
-```
-
-Option, `Some({` as a list there does, `Some([` (1.16):
-
-```fsharp
-match e with
-| Some({
-    FieldName = fieldName
-    Expr = Some fieldExpression
-    Range = range
-  }) ->
-    body
-| _ -> ()
-```
-
-#### 2.14b As the pattern of a clause
+Inside another pattern a Stroustrup record is decided (1.21 to 1.24).
 
 🟦 Aligned and Stroustrup. The fields line up after `{ `:
 
@@ -2792,8 +2803,8 @@ match e with
 ### 2.16 A list or record after `as` with Stroustrup brackets
 
 With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
-before it after a name or a field: `Some [` and `field = [` (1.16), `Some {` (1.21) and
-`field = {` (1.22, 1.23). After `as` it does not: what
+before it after a name or a field: `Some [`, `Some([` and `field = [` (1.16), `Some {`
+(1.21), `field = {` (1.22, 1.23) and `Some({` (1.24). After `as` it does not: what
 follows `as` goes on the next line (1.19), bracket and all. To pick up when `as` is finalised.
 
 🟦 Stroustrup:
@@ -3098,4 +3109,138 @@ match e with
 ```
 error FS0010: Incomplete structured construct at or before this point in pattern matching.
 Expected '->' or other token.
+```
+
+### 3.7 A comment under a closer that stands left of its opener
+
+Not handled by the flag. With the flag on, the output needs a second pass to settle, with every bracket
+style that puts the items on lines of their own.
+
+In the source below `]` stands left of its `[`, so the comment under it belongs to the `]` token. That
+makes the list too long for one line, although it fits:
+
+```fsharp
+match e with
+| Some([
+    first
+  ]
+  (* list *)
+  ) -> body
+| _ -> ()
+```
+
+✅ Flag on, first pass:
+
+```fsharp
+match e with
+| Some(
+    [
+        first
+    ]
+    (* list *)
+  ) ->
+    body
+| _ -> ()
+```
+
+✅ Flag on, second pass. The comment now belongs to the list as a whole, so the list goes on one line:
+
+```fsharp
+match e with
+| Some(
+    [ first ]
+    (* list *)
+  ) ->
+    body
+| _ -> ()
+```
+
+### 3.8 A comment under a Stroustrup opener with an indent of 2
+
+Not handled by the flag. At the top of a clause, with `indent_size = 2`, a comment that belongs to the
+opening brace, such as one under it on the same column, does not get both of the levels that the fields
+get. The output is not stable or does not parse. `Some({`, and a list, `Some [` and `Some([`, have it
+too. For a list it is worse: the second pass can join two items on one line, `first second`, which is
+another pattern. A comment on the column of the fields is fine.
+
+The cause: `indentSepNlnUnindent` puts its indent in front of the newline the comment wrote, but the
+extra indent of `indentContentAfterBar` comes after that newline.
+
+```fsharp
+match e with
+| Some
+    {
+    // c
+        FieldName = fieldName
+        Range = range
+    } -> body
+| _ -> ()
+```
+
+❌ Flag on, Stroustrup, `indent_size = 2`:
+
+```fsharp
+match e with
+| Some {
+  // c
+  FieldName = fieldName // <- not on the column of `Range`
+    Range = range
+  } ->
+  body
+| _ -> ()
+```
+
+```
+error FS0010: Unexpected symbol '=' in pattern. Expected '}' or other token.
+```
+
+## 4. To do for expressions, once patterns are settled
+
+Where the flag goes further than the expression does, and the expression should probably follow. None of
+this is part of the flag. Add to it whenever a decision in section 1 deviates by choice and the
+expression should follow.
+
+### 4.1 A single list or record in parentheses opens on the line of the name, Stroustrup
+
+The pattern does this: `Some([` (1.16) and `Some({` (1.24). The expression only does it without
+parentheses, `Some [` and `Some {`.
+
+Expression today, Stroustrup. An anonymous record, `{|`, and a method call, `x.Foo(`, give the same:
+
+```fsharp
+let a =
+    Some(
+        [
+            firstLongIdentifier
+            secondLongIdentifier
+            thirdLongIdentifier
+        ]
+    )
+
+let b =
+    Some(
+        {
+            FieldName = fieldName
+            Expr = Some fieldExpression
+            Range = range
+        }
+    )
+```
+
+Option, as the pattern:
+
+```fsharp
+let a =
+    Some([
+        firstLongIdentifier
+        secondLongIdentifier
+        thirdLongIdentifier
+    ])
+
+let b =
+    Some({
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    })
 ```

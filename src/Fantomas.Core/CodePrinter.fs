@@ -3963,7 +3963,9 @@ let genPatBetter (p: Pattern) : Context -> Context =
 
 /// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment,
 /// directive or blank line above the bracket takes it off the line it would open on, so then it is laid
-/// out as with aligned brackets.
+/// out as with aligned brackets. So does a line comment still waiting on that line, `Some( // comment`. It
+/// is found in `ctx`, so match in the context right before the bracket, or check the token before the bracket
+/// yourself, as `genPatNamePatPairsBetter` does for `=`.
 [<return: Struct>]
 let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode voption =
     match p with
@@ -3971,23 +3973,55 @@ let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode
         ctx.Config.IsStroustrupStyle
         && not listNode.Patterns.IsEmpty
         && not listNode.HasContentBefore
+        && not (hasWriteBeforeNewlineContent ctx)
         ->
         ValueSome listNode
     | _ -> ValueNone
 
 /// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment, directive or blank
-/// line above the brace takes it off the line it would open on, as it does for `StroustrupListPattern`.
+/// line above the brace, or a line comment before it, takes it off the line it would open on, as it does for
+/// `StroustrupListPattern`.
 [<return: Struct>]
 let (|StroustrupRecordPattern|_|) (ctx: Context) (p: Pattern) : PatRecordNode voption =
     match p with
-    | Pattern.Record recordNode when ctx.Config.IsStroustrupStyle && not recordNode.HasContentBefore ->
+    | Pattern.Record recordNode when
+        ctx.Config.IsStroustrupStyle
+        && not recordNode.HasContentBefore
+        && not (hasWriteBeforeNewlineContent ctx)
+        ->
         ValueSome recordNode
     | _ -> ValueNone
 
+/// The pattern inside parentheses, when no trivia sits between it and the `)`. Only then can the closer of a
+/// Stroustrup list or record share a line with the `)`, as `])` or `})`. This one does not match:
+/// Some(
+///     [
+///         a
+///     ]
+///     // trivia
+/// )
+[<return: Struct>]
+let (|ParenPatternWithoutTrailingTrivia|_|) (node: PatParenNode) : Pattern voption =
+    // Trivia under a `]` or `}` can belong to that token instead of to the whole pattern.
+    let closeTokenHasTrivia: bool =
+        match node.Pattern with
+        | Pattern.ArrayOrList listNode -> listNode.CloseToken.HasContentAfter
+        | Pattern.Record recordNode -> recordNode.ClosingNode.HasContentAfter
+        | _ -> false
+
+    if
+        closeTokenHasTrivia
+        || (Pattern.Node node.Pattern).HasContentAfter
+        || node.ClosingParen.HasContentBefore
+    then
+        ValueNone
+    else
+        ValueSome node.Pattern
+
 /// A list or record that opens on the line of its name or field, with Stroustrup brackets:
-/// Some [      Some([      Some {        field = {
-///     a           a           A = a         A = a
-/// ]           ])          }             }
+/// Some [      Some([      Some {        Some({        field = {
+///     a           a           A = a         A = a         A = a
+/// ]           ])          }             })            }
 /// `indentItems` wraps the items, and `beforeClosing` is written before the closing bracket.
 let genPatStroustrup
     (indentItems: (Context -> Context) -> Context -> Context)
@@ -4019,8 +4053,13 @@ let genPatNamePatPairsBetter
         // field = [      field = {
         //     a              A = a
         // ]              }
+        // A comment behind the `=`, line or block, leaves the bracket to the branch below:
+        // field = // comment
+        //     {
+        //         A = a
+        //     }
         | StroustrupListPattern ctx _
-        | StroustrupRecordPattern ctx _ -> genNamePatPairBetter pair ctx
+        | StroustrupRecordPattern ctx _ when not pair.Equals.HasContentAfter -> genNamePatPairBetter pair ctx
         | p ->
 
         (genIdentListNode pair.FieldName
@@ -4047,9 +4086,10 @@ let genPatNamePatPairsBetter
     |> genNode node
 
 /// A single argument in parentheses, `Some(…)`, breaks after the opening parenthesis, as the argument
-/// of an application does. A tuple in parentheses then puts one item per line, as the arguments of a
-/// method call do. Curried arguments go on lines of their own. When the arguments go on lines of their
-/// own, `indentArgument` wraps them, and `beforeClosing` is written before a closing parenthesis.
+/// of an application does, except for a Stroustrup list or record (see `genPatStroustrup`). A tuple in
+/// parentheses then puts one item per line, as the arguments of a method call do. Curried arguments go on
+/// lines of their own. When the arguments go on lines of their own, `indentArgument` wraps them, and
+/// `beforeClosing` is written before a closing parenthesis.
 let genPatLongIdentBetter
     (indentArgument: (Context -> Context) -> Context -> Context)
     (beforeClosing: Context -> Context)
@@ -4065,6 +4105,15 @@ let genPatLongIdentBetter
             (col sepNln listNode.Patterns genPat)
             listNode.CloseToken
         |> genNode listNode
+
+    let genRecordStroustrup (recordNode: PatRecordNode) : Context -> Context =
+        genPatStroustrup
+            indentArgument
+            beforeClosing
+            recordNode.OpeningNode
+            (col sepNln recordNode.Fields genNamePatPairBetter)
+            recordNode.ClosingNode
+        |> genNode recordNode
 
     match node.Parameters with
     | []
@@ -4088,16 +4137,19 @@ let genPatLongIdentBetter
             genArgument addSpaceIfSpaceAfterComma
             +> genSingleTextNode parenNode.ClosingParen
 
-        let long: Context -> Context =
-            match parenNode.Pattern with
-            | StroustrupListPattern ctx listNode ->
-                genListStroustrup listNode +> genSingleTextNode parenNode.ClosingParen
+        let long (ctx: Context) : Context =
+            match parenNode with
+            | ParenPatternWithoutTrailingTrivia(StroustrupListPattern ctx listNode) ->
+                (genListStroustrup listNode +> genSingleTextNode parenNode.ClosingParen) ctx
+            | ParenPatternWithoutTrailingTrivia(StroustrupRecordPattern ctx recordNode) ->
+                (genRecordStroustrup recordNode +> genSingleTextNode parenNode.ClosingParen) ctx
             | _ ->
 
-            indentArgument (indentSepNlnUnindent (genArgument sepNln))
-            +> sepNlnUnlessLastEventIsNewline
-            +> beforeClosing
-            +> genSingleTextNode parenNode.ClosingParen
+            (indentArgument (indentSepNlnUnindent (genArgument sepNln))
+             +> sepNlnUnlessLastEventIsNewline
+             +> beforeClosing
+             +> genSingleTextNode parenNode.ClosingParen)
+                ctx
 
         (genAccessOpt node.Accessibility
          +> genIdentListNode node.Identifier
@@ -4113,19 +4165,11 @@ let genPatLongIdentBetter
     | parameters ->
         let short: Context -> Context = sepSpace +> col sepSpace parameters genPat
 
-        let long: Context -> Context =
+        let long (ctx: Context) : Context =
             match parameters with
-            | [ StroustrupListPattern ctx listNode ] -> sepSpace +> genListStroustrup listNode
-            | [ StroustrupRecordPattern ctx recordNode ] ->
-                sepSpace
-                +> (genPatStroustrup
-                        indentArgument
-                        beforeClosing
-                        recordNode.OpeningNode
-                        (col sepNln recordNode.Fields genNamePatPairBetter)
-                        recordNode.ClosingNode
-                    |> genNode recordNode)
-            | _ -> indentArgument (indentSepNlnUnindent (col sepNln parameters genPat))
+            | [ StroustrupListPattern ctx listNode ] -> (sepSpace +> genListStroustrup listNode) ctx
+            | [ StroustrupRecordPattern ctx recordNode ] -> (sepSpace +> genRecordStroustrup recordNode) ctx
+            | _ -> indentArgument (indentSepNlnUnindent (col sepNln parameters genPat)) ctx
 
         (genAccessOpt node.Accessibility
          +> genIdentListNode node.Identifier

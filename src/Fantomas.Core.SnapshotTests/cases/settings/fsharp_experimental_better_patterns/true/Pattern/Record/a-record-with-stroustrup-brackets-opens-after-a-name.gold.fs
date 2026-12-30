@@ -6,4 +6,10 @@ match field with
   } ->
     body
 | Some { FieldName = fieldName } -> body
+| Some({
+    FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range
+  }) ->
+    body
 | _ -> other
