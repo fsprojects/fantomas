@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.1.8] - 2026-12-30
+
+### Fixed
+
+- Type constraints that are one column too long for the line lose the space before `when`, `'T listwhen 'T: comparison`, which is not valid F#. [#3602](https://github.com/fsprojects/fantomas/pull/3602)
+- Comment after an `as` pattern that is the only item of a list pattern is removed. [#3602](https://github.com/fsprojects/fantomas/pull/3602)
+
 ## [8.1.7] - 2026-12-30
 
 ### Changed
