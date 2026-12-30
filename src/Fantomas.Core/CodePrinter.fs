@@ -588,6 +588,11 @@ let genLambdaParenArg
          +> genLambdaAndClosingParen ctx.WriterModel.Indent sepNone)
             ctx
 
+    if parenNode.HasContentBefore then
+        // genMultilineParenArg already moved the argument below the member name.
+        genParenLambda
+    else
+
     // Move the whole lambda argument onto its own indented line when leaving it where it is
     // would read badly:
     //   * a single parameter that is itself multiline (a record pattern), or
@@ -702,8 +707,8 @@ let genMultilineParenArg (position: ChainCallPosition) (parenNode: ExprParenNode
     // the parentheses is the argument's business, so this is the ordinary layout for one.
     let genByArgumentShape: Context -> Context =
         match parenNode.Expr with
-        | Expr.Lambda lambdaNode -> genLambdaParenArg position parenNode lambdaNode
-        | Expr.MatchLambda matchLambdaNode -> genMatchLambdaParenArg parenNode matchLambdaNode
+        | Expr.Lambda lambdaNode -> genLambdaParenArg position parenNode lambdaNode |> genNode parenNode
+        | Expr.MatchLambda matchLambdaNode -> genMatchLambdaParenArg parenNode matchLambdaNode |> genNode parenNode
         | _ -> genMultilineFunctionApplicationArguments (Expr.Paren parenNode)
 
     // The argument on its own indented lines, with the closing `)` back at the method's column.
