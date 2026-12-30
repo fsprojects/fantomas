@@ -3026,13 +3026,13 @@ Expected '->' or other token.
 Not handled by the flag. With the flag on, the output does not parse.
 
 The same cause as 3.4: the closer goes after `| ` through `sepTwoSpaces` after a newline, and the
-newline the comment ends with goes back to the column of the bar. Where the comment starts in the
-source decides how soon that shows: from the layout below the first pass already ends the clause.
-From other sources the first pass parses but adds a blank line after the comment, and the second
-pass ends the clause.
+newline the comment ends with goes back to the column of the bar. It needs the comment to belong to
+the closer itself, as one does that starts left of what is inside the parentheses. A comment that
+belongs to the last item, on the column of the items, is fine.
 
-The closer of a Stroustrup list or record behind a name, `Some [` and `Some {`, has the same bug. A
-directive before the closer, such as the `#endif` of an argument in `Some(`, does the same.
+The same goes for every other closer after `| `, such as the `}` of `Some {` and the `)` of `Some(`:
+trivia that belongs to the closer sends it back to the bar. Besides a comment left of the items, that
+is a blank line above the closer and a directive, such as the `#endif` around the argument in `Some(`.
 
 🟦
 

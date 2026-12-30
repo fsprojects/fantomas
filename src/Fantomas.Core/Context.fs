@@ -830,46 +830,39 @@ let sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
 let sepSpaceOrDoubleIndentAndNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout DoubleIndentAndUnindent true expr ctx
 
-let isStroustrupStyleExpr (config: FormatConfig) (e: Expr) =
-    let isStroustrupEnabled = config.MultilineBracketStyle = Stroustrup
+let isStroustrupStyleExpr (config: FormatConfig) (e: Expr) : bool =
+    let isStroustrupKind: bool =
+        match e with
+        | Expr.Record _
+        | Expr.AnonStructRecord _
+        | Expr.ObjExpr _
+        | Expr.ArrayOrList _ -> config.IsStroustrupStyle
+        | Expr.NamedComputation _ -> not config.NewlineBeforeMultilineComputationExpression
+        | _ -> false
 
-    match e with
-    | Expr.Record _
-    | Expr.AnonStructRecord _
-    | Expr.ObjExpr _
-    | Expr.ArrayOrList _ -> isStroustrupEnabled
-    | Expr.NamedComputation _ -> not config.NewlineBeforeMultilineComputationExpression
-    | _ -> false
+    isStroustrupKind && not (Expr.Node e).HasContentBefore
 
-let isStroustrupStyleType (config: FormatConfig) (t: Type) =
-    let isStroustrupEnabled = config.MultilineBracketStyle = Stroustrup
-
+let isStroustrupStyleType (config: FormatConfig) (t: Type) : bool =
     match t with
-    | Type.AnonRecord _ when isStroustrupEnabled -> true
+    | Type.AnonRecord node -> config.IsStroustrupStyle && not node.HasContentBefore
     | _ -> false
 
-let canSafelyUseStroustrup (node: Node) (ctx: Context) =
-    not node.HasContentBefore && not (hasWriteBeforeNewlineContent ctx)
-
-let sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup isStroustrup f (node: Node) (ctx: Context) =
-    if isStroustrup && canSafelyUseStroustrup node ctx then
+let sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
+    (isStroustrup: bool)
+    (f: Context -> Context)
+    (ctx: Context)
+    : Context
+    =
+    if isStroustrup && not (hasWriteBeforeNewlineContent ctx) then
         (sepSpace +> f) ctx
     else
         sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth f ctx
 
 let sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidthUnlessStroustrup f (expr: Expr) (ctx: Context) =
-    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
-        (isStroustrupStyleExpr ctx.Config expr)
-        (f expr)
-        (Expr.Node expr)
-        ctx
+    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup (isStroustrupStyleExpr ctx.Config expr) (f expr) ctx
 
 let sepSpaceOrIndentAndNlnIfTypeExceedsPageWidthUnlessStroustrup f (t: Type) (ctx: Context) =
-    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
-        (isStroustrupStyleType ctx.Config t)
-        (f t)
-        (Type.Node t)
-        ctx
+    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup (isStroustrupStyleType ctx.Config t) (f t) ctx
 
 let autoNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout NewlineOnly false expr ctx
@@ -1028,7 +1021,7 @@ let indentSepNlnUnindentUnlessStroustrup f (e: Expr) (ctx: Context) =
             | _ -> true
 
         isStroustrupStyleExpr ctx.Config e
-        && canSafelyUseStroustrup (Expr.Node e) ctx
+        && not (hasWriteBeforeNewlineContent ctx)
         && isArrayOrListWithHashDirectiveBeforeClosingBracket ()
         && namedComputationNameFitsOnOneLine ()
 
@@ -1039,7 +1032,7 @@ let indentSepNlnUnindentUnlessStroustrup f (e: Expr) (ctx: Context) =
 
 let autoIndentAndNlnTypeUnlessStroustrup f (t: Type) (ctx: Context) =
     let shouldUseStroustrup =
-        isStroustrupStyleType ctx.Config t && canSafelyUseStroustrup (Type.Node t) ctx
+        isStroustrupStyleType ctx.Config t && not (hasWriteBeforeNewlineContent ctx)
 
     if shouldUseStroustrup then
         f t ctx
@@ -1048,7 +1041,7 @@ let autoIndentAndNlnTypeUnlessStroustrup f (t: Type) (ctx: Context) =
 
 let autoIndentAndNlnIfExpressionExceedsPageWidthUnlessStroustrup f (e: Expr) (ctx: Context) =
     let isStroustrup =
-        isStroustrupStyleExpr ctx.Config e && canSafelyUseStroustrup (Expr.Node e) ctx
+        isStroustrupStyleExpr ctx.Config e && not (hasWriteBeforeNewlineContent ctx)
 
     if isStroustrup then
         f e ctx

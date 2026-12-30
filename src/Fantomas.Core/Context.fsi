@@ -384,12 +384,16 @@ val autoIndentAndNlnWhenWriteBeforeNewlineNotEmpty: f: (Context -> Context) -> c
 // Stroustrup-specific
 // =============================================================================
 
+/// Does the bracket of `e` open on the line of what precedes it, as in `fun x -> {`? The kind of
+/// expression and the settings decide, unless a comment, directive or blank line above the bracket
+/// puts it on a line of its own.
+///
+/// A line comment behind what precedes it, `fun x -> // comment`, takes the rest of that line too. It
+/// is not part of `e`: right before writing the bracket, ask `hasWriteBeforeNewlineContent` as well.
 val isStroustrupStyleExpr: config: FormatConfig -> e: Expr -> bool
-val isStroustrupStyleType: config: FormatConfig -> t: Type -> bool
 
-/// A bracket can only open on the line of what precedes it when nothing else wants that line first,
-/// which a comment in front of the node does.
-val canSafelyUseStroustrup: node: Node -> ctx: Context -> bool
+/// `isStroustrupStyleExpr` for a type, as in `type T = {|`.
+val isStroustrupStyleType: config: FormatConfig -> t: Type -> bool
 
 val ifAlignOrStroustrupBrackets: f: (Context -> Context) -> g: (Context -> Context) -> (Context -> Context)
 

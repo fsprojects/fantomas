@@ -119,7 +119,7 @@ smallest diff. Read the whole function as it is now, not the diff.
   a reason to stop: lines should start on a multiple of `indent_size`
   (`docs/docs/end-users/RuleOfMultitudes.md`), and `indentPast` gets a line past a column that way.
 - **Existing vocabulary.** Search `Context.fsi` for the helper before writing the check.
-  Stroustrup in particular has its own (`isStroustrupStyleType`, `canSafelyUseStroustrup`). A bare
+  Stroustrup in particular has its own (`isStroustrupStyleType`, `isStroustrupStyleExpr`). A bare
   `writerEvent`, or a walk over the writer events, belongs in `Context.fs` under a name, and a walk
   has to survive trivia in between.
 - **The same line elsewhere.** When the fix replaces one call in a function, the function's other

@@ -1860,7 +1860,7 @@ let genExpr (e: Expr) =
                 // after all. See #3428.
                 let hugsOperator: bool =
                     isStroustrupStyleExpr ctx.Config node.RightHandSide
-                    && canSafelyUseStroustrup (Expr.Node node.RightHandSide) ctx
+                    && not (hasWriteBeforeNewlineContent ctx)
 
                 // When the left-hand side spans several lines, the operator has no line to end that
                 // is not also the last line of the left-hand side, and the right-hand side would
@@ -3460,7 +3460,7 @@ let genPrefixApp
         match typeParameters with
         | [ t ] when
             isStroustrupStyleType ctx.Config t
-            && canSafelyUseStroustrup (Type.Node t) ctx
+            && not (hasWriteBeforeNewlineContent ctx)
             && not greaterThan.HasContentBefore
             ->
             // convertTo<{|
@@ -3797,7 +3797,7 @@ let indentContentAfterBar (content: Context -> Context) (ctx: Context) : Context
     if ctx.Config.IndentSize <> 2 then
         content ctx
     else
-        (indent +> content +> unindent) ctx
+        (indent +> content +> unindentWithTriviaAwareness) ctx
 
 let genPatLeftMiddleRight (node: PatLeftMiddleRight) =
     genPat node.LeftHandSide
@@ -3923,14 +3923,14 @@ let genPatBetter (p: Pattern) : Context -> Context =
             let long: Context -> Context =
                 genSingleTextNode node.OpenToken
                 +> indentSepNlnUnindent (col sepNln node.Patterns genPat)
-                +> sepNln
+                +> sepNlnUnlessLastEventIsNewline
                 +> genSingleTextNode node.CloseToken
 
             (expressionFitsOnRestOfLine short long |> genNode node) ctx
     | _ -> genPatLegacy p
 
-/// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment
-/// or directive on the line above the bracket takes it off the line it would open on, so then it is laid
+/// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment,
+/// directive or blank line above the bracket takes it off the line it would open on, so then it is laid
 /// out as with aligned brackets.
 [<return: Struct>]
 let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode voption =
@@ -3943,7 +3943,7 @@ let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode
         ValueSome listNode
     | _ -> ValueNone
 
-/// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment or directive on the
+/// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment, directive or blank
 /// line above the brace takes it off the line it would open on, as it does for `StroustrupListPattern`.
 [<return: Struct>]
 let (|StroustrupRecordPattern|_|) (ctx: Context) (p: Pattern) : PatRecordNode voption =
@@ -3967,7 +3967,7 @@ let genPatStroustrup
     =
     genSingleTextNode openToken
     +> indentItems (indentSepNlnUnindent genItems)
-    +> sepNln
+    +> sepNlnUnlessLastEventIsNewline
     +> beforeClosing
     +> genSingleTextNode closeToken
 
@@ -4017,7 +4017,7 @@ let genPatNamePatPairsBetter
 
     let long: Context -> Context =
         indentFields (indentSepNlnUnindent (col sepNln node.Pairs genPair))
-        +> sepNln
+        +> sepNlnUnlessLastEventIsNewline
         +> beforeClosing
         +> genSingleTextNode node.ClosingParen
 
@@ -4077,7 +4077,7 @@ let genPatLongIdentBetter
             | _ ->
 
             indentArgument (indentSepNlnUnindent (genArgument sepNln))
-            +> sepNln
+            +> sepNlnUnlessLastEventIsNewline
             +> beforeClosing
             +> genSingleTextNode parenNode.ClosingParen
 
@@ -4273,8 +4273,8 @@ let genPatLegacy (p: Pattern) : Context -> Context =
             +> indent
             +> sepNln
             +> atCurrentColumn (col sepNln node.Fields genNamePatPair)
-            +> unindent
-            +> sepNln
+            +> unindentWithTriviaAwareness
+            +> sepNlnUnlessLastEventIsNewline
             +> genSingleTextNode node.ClosingNode
             |> atCurrentColumnIndent
 
@@ -4362,7 +4362,7 @@ let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
             let long: Context -> Context =
                 genSingleTextNode node.OpenToken
                 +> indentContentAfterBar (indentSepNlnUnindent (col sepNln node.Patterns genPat))
-                +> sepNln
+                +> sepNlnUnlessLastEventIsNewline
                 +> sepTwoSpaces
                 +> genSingleTextNode node.CloseToken
 
@@ -4379,7 +4379,7 @@ let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
             let long: Context -> Context =
                 genSingleTextNode node.OpeningParen
                 +> indentContentAfterBar (indentSepNlnUnindent (genPatBetter node.Pattern))
-                +> sepNln
+                +> sepNlnUnlessLastEventIsNewline
                 +> sepTwoSpaces
                 +> genSingleTextNode node.ClosingParen
 
