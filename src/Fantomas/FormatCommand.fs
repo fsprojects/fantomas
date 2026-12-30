@@ -231,14 +231,22 @@ let runFormatCommand
         match plan fs env.Log env.FindIgnoreFile inputPath outputPath with
         | Error problem -> FormatCommandResult.InvalidInput problem
         | Ok items ->
-            items
-            |> List.map (fun item ->
+
+        let inputFileOf (item: WorkItem) : string =
+            match item with
+            | WorkItem.Ignored file
+            | WorkItem.Format(inputFile = file) -> file
+
+        items
+        |> runLargestFirst
+            fs
+            inputFileOf
+            (fun item ->
                 match item with
                 | WorkItem.Ignored file -> async.Return(FormatResult.IgnoredFile file)
                 | WorkItem.Format(inputFile, outputFile) -> processFile env settings inputFile outputFile
             )
-            |> Async.Parallel
-            |> Async.RunSynchronously
-            |> FormatCommandResult.Completed
+        |> Async.RunSynchronously
+        |> FormatCommandResult.Completed
     with exn ->
         FormatCommandResult.Failed exn

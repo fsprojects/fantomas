@@ -224,3 +224,23 @@ header {
 :not(pre) > code {
   background-color: light-dark(var(--fantomas-100), var(--fantomas-800));
 }
+
+/* The player needs the room: the code, the printers and the context have to be in sight together.
+   It takes the place of the page menu, and the text around it keeps the length of a line that reads well. */
+@media screen and (min-width: 1200px) {
+  body.content:has(one-line-attempts) {
+    grid-template-columns: var(--body-grid-template-columns);
+
+    & #fsdocs-page-menu {
+      display: none;
+    }
+
+    & #content {
+      max-width: 72rem;
+    }
+
+    & #content > :is(p, ul, table) {
+      max-width: 46rem;
+    }
+  }
+}

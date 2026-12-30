@@ -30,3 +30,14 @@ val plan:
     inputPath: InputPath ->
     outputPath: OutputPath ->
         Result<WorkItem list, InputProblem>
+
+/// Run `work` for every item, several at once, starting with the largest file. A large file that
+/// starts last is worked on alone while every other core has nothing left to do.
+///
+/// The results are in the order of `items`, so what a run reports does not depend on file sizes.
+val runLargestFirst:
+    fs: IFileSystem ->
+    fileOf: ('item -> string) ->
+    work: ('item -> Async<'result>) ->
+    items: 'item seq ->
+        Async<'result array>

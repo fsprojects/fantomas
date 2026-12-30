@@ -116,3 +116,35 @@ let plan
                 yield! List.map (fun f -> item f f) files
                 yield! List.collect (fun f -> folder f f) folders
             ]
+
+let runLargestFirst
+    (fs: IFileSystem)
+    (fileOf: 'item -> string)
+    (work: 'item -> Async<'result>)
+    (items: 'item seq)
+    : Async<'result array>
+    =
+    let sizeOf (item: 'item) : int64 =
+        let file: IFileInfo = fs.FileInfo.New(fileOf item)
+        // A file that is gone by now is for `work` to report.
+        if file.Exists then file.Length else 0L
+
+    async {
+        let! results =
+            Async.Parallel(
+                items
+                |> Seq.indexed
+                // Not `sortByDescending`, which asks for the size again on every comparison.
+                |> Seq.sortBy (fun (_, item: 'item) -> -(sizeOf item))
+                |> Seq.map (fun (index: int, item: 'item) ->
+                    async {
+                        let! result = work item
+                        return index, result
+                    }
+                ),
+                // Without a limit every file is read before the first one is formatted.
+                maxDegreeOfParallelism = Environment.ProcessorCount
+            )
+
+        return results |> Array.sortBy fst |> Array.map snd
+    }

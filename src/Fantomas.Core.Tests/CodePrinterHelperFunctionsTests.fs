@@ -1178,6 +1178,39 @@ let ``every fallback layer runs the expression once more`` () =
     Assert.AreEqual(2, leafCalls)
 
 [<Test>]
+let ``a nested attempt does not write its fallback when the outer one is over as well`` () =
+    // When the short version is too long for the outer attempt as well, that one is over,
+    // and rolls back whatever the fallback writes.
+    // The layout is the same either way, only the calls tell the two apart.
+    let mutable leafCalls = 0
+    let mutable fallbackCalls = 0
+
+    let leaf (ctx: Context) =
+        leafCalls <- leafCalls + 1
+        !- "a leaf that is far too long for the page" ctx
+
+    let fallback (ctx: Context) =
+        fallbackCalls <- fallbackCalls + 1
+        (sepNln +> leaf) ctx
+
+    let ctx () =
+        { mkLfCtx () with
+            Config =
+                { (mkLfCtx ()).Config with
+                    MaxLineLength = 20
+                }
+        }
+
+    let inner = expressionFitsOnRestOfLine leaf fallback
+    // The first is as strict as `inner`. The second has a limit past the page, and stops at the page all the same.
+    for outer in [ expressionFitsOnRestOfLine; isShortExpression 100 ] do
+        leafCalls <- 0
+        fallbackCalls <- 0
+        let _ = outer inner (sepNln +> inner) (ctx ())
+        // The one fallback is that of `inner` on its own line, not the one inside the outer attempt.
+        Assert.AreEqual((3, 1), (leafCalls, fallbackCalls))
+
+[<Test>]
 let ``tryIndentOfLastBody tells where the last body landed`` () =
     let indentOfLastBody (f: Context -> Context) : int option = tryIndentOfLastBody (f (mkLfCtx ()))
 
