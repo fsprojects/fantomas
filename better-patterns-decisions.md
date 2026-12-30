@@ -66,7 +66,7 @@ match e with
 Implemented for what section 1 covers.
 
 Cramped, aligned and Stroustrup each apply to patterns as they do to expressions. They start to
-differ with lists (1.15, 1.16) and records (1.21 to 1.24, 2.14). For named
+differ with lists (1.15, 1.16) and records (1.21 to 1.25). For named
 fields whose value is not a list or record, the three give the same output.
 
 ✅ Cramped, aligned and Stroustrup alike:
@@ -695,7 +695,7 @@ anyway, because that is what users of Stroustrup expect (4.1).
 
 A comment, directive or blank line between `]` and `)` keeps the two from closing together, and a line
 comment behind `Some(`, `Some` or `bindings =` takes the rest of the line. The list then goes on a line of
-its own, as with aligned brackets. Trivia that belongs to `)` itself still breaks a clause (3.5).
+its own, as with aligned brackets.
 
 What is inside an item is laid out as it would be anywhere else. A list at the top of a clause,
 also as an item of a tuple there, follows 1.15.
@@ -1948,7 +1948,7 @@ same. Lined up after the brace, every line of the inner record would move when t
 name.
 
 The brace has no other place to go: a record pattern cannot break after its `=`, the parser rejects it.
-This holds wherever the outer record is, also where the outer record itself is still open (2.14).
+This holds wherever the outer record is, also at the top of a clause (1.25).
 
 Aligned and cramped are not covered. There the fields of the inner record still line up after its brace.
 
@@ -2019,6 +2019,82 @@ match e with
     Expr = Some fieldExpression
     Range = range
   }) ->
+    body
+| _ -> ()
+```
+
+### 1.25 A record at the top of a clause puts its fields one indent level in from the bar
+
+Implemented.
+
+With aligned and Stroustrup brackets, a record at the top of a clause that does not fit is laid out as a
+list there is (1.15): its fields go on lines of their own, one indent level in from the bar, and `}` goes
+back to where the record starts, two columns right of the bar. With the flag off, the fields go one level
+in from the brace, which is six columns from the bar. With an indent of 2 the fields go two levels in,
+right of the closing brace.
+
+That follows the rule of multitudes, and what is inside a field over several lines then starts on whole
+levels too. The same goes for a record that is an item of a tuple or of a `::` chain there, or that comes
+before `as`.
+
+Cramped keeps the fields behind `{ `, as the cramped record expression does. A record that is the pattern
+of the only clause of a `with` is left as it was: an exception is never a bare record.
+
+🟦 Aligned and Stroustrup:
+
+```fsharp
+match e with
+| {
+      FieldName = fieldName
+      Expr = Some fieldExpression
+      Range = range
+  } -> body
+| {
+      FieldName = SynLongIdent(
+          id = [ fieldIdentifier ]
+          dotRanges = []
+          trivia = trivia)
+      Range = range
+  } -> body
+| _ -> ()
+```
+
+✅ Aligned and Stroustrup:
+
+```fsharp
+match e with
+| {
+    FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range
+  } ->
+    body
+| {
+    FieldName = SynLongIdent(
+        id = [ fieldIdentifier ]
+        dotRanges = []
+        trivia = trivia
+    )
+    Range = range
+  } ->
+    body
+| _ -> ()
+```
+
+✅ Cramped:
+
+```fsharp
+match e with
+| { FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range } ->
+    body
+| { FieldName = SynLongIdent(
+        id = [ fieldIdentifier ]
+        dotRanges = []
+        trivia = trivia
+    )
+    Range = range } ->
     body
 | _ -> ()
 ```
@@ -2713,93 +2789,6 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 2.14 A record as the pattern of a clause
-
-Inside another pattern a Stroustrup record is decided (1.21 to 1.24).
-
-🟦 Aligned and Stroustrup. The fields line up after `{ `:
-
-```fsharp
-match e with
-| {
-      FieldName = fieldName
-      Expr = Some fieldExpression
-      Range = range
-  } -> body
-| {
-      FieldName = SynLongIdent(
-          id = [ fieldIdentifier ]
-          dotRanges = []
-          trivia = trivia)
-      Range = range
-  } -> body
-| _ -> ()
-```
-
-✅ Today, aligned and Stroustrup. The fields still line up after `{ `:
-
-```fsharp
-match e with
-| {
-      FieldName = fieldName
-      Expr = Some fieldExpression
-      Range = range
-  } ->
-    body
-| {
-      FieldName = SynLongIdent(
-          id = [ fieldIdentifier ]
-          dotRanges = []
-          trivia = trivia
-      )
-      Range = range
-  } ->
-    body
-| _ -> ()
-```
-
-✅ Today, cramped. The fields stay behind `{ `, as in the cramped record expression, and a closer
-inside a field goes under the start of that field:
-
-```fsharp
-match e with
-| { FieldName = fieldName
-    Expr = Some fieldExpression
-    Range = range } ->
-    body
-| { FieldName = SynLongIdent(
-        id = [ fieldIdentifier ]
-        dotRanges = []
-        trivia = trivia
-    )
-    Range = range } ->
-    body
-| _ -> ()
-```
-
-Option, aligned and Stroustrup take the layout a list at the top of a clause has: the fields go one
-indent level in from the bar, and `}` goes back to where the record starts:
-
-```fsharp
-match e with
-| {
-    FieldName = fieldName
-    Expr = Some fieldExpression
-    Range = range
-  } ->
-    body
-| {
-    FieldName = SynLongIdent(
-        id = [ fieldIdentifier ]
-        dotRanges = []
-        trivia = trivia
-    )
-    Range = range
-  } ->
-    body
-| _ -> ()
-```
-
 ### 2.16 A list or record after `as` with Stroustrup brackets
 
 With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
@@ -2987,8 +2976,30 @@ column of the bar. The item lands there and ends the clause. The old code wraps 
 `atCurrentColumn`, so its indentation is the column after `| `.
 
 It is reproduced for an item of a `::` chain and an item of a tuple. Everywhere the flag writes
-`sepTwoSpaces` after a newline, a comment before the next node can do the same: the closers of a
-list and of parentheses at the top of a clause too.
+`sepTwoSpaces` after a newline, a comment before the next node can do the same. Closing brackets do not:
+`genPatClosingBracketInClause` writes them, and it sets the column their line starts at instead.
+
+An `as` has it too, when the comment before it belongs to the whole pattern on its left:
+
+```fsharp
+match e with
+| Some a
+  // under
+  as x -> body
+| _ -> ()
+```
+
+❌ Flag on, today, with the same error as below:
+
+```fsharp
+match e with
+| Some a
+// under
+as x -> body
+| _ -> ()
+```
+
+A comment that belongs to the closing bracket on its left is fine (3.5).
 
 🟦
 
@@ -3031,31 +3042,12 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 3.5 A comment before the closer of parentheses at the top of a clause
+### 3.5 Trivia before a closer at the top of a clause
 
-Not handled by the flag. With the flag on, the output does not parse.
+Handled for every closer, `)`, `]` and `}`, with every bracket style: a comment left of the items, a blank
+line or a directive above the closer leaves it where the pattern starts.
 
-The same cause as 3.4: the closer goes after `| ` through `sepTwoSpaces` after a newline, and the
-newline the comment ends with goes back to the column of the bar. It needs the comment to belong to
-the closer itself, as one does that starts left of what is inside the parentheses. A comment that
-belongs to the last item, on the column of the items, is fine.
-
-The same goes for every other closer after `| `, such as the `}` of `Some {` and the `)` of `Some(`:
-trivia that belongs to the closer sends it back to the bar. Besides a comment left of the items, that
-is a blank line above the closer and a directive, such as the `#endif` around the argument in `Some(`.
-
-🟦
-
-```fsharp
-match e with
-| (SynExpr.App(
-    isInfix = true; funcExpr = funcExpr; argExpr = argExpr)
-  // before closer
-  ) -> body
-| _ -> ()
-```
-
-❌ Flag on, today, the closer on the column of the bar:
+✅
 
 ```fsharp
 match e with
@@ -3066,15 +3058,35 @@ match e with
         argExpr = argExpr
     )
   // before closer
-) ->
+  ) ->
+    body
+| {
+    FieldName = fieldName
+    Expr = Some fieldExpression
+
+  } ->
     body
 | _ -> ()
 ```
 
-```
-error FS0010: Incomplete structured construct at or before this point in pattern matching.
-Expected '->' or other token.
-```
+Two things are left:
+
+- An argument that is there with only some of the defines. Without them it is `Some()`, which the old code
+  lays out, and its `)` still goes on the column of the bar. With the flag on, the output of this does
+  not parse:
+
+  ```fsharp
+  match e with
+  | Some(
+  #if DEBUG
+      first
+  #endif
+      ) -> body
+  | _ -> ()
+  ```
+
+- A comment on a line of its own between the closer and the `->` needs a second pass to settle, as it does
+  with the flag off.
 
 ### 3.6 A multiline pattern before `&` at the top of a clause
 
@@ -3164,7 +3176,7 @@ too. For a list it is worse: the second pass can join two items on one line, `fi
 another pattern. A comment on the column of the fields is fine.
 
 The cause: `indentSepNlnUnindent` puts its indent in front of the newline the comment wrote, but the
-extra indent of `indentContentAfterBar` comes after that newline.
+extra indent of `indentPatInClause` comes after that newline.
 
 ```fsharp
 match e with

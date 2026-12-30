@@ -290,6 +290,14 @@ val getRecordSize: ctx: Context -> fields: 'a list -> Size
 /// Use this rather than `unindent` after an expression that may carry trailing trivia.
 val unindentWithTriviaAwareness: ctx: Context -> Context
 
+/// A newline, unless trivia already ended the line. Then the line after that trivia starts at the current
+/// indentation, instead of at the one the trivia was written with.
+val sepNlnWithTriviaAwareness: ctx: Context -> Context
+
+/// Write `f` on a new line that starts at `column`, as do the lines `f` begins. Trivia that already ended the
+/// line is handled as in `sepNlnWithTriviaAwareness`.
+val onNewLineAtColumn: column: int -> f: (Context -> Context) -> ctx: Context -> Context
+
 /// Describes how an expression should be laid out when it doesn't fit on a single line.
 /// Used by expressionExceedsPageWidthWithLayout to centralize indentation and unindentation logic.
 [<Struct>]

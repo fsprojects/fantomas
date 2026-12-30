@@ -769,6 +769,44 @@ let indentSepNlnWithTriviaAwareness (ctx: Context) =
         WriterModel = WriterModel.update ctx.Config.MaxLineLength (IndentBy indentAmount) ctx.WriterModel
     }
 
+/// Take out a newline that trivia wrote and write `newline` at the end of the events instead, so the line after
+/// the trivia starts at the indentation of this moment.
+let replaceTriviaNewline (newline: WriterEvent) (triviaNewline: EventNode) (ctx: Context) : Context =
+    ctx.WriterEvents.Remove(triviaNewline)
+    ctx.WriterEvents.Append(newline) |> ignore
+
+    // The model already counted the newline at its old position; only the column it lands on changes.
+    let m: WriterModel = ctx.WriterModel
+    let indentAfterNewline: int = max m.Indent m.AtColumn
+
+    { ctx with
+        WriterModel =
+            { m with
+                Indent = indentAfterNewline
+                Column = indentAfterNewline
+            }
+    }
+
+/// How to start a new line after what `ctx` ends with. When trivia already ended the line, its newline is replaced
+/// by an ordinary one, which `leadingExpressionIsMultiline` counts. The events that open a scope hide the newline
+/// of the trivia, so ask before opening one.
+let newLineAfter (ctx: Context) : Context -> Context =
+    let triviaNewline: EventNode =
+        if not (lastWriteEventIsNewline ctx) then
+            null
+        else
+            findTrailingTriviaNewline ctx.WriterEvents
+
+    if isNull triviaNewline then
+        sepNlnUnlessLastEventIsNewline
+    else
+        replaceTriviaNewline WriteLine triviaNewline
+
+let sepNlnWithTriviaAwareness (ctx: Context) : Context = newLineAfter ctx ctx
+
+let onNewLineAtColumn (column: int) (f: Context -> Context) (ctx: Context) : Context =
+    atIndentLevel false column (newLineAfter ctx +> f) ctx
+
 let unindentWithTriviaAwareness (ctx: Context) =
     let unindentAmount = ctx.Config.IndentSize
     let triviaNewline = findTrailingTriviaNewline ctx.WriterEvents
@@ -783,23 +821,8 @@ let unindentWithTriviaAwareness (ctx: Context) =
     // undone before the next line is written. See https://github.com/fsprojects/fantomas/issues/3481.
     // Move the newline past the unwinding events instead, with the UnIndentBy right before it, so the
     // line after the trivia starts at the unindented column.
-    ctx.WriterEvents.Remove(triviaNewline)
-    ctx.WriterEvents.Append(UnIndentBy unindentAmount) |> ignore
-    ctx.WriterEvents.Append(WriteLineBecauseOfTrivia) |> ignore
-
-    // The model already counted the newline at its old position; only the column it lands on changes.
-    let m: WriterModel =
-        WriterModel.update ctx.Config.MaxLineLength (UnIndentBy unindentAmount) ctx.WriterModel
-
-    let indentAfterNewline: int = max m.Indent m.AtColumn
-
-    { ctx with
-        WriterModel =
-            { m with
-                Indent = indentAfterNewline
-                Column = indentAfterNewline
-            }
-    }
+    writerEvent (UnIndentBy unindentAmount) ctx
+    |> replaceTriviaNewline WriteLineBecauseOfTrivia triviaNewline
 
 let indentSepNlnUnindent f =
     indentSepNlnWithTriviaAwareness +> f +> unindentWithTriviaAwareness
