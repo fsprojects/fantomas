@@ -34,6 +34,15 @@
     <PublishDocumentationFile>false</PublishDocumentationFile>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
+  <!--
+    In a native executable on Linux, every background GC thread of the Server GC runs on the first
+    core. Remove this once the runtime the tool is compiled with has the fix:
+    https://github.com/dotnet/runtime/pull/139082 for .NET 10, https://github.com/dotnet/runtime/pull/139083 for .NET 11.
+    `fantomas.any` is not a native executable and does not have the problem.
+  -->
+  <PropertyGroup Condition="'$(FantomasAot)' == 'true' and '$(RuntimeIdentifier)' != 'any'">
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Fantomas.Client\Fantomas.Client.fsproj" />
     <ProjectReference Include="..\Fantomas.Daemon.Contract\Fantomas.Daemon.Contract.csproj" />

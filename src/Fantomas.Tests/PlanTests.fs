@@ -332,3 +332,50 @@ let ``a negated pattern takes a folder back out of one an earlier pattern matche
             WorkItem.Format(kept, kept)
             WorkItem.Ignored skipped
         ]
+
+[<Test>]
+let ``the largest file starts first, and the results keep the order of the files`` () =
+    let fs: MockFileSystem = MockFileSystem()
+
+    // Smallest first, and more files than run at once.
+    let files: string list =
+        List.init
+            (3 * System.Environment.ProcessorCount)
+            (fun (index: int) ->
+                let file: string = fs.Path.Combine(mockRoot fs, $"%i{index}.fs")
+                fs.File.WriteAllText(file, String.replicate (index + 1) "x")
+                file
+            )
+
+    let finished: int ref = ref 0
+
+    let results: (string * int) array =
+        files
+        |> runLargestFirst
+            fs
+            id
+            (fun (file: string) ->
+                async {
+                    let finishedAtStart: int = System.Threading.Volatile.Read &finished.contents
+                    do! Async.Sleep 1
+                    System.Threading.Interlocked.Increment &finished.contents |> ignore
+                    return file, finishedAtStart
+                }
+            )
+        |> Async.RunSynchronously
+
+    results |> Array.map fst |> List.ofArray |> shouldEqual files
+
+    // By the time the smallest file starts, all but the ones running beside it are done.
+    snd results.[0]
+    |> shouldBeGreaterThan (files.Length - System.Environment.ProcessorCount - 1)
+
+[<Test>]
+let ``a file that is gone by the time it is worked on is left to the work`` () =
+    let fs: MockFileSystem = MockFileSystem()
+    let gone: string = fs.Path.Combine(mockRoot fs, "Gone.fs")
+
+    [ gone ]
+    |> runLargestFirst fs id async.Return
+    |> Async.RunSynchronously
+    |> shouldEqual [| gone |]
