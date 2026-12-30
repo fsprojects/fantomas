@@ -65,7 +65,7 @@ match e with
 Implemented for what section 1 covers.
 
 Cramped, aligned and Stroustrup each apply to patterns as they do to expressions. They start to
-differ with lists (1.15, 1.16) and records (1.21, 1.22, 2.14). For named
+differ with lists (1.15, 1.16) and records (1.21, 1.22, 1.23, 2.14). For named
 fields whose value is not a list or record, the three give the same output.
 
 ✅ Cramped, aligned and Stroustrup alike:
@@ -1932,6 +1932,52 @@ match e with
 | _ -> ()
 ```
 
+### 1.23 The fields of a Stroustrup record inside another record go one indent level in from its field
+
+Implemented.
+
+With `fsharp_multiline_bracket_style = stroustrup`, a record that is the value of a field of another
+record is laid out as the value of a named field is (1.22): its fields go one indent level in from the
+field that holds it, and `}` goes back to where that field starts. The Stroustrup expression does the
+same. Lined up after the brace, every line of the inner record would move when the field gets another
+name.
+
+The brace has no other place to go: a record pattern cannot break after its `=`, the parser rejects it.
+This holds wherever the outer record is, also where the outer record itself is still open (2.14).
+
+Aligned and cramped are not covered. There the fields of the inner record still line up after its brace.
+
+🟦 Stroustrup:
+
+```fsharp
+match e with
+| Some {
+           Inner = {
+                       FieldName = fieldName
+                       Expr = Some fieldExpression
+                       Range = range
+                   }
+           Other = other
+       } -> body
+| _ -> ()
+```
+
+✅ Stroustrup:
+
+```fsharp
+match e with
+| Some {
+    Inner = {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    }
+    Other = other
+  } ->
+    body
+| _ -> ()
+```
+
 ## 2. Decisions still to make
 
 Some patterns ask two questions, and the answers may differ: a. how the pattern looks inside another
@@ -2627,9 +2673,10 @@ Expected '->' or other token.
 #### 2.14a Inside another pattern
 
 After a name, `Some {` (1.21), and as the value of a named field, `copyInfo = {` (1.22), a Stroustrup
-record is decided. Two places are open.
+record is decided, and so is one inside another record, `Inner = {` (1.23). In the parentheses of a name
+it is open.
 
-**In the parentheses of a name.** ✅ Today, Stroustrup:
+✅ Today, Stroustrup:
 
 ```fsharp
 match e with
@@ -2653,54 +2700,6 @@ match e with
     Expr = Some fieldExpression
     Range = range
   }) ->
-    body
-| _ -> ()
-```
-
-**As the value of a field of another record.** ✅ Today, Stroustrup. The fields of the inner record
-line up after its brace:
-
-```fsharp
-match e with
-| Some {
-    Inner = {
-                FieldName = fieldName
-                Expr = Some fieldExpression
-                Range = range
-            }
-    Other = other
-  } ->
-    body
-| _ -> ()
-```
-
-A record pattern cannot break after its `=` (the parser rejects it), so the brace has to stay there.
-The expression does this:
-
-```fsharp
-let x =
-    Some {
-        Inner = {
-            FieldName = fieldName
-            Expr = Some fieldExpression
-            Range = range
-        }
-        Other = other
-    }
-```
-
-Option, the same as the expression:
-
-```fsharp
-match e with
-| Some {
-    Inner = {
-        FieldName = fieldName
-        Expr = Some fieldExpression
-        Range = range
-    }
-    Other = other
-  } ->
     body
 | _ -> ()
 ```
@@ -2794,7 +2793,7 @@ match e with
 
 With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
 before it after a name or a field: `Some [` and `field = [` (1.16), `Some {` (1.21) and
-`field = {` (1.22). After `as` it does not: what
+`field = {` (1.22, 1.23). After `as` it does not: what
 follows `as` goes on the next line (1.19), bracket and all. To pick up when `as` is finalised.
 
 🟦 Stroustrup:

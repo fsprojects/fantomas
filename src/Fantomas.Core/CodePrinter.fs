@@ -3861,13 +3861,45 @@ let genTuplePat (node: PatTupleNode) =
     atCurrentColumn (expressionFitsOnRestOfLine short (atCurrentColumn (genTuplePatLong node)))
     |> genNode node
 
-let genNamePatPair (node: NamePatPairNode) =
+let genNamePatPair (node: NamePatPairNode) (ctx: Context) : Context =
+    if ctx.Config.ExperimentalBetterPatterns then
+        genNamePatPairBetter node ctx
+    else
+        genNamePatPairLegacy node ctx
+
+let genNamePatPairLegacy (node: NamePatPairNode) : Context -> Context =
     genIdentListNode node.FieldName
     +> sepSpace
     +> genSingleTextNode node.Equals
     +> sepSpace
     +> genPat node.Pattern
     |> genNode node
+
+/// How `fsharp_experimental_better_patterns` lays out a field and its pattern. With Stroustrup brackets
+/// the fields of a record go one indent level in from the field that holds it:
+/// field = {
+///     A = a
+/// }
+let genNamePatPairBetter (node: NamePatPairNode) (ctx: Context) : Context =
+    match node.Pattern with
+    | StroustrupRecordPattern ctx recordNode ->
+        let long: Context -> Context =
+            genPatStroustrup
+                id
+                id
+                recordNode.OpeningNode
+                (col sepNln recordNode.Fields genNamePatPairBetter)
+                recordNode.ClosingNode
+            |> genNode recordNode
+
+        (genIdentListNode node.FieldName
+         +> sepSpace
+         +> genSingleTextNode node.Equals
+         +> sepSpace
+         +> expressionFitsOnRestOfLine (genPat node.Pattern) long
+         |> genNode node)
+            ctx
+    | _ -> genNamePatPairLegacy node ctx
 
 let genPat (p: Pattern) (ctx: Context) : Context =
     if ctx.Config.ExperimentalBetterPatterns then
@@ -3904,8 +3936,8 @@ let genPatBetter (p: Pattern) : Context -> Context =
             // [ a
             //   b ]
             | Cramped -> genPatLegacy p ctx
-            // `Some [` and `field = [` under Stroustrup are written by `genPatLongIdentBetter` and
-            // `genPatNamePatPairsBetter`.
+            // `Some [` under Stroustrup is written by `genPatLongIdentBetter`. `field = [` comes here, and
+            // `genNamePatPairLegacy` keeps it on the line of the field.
             | Aligned
             | Stroustrup ->
 
@@ -3973,7 +4005,7 @@ let genPatStroustrup
 
 /// A pattern that does not fit behind the `=` of its field goes on the next line, one indent level in,
 /// as the value of a named argument does. With Stroustrup brackets a list or record opens behind the `=`.
-/// The fields of a record pattern cannot break after their `=`, so they keep `genNamePatPair`.
+/// The fields of a record pattern cannot break after their `=`, so they keep `genNamePatPairBetter`.
 /// When the fields go on lines of their own, `indentFields` wraps them, and `beforeClosing` is written
 /// before the closing parenthesis.
 let genPatNamePatPairsBetter
@@ -3983,32 +4015,18 @@ let genPatNamePatPairsBetter
     : Context -> Context
     =
     let genPair (pair: NamePatPairNode) (ctx: Context) : Context =
-        let genValue: Context -> Context =
-            match pair.Pattern with
-            // field = [
-            //     a
-            // ]
-            | StroustrupListPattern ctx _ -> sepSpace +> genPat pair.Pattern
-            // field = {
-            //     A = a
-            // }
-            | StroustrupRecordPattern ctx recordNode ->
-                let long: Context -> Context =
-                    genPatStroustrup
-                        id
-                        id
-                        recordNode.OpeningNode
-                        (col sepNln recordNode.Fields genNamePatPair)
-                        recordNode.ClosingNode
-                    |> genNode recordNode
-
-                sepSpace +> expressionFitsOnRestOfLine (genPat pair.Pattern) long
-            | p -> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
+        match pair.Pattern with
+        // field = [      field = {
+        //     a              A = a
+        // ]              }
+        | StroustrupListPattern ctx _
+        | StroustrupRecordPattern ctx _ -> genNamePatPairBetter pair ctx
+        | p ->
 
         (genIdentListNode pair.FieldName
          +> sepSpace
          +> genSingleTextNode pair.Equals
-         +> genValue
+         +> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
          |> genNode pair)
             ctx
 
@@ -4104,7 +4122,7 @@ let genPatLongIdentBetter
                         indentArgument
                         beforeClosing
                         recordNode.OpeningNode
-                        (col sepNln recordNode.Fields genNamePatPair)
+                        (col sepNln recordNode.Fields genNamePatPairBetter)
                         recordNode.ClosingNode
                     |> genNode recordNode)
             | _ -> indentArgument (indentSepNlnUnindent (col sepNln parameters genPat))
