@@ -3929,11 +3929,17 @@ let genPatBetter (p: Pattern) : Context -> Context =
             (expressionFitsOnRestOfLine short long |> genNode node) ctx
     | _ -> genPatLegacy p
 
-/// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup.
+/// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment
+/// or directive on the line above the bracket takes it off the line it would open on, so then it is laid
+/// out as with aligned brackets.
 [<return: Struct>]
 let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode voption =
     match p with
-    | Pattern.ArrayOrList listNode when ctx.Config.IsStroustrupStyle && not listNode.Patterns.IsEmpty ->
+    | Pattern.ArrayOrList listNode when
+        ctx.Config.IsStroustrupStyle
+        && not listNode.Patterns.IsEmpty
+        && not listNode.HasContentBefore
+        ->
         ValueSome listNode
     | _ -> ValueNone
 
@@ -3990,15 +3996,23 @@ let genPatLongIdentBetter
     (ctx: Context)
     : Context
     =
-    // Some [      Some([
-    //     a           a
-    // ]           ])
-    let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
-        genSingleTextNode listNode.OpenToken
-        +> indentArgument (indentSepNlnUnindent (col sepNln listNode.Patterns genPat))
+    // Some [      Some([      Some {
+    //     a           a           A = a
+    // ]           ])          }
+    let genStroustrup
+        (openToken: SingleTextNode)
+        (genItems: Context -> Context)
+        (closeToken: SingleTextNode)
+        : Context -> Context
+        =
+        genSingleTextNode openToken
+        +> indentArgument (indentSepNlnUnindent genItems)
         +> sepNln
         +> beforeClosing
-        +> genSingleTextNode listNode.CloseToken
+        +> genSingleTextNode closeToken
+
+    let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
+        genStroustrup listNode.OpenToken (col sepNln listNode.Patterns genPat) listNode.CloseToken
         |> genNode listNode
 
     match node.Parameters with
@@ -4051,6 +4065,13 @@ let genPatLongIdentBetter
         let long: Context -> Context =
             match parameters with
             | [ StroustrupListPattern ctx listNode ] -> sepSpace +> genListStroustrup listNode
+            | [ Pattern.Record recordNode ] when ctx.Config.IsStroustrupStyle && not recordNode.HasContentBefore ->
+                sepSpace
+                +> (genStroustrup
+                        recordNode.OpeningNode
+                        (col sepNln recordNode.Fields genNamePatPair)
+                        recordNode.ClosingNode
+                    |> genNode recordNode)
             | _ -> indentArgument (indentSepNlnUnindent (col sepNln parameters genPat))
 
         (genAccessOpt node.Accessibility

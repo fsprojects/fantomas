@@ -65,7 +65,7 @@ match e with
 Implemented for what section 1 covers.
 
 Cramped, aligned and Stroustrup each apply to patterns as they do to expressions. They start to
-differ with lists (1.15, 1.16) and records (2.14). For named fields the three give the
+differ with lists (1.15, 1.16) and records (1.21, 2.14). For named fields the three give the
 same output.
 
 ✅ Cramped, aligned and Stroustrup alike:
@@ -1837,6 +1837,61 @@ SynExpr.App(
     handler
 ```
 
+### 1.21 A Stroustrup record that is the single argument of a name opens on that line
+
+Implemented.
+
+With `fsharp_multiline_bracket_style = stroustrup`, a record that is the single argument of a name
+keeps its brace on that line, `Some {`. That is what the Stroustrup expression does, and what a list
+in the same place does, `Some [` (1.16). The fields go one indent level in, and `}` goes back to
+where the pattern starts, after `| ` at the top of a clause. Aligned and cramped put the record on
+the next line, as they do for an expression.
+
+A comment or directive on the line above the bracket or brace takes it off that line. The list or
+record then goes one indent level in, as with aligned brackets.
+
+Only the record without parentheses after a name is decided. As the value of a named field and in
+parentheses, `Some({`, it is open (2.14a).
+
+🟦 Stroustrup:
+
+```fsharp
+match e with
+| Some {
+           FieldName = fieldName
+           Expr = Some fieldExpression
+           Range = range
+       } -> body
+| _ -> ()
+```
+
+✅ Stroustrup:
+
+```fsharp
+match e with
+| Some {
+    FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range
+  } ->
+    body
+| _ -> ()
+```
+
+✅ Aligned, for comparison:
+
+```fsharp
+match e with
+| Some
+    {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    } ->
+    body
+| _ -> ()
+```
+
 ## 2. Decisions still to make
 
 Some patterns ask two questions, and the answers may differ: a. how the pattern looks inside another
@@ -2531,18 +2586,14 @@ Expected '->' or other token.
 
 #### 2.14a Inside another pattern
 
-✅ Today, aligned and Stroustrup. A record that does not fit goes on the next line, one indent level
-in, as an argument or the value of a named field does, and puts its fields on lines of their own:
+After a name, `Some {` under Stroustrup is decided (1.21). Open is a Stroustrup record as the value of
+a named field, and in the parentheses of a name.
+
+✅ Today, Stroustrup. The record goes on the next line, one indent level in, and puts its fields on
+lines of their own:
 
 ```fsharp
 match e with
-| Some
-    {
-        FieldName = fieldName
-        Expr = Some fieldExpression
-        Range = range
-    } ->
-    body
 | SynExpr.Record(
     copyInfo =
         {
@@ -2552,39 +2603,20 @@ match e with
         }
   ) ->
     body
-| _ -> ()
-```
-
-✅ Today, cramped. The same, with the fields behind `{ `:
-
-```fsharp
-match e with
-| Some
-    { FieldName = fieldName
-      Expr = Some fieldExpression
-      Range = range } ->
-    body
-| SynExpr.Record(
-    copyInfo =
-        { FieldName = fieldName
-          Expr = Some fieldExpression
-          Range = range }
+| Some(
+    {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    }
   ) ->
     body
 | _ -> ()
 ```
 
-The record as an expression. Aligned and cramped look as the pattern does today. Stroustrup keeps
-the brace on the line, `Some {` and `= {`:
+The named field as an expression keeps the brace on the line, `= {`:
 
 ```fsharp
-let x =
-    Some {
-        FieldName = fieldName
-        Expr = Some fieldExpression
-        Range = range
-    }
-
 let y =
     SynExpr.Record(
         copyInfo = {
@@ -2595,17 +2627,10 @@ let y =
     )
 ```
 
-Option, Stroustrup keeps `Some {` and `= {` as the expression does. The closer after `Some {` goes
-back to where the pattern starts, after `| `:
+Option, `= {` as the expression does, and `Some({` as a list there does, `Some([` (1.16):
 
 ```fsharp
 match e with
-| Some {
-    FieldName = fieldName
-    Expr = Some fieldExpression
-    Range = range
-  } ->
-    body
 | SynExpr.Record(
     copyInfo = {
         FieldName = fieldName
@@ -2613,6 +2638,12 @@ match e with
         Range = range
     }
   ) ->
+    body
+| Some({
+    FieldName = fieldName
+    Expr = Some fieldExpression
+    Range = range
+  }) ->
     body
 | _ -> ()
 ```
@@ -2705,7 +2736,8 @@ match e with
 ### 2.16 A list or record after `as` with Stroustrup brackets
 
 With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
-before it after a name or a field, `Some [` and `field = [` (1.16). After `as` it does not: what
+before it after a name or a field, `Some [`, `field = [` (1.16) and
+`Some {` (1.21). After `as` it does not: what
 follows `as` goes on the next line (1.19), bracket and all. To pick up when `as` is finalised.
 
 🟦 Stroustrup:
@@ -2942,6 +2974,9 @@ source decides how soon that shows: from the layout below the first pass already
 From other sources the first pass parses but adds a blank line after the comment, and the second
 pass ends the clause.
 
+The closer of a Stroustrup list or record behind a name, `Some [` and `Some {`, has the same bug. A
+directive before the closer, such as the `#endif` of an argument in `Some(`, does the same.
+
 🟦
 
 ```fsharp
@@ -2965,6 +3000,41 @@ match e with
     )
   // before closer
 ) ->
+    body
+| _ -> ()
+```
+
+```
+error FS0010: Incomplete structured construct at or before this point in pattern matching.
+Expected '->' or other token.
+```
+
+### 3.6 A multiline pattern before `&` at the top of a clause
+
+Not handled by the flag. With the flag on, the output does not parse.
+
+The pattern before the first `&` is laid out as if it were inside another pattern, so its closer goes
+back to the start of its line, which is the column of the bar. That holds for every pattern with a
+closer: `Case(`, `Some [` and `Some {`. After the `&` there is no problem.
+
+🟦
+
+```fsharp
+match e with
+| ParseArguments(firstArgumentPattern, secondArgumentPattern)
+    & Other -> body
+| _ -> ()
+```
+
+❌ Flag on, today:
+
+```fsharp
+match e with
+| ParseArguments(
+    firstArgumentPattern,
+    secondArgumentPattern
+) // <- on the column of the bar, which ends the clause
+    & Other ->
     body
 | _ -> ()
 ```
