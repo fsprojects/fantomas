@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [9.0.0-alpha-004] - 2026-12-30
 
 ### Changed
 
-- Bump `MessagePack` to `2.5.307`. This clears the NuGet vulnerability warning coming from the transitive dependency of `StreamJsonRpc`. [#3600](https://github.com/fsprojects/fantomas/pull/3600)
+- Everything that changed in 8.1.4 up to and including 8.1.8, listed under those releases below. [v8.1.4](https://github.com/fsprojects/fantomas/releases/tag/v8.1.4) [v8.1.5](https://github.com/fsprojects/fantomas/releases/tag/v8.1.5) [v8.1.6](https://github.com/fsprojects/fantomas/releases/tag/v8.1.6) [v8.1.7](https://github.com/fsprojects/fantomas/releases/tag/v8.1.7) [v8.1.8](https://github.com/fsprojects/fantomas/releases/tag/v8.1.8)
+- The CLI formats and checks a folder with a few large files faster: it starts with the largest file, so that one no longer runs alone at the end. On Linux, the native executable also uses less memory for many files. [#3603](https://github.com/fsprojects/fantomas/pull/3603)
 
 ## [9.0.0-alpha-003] - 2026-12-16
 
