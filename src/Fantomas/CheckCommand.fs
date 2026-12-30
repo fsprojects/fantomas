@@ -10,18 +10,20 @@ let checkCode (env: CliEnvironment) (filenames: string seq) : Async<CheckResult>
     async {
         let! formatted =
             filenames
-            |> Seq.map (fun filename ->
-                async {
-                    let! (content: string) =
-                        env.FileSystem.File.ReadAllTextAsync filename |> Async.AwaitTask
+            |> runLargestFirst
+                env.FileSystem
+                id
+                (fun filename ->
+                    async {
+                        let! (content: string) =
+                            env.FileSystem.File.ReadAllTextAsync filename |> Async.AwaitTask
 
-                    let formatParams: FormatParams =
-                        FormatParams.Create(env.ReadConfiguration filename, true, filename)
+                        let formatParams: FormatParams =
+                            FormatParams.Create(env.ReadConfiguration filename, true, filename)
 
-                    return! formatContentAsync formatParams content
-                }
-            )
-            |> Async.Parallel
+                        return! formatContentAsync formatParams content
+                    }
+                )
 
         // A file that could not be parsed is an error and nothing else. Counting it as needing
         // formatting too reported the same file twice, once under each heading, and told the

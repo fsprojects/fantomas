@@ -144,6 +144,10 @@ each can go when the reason does.
   Native AOT without a full build, so nothing reaches `bin`, but it still copies the XML
   documentation from there and fails with MSB3030. After an SDK update, remove the setting and run
   `TestAot` and a pack. If both pass, it can stay out.
+- **`ConcurrentGarbageCollection` is false** for the native executables, in `Fantomas.fsproj`. On
+  Linux the .NET runtime keeps every background thread of the Server GC on the first core, which
+  slows down a run over many files. Remove the setting once the executables are compiled with a
+  runtime that has the fix, which the comment beside it links.
 - **The AOT analyzers only run with `FantomasAot`.** `IsAotCompatible` adds a reference to
   `Microsoft.NET.ILLink.Tasks` at the newest .NET 10 patch the SDK knows, so every SDK update changes
   a lock file that has it, and a locked restore fails with NU1004. This stays as long as the
