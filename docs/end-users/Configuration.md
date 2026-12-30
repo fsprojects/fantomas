@@ -14,7 +14,7 @@ Your IDE should respect your settings, however the implementation of that is edi
 UI might be available depending on the IDE.
 
 ```
-version: 8.1.6+71ae38b3666daf4270d5e25960e7a20d2e6a4b65
+version: 8.1.7+fa8826e4df30a2cdbf5cdf19d41091d615aa736f
 ```
 
 ## Usage
