@@ -9,23 +9,21 @@ open Fantomas.Core.SyntaxOak
 // Types
 // =============================================================================
 
-type ShortExpressionInfo =
-    {
-        MaxWidth: int
-        StartColumn: int
-        ConfirmedMultiline: bool
-    }
-
-    member IsTooLong: maxPageWidth: int -> currentColumn: int -> bool
-
 type Size =
     | CharacterWidth of maxWidth: Num
     | NumberOfItems of items: Num * maxItems: Num
 
+[<Struct>]
 type WriteModelMode =
     | Standard
     | Dummy
-    | ShortExpression of ShortExpressionInfo list
+    /// A one-line attempt, over at a new line, or once something is written past `lastColumn` or the page width.
+    /// Attempts nest, and this is the strictest limit of all that are going on: what fits here fits the others.
+    /// The others are not in the context, `shortExpressionWithFallback` holds the mode it found and puts it back.
+    | ShortExpression of lastColumn: int
+    /// A one-line attempt that did not fit. Nothing written counts any more: the attempt that started it
+    /// rolls it back, or the one around that when it is over as well.
+    | ConfirmedMultiline
 
 type WriterModel =
     {
@@ -66,8 +64,7 @@ type Context =
     /// Run a probe function in dummy mode for speculative formatting (e.g. futureNlnCheck, exceedsWidth).
     /// Creates a backup point, runs `f` with Mode=Dummy, rolls back the event list,
     /// and returns the resulting context so the caller can inspect WriterModel metadata.
-    member WithDummy: f: (Context -> Context) * ?keepPageWidth: bool -> Context
-    member WithShortExpression: maxWidth: int * ?startColumn: int -> Context
+    member WithDummy: f: (Context -> Context) -> Context
     member Column: int
 
 [<NoComparison; NoEqualityAttribute>]
@@ -292,7 +289,7 @@ val getRecordSize: ctx: Context -> fields: 'a list -> Size
 val unindentWithTriviaAwareness: ctx: Context -> Context
 
 /// Describes how an expression should be laid out when it doesn't fit on a single line.
-/// Used by expressionExceedsPageWidth to centralize indentation and unindentation logic.
+/// Used by expressionExceedsPageWidthWithLayout to centralize indentation and unindentation logic.
 [<Struct>]
 type LongExpressionLayout =
     /// indent +> sepNln +> expr +> unindent

@@ -1051,7 +1051,7 @@ let genChain (node: ExprChain) : Context -> Context =
             if fst (futureNlnCheckMem (fragment, ctx)) then
                 0
             else
-                ctx.WithDummy(fragment, keepPageWidth = true).Column - ctx.Column
+                ctx.WithDummy(fragment).Column - ctx.Column
 
         // Does this segment claim a line of its own? Actions always do, and so does a
         // segment whose dot carries an `#if` directive while we are still on the
@@ -1131,7 +1131,7 @@ let genChain (node: ExprChain) : Context -> Context =
 
                 // Where a fresh line would start, and where this run starts.
                 let indentColumn: ChainColumn =
-                    ctx.WithDummy(onlyIf onHeadLine indent +> sepNln, keepPageWidth = true).Column
+                    ctx.WithDummy(onlyIf onHeadLine indent +> sepNln).Column
 
                 let startColumn: ChainColumn = if mustBreak then indentColumn else ctx.Column
 

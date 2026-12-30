@@ -26,7 +26,7 @@ The key problem with this approach was that we couldn't easily revert code that 
 For example, if the formatted code was crossing the `max_line_length`, we couldn't easily revert the code and try an alternative.
 
 That is why we first capture a collection of `WriterEvent`s in a mutable doubly-linked list (`EventList`) and then reconstruct the formatted code.  
-If the code is too long, we roll back to a saved backup point and try an alternative. See [EventList Architecture](./EventList%20Architecture.html) for details.
+If the code is too long, we roll back to a saved backup point and try an alternative. [Trying one line first](./One-Line%20Attempts.html) shows that step by step, and [EventList Architecture](./EventList%20Architecture.html) has the details.
 
 ### WriterModel
 
