@@ -48,7 +48,7 @@ Key operations:
 
 ## Speculative formatting
 
-Several functions try a short layout and fall back to a long one:
+Several functions try a short layout and fall back to a long one. [Trying one line first](./One-Line%20Attempts.html) plays that step by step.
 
 ```
 CreateBackupPoint  →  try short layout  →  fits?  →  keep events
@@ -57,7 +57,8 @@ CreateBackupPoint  →  try short layout  →  fits?  →  keep events
 ```
 
 - `expressionFitsOnRestOfLine` / `isShortExpression`: Uses `ShortExpression` mode to detect overflow
-- `expressionExceedsPageWidth`: Same, with `LongExpressionLayout` DU for the long path
+- `expressionExceedsPageWidthWithLayout`: Same, with `LongExpressionLayout` DU for the long path
+- Either one inside an attempt that is at least as strict: only the short layout runs, because when it does not fit the attempt around it is over too
 - `colWithNlnWhenItemIsMultiline`: Optimistic blank-line separator, rolls back if both items are single-line
 - `WithDummy`: Encapsulates probe functions — creates backup, runs probe, reads metadata, rolls back automatically
 
@@ -87,7 +88,7 @@ type LongExpressionLayout =
     | NewlineOnly                // sepNln +> expr
 ```
 
-`expressionExceedsPageWidthWithLayout` translates the DU to before/after functions, with `unindentWithTriviaAwareness` on the trailing side for indent layouts.
+`expressionExceedsPageWidthWithLayout` builds the long layout from the DU, with `unindentWithTriviaAwareness` on the trailing side for indent layouts.
 
 The wrapper functions `autoIndentAndNlnIfExpressionExceedsPageWidth`, `sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth`, etc. all delegate to this.
 
@@ -101,7 +102,7 @@ The wrapper functions `autoIndentAndNlnIfExpressionExceedsPageWidth`, `sepSpaceO
   Indent: int             // current indentation level
   AtColumn: int           // indentation floor (from atCurrentColumn)
   WriteBeforeNewline: string
-  Mode: WriteModelMode }  // Standard, Dummy, or ShortExpression
+  Mode: WriteModelMode }  // Standard, Dummy, ShortExpression or ConfirmedMultiline
 ```
 
 `WriterModel.update` processes each event and updates these fields. The same function is used both during normal formatting and when splicing events (to keep the model in sync after an `InsertBefore`).

@@ -22,25 +22,16 @@ let (|EmptyWrite|_|) (we: WriterEvent) : unit voption =
             ValueNone
     | _ -> ValueNone
 
-type ShortExpressionInfo =
-    {
-        MaxWidth: int
-        StartColumn: int
-        ConfirmedMultiline: bool
-    }
-
-    member x.IsTooLong maxPageWidth currentColumn =
-        currentColumn - x.StartColumn > x.MaxWidth // expression exceeds MaxWidth
-        || (currentColumn > maxPageWidth) // expression goes over the page width
-
 type Size =
     | CharacterWidth of maxWidth: Num
     | NumberOfItems of items: Num * maxItems: Num
 
+[<Struct>]
 type WriteModelMode =
     | Standard
     | Dummy
-    | ShortExpression of ShortExpressionInfo list
+    | ShortExpression of lastColumn: int
+    | ConfirmedMultiline
 
 type WriterModel =
     {
@@ -52,26 +43,16 @@ type WriterModel =
         Column: int
     }
 
-    member __.IsDummy =
-        match __.Mode with
+    member x.IsDummy: bool =
+        match x.Mode with
         | Dummy -> true
         | _ -> false
-
-/// A loop rather than `List.exists` with a lambda: this runs for every event of a short
-/// expression, and the lambda would be a closure allocated each time.
-let rec anyTooLong (maxPageWidth: int) (currentColumn: int) (infos: ShortExpressionInfo list) : bool =
-    match infos with
-    | [] -> false
-    | info :: rest ->
-
-    info.IsTooLong maxPageWidth currentColumn
-    || anyTooLong maxPageWidth currentColumn rest
 
 module WriterModel =
     /// A function rather than a value: a module-level value is a static field, and a thread
     /// reading it while the module is still initializing sees null. Every context starts from
     /// a fresh record anyway, so there is nothing to share.
-    let init () =
+    let init () : WriterModel =
         {
             LineCount = 0
             Indent = 0
@@ -82,30 +63,24 @@ module WriterModel =
         }
 
     /// Process a single WriterEvent and return the updated WriterModel.
-    /// This only tracks lightweight metadata (line count, column, indent) — no string building.
-    /// String materialization happens later in `dump` by walking the EventList.
-    let update maxPageWidth cmd m =
-        let doNewline m =
-            let m =
-                { m with
-                    Indent = max m.Indent m.AtColumn
-                }
+    /// This only tracks where the text ends up (line count, column, indent) and the mode, no text is built here.
+    /// That happens later in `dump`, by walking the EventList.
+    let update (maxPageWidth: int) (event: WriterEvent) (m: WriterModel) : WriterModel =
+        let startNewLine () : WriterModel =
+            let indent: int = max m.Indent m.AtColumn
 
             { m with
                 LineCount = m.LineCount + 1
+                Indent = indent
+                Column = indent
                 WriteBeforeNewline = ""
-                Column = m.Indent
             }
 
-        let updateCmd cmd =
-            match cmd with
+        let apply () : WriterModel =
+            match event with
             | WriteLine
-            | WriteLineBecauseOfTrivia -> doNewline m
-            | WriteLineInsideStringConst ->
-                { m with
-                    LineCount = m.LineCount + 1
-                    Column = 0
-                }
+            | WriteLineBecauseOfTrivia -> startNewLine ()
+            | WriteLineInsideStringConst
             | WriteLineInsideTrivia ->
                 { m with
                     LineCount = m.LineCount + 1
@@ -114,7 +89,7 @@ module WriterModel =
             | Write s
             | WriteTrivia s ->
                 { m with
-                    Column = m.Column + (String.visualWidth s)
+                    Column = m.Column + String.visualWidth s
                 }
             | WriteBeforeNewline s -> { m with WriteBeforeNewline = s }
             | IndentBy x ->
@@ -129,9 +104,9 @@ module WriterModel =
                 { m with
                     Indent = max m.AtColumn (m.Indent - x)
                 }
-            | SetAtColumn c -> { m with AtColumn = c }
+            | SetAtColumn c
             | RestoreAtColumn c -> { m with AtColumn = c }
-            | SetIndent c -> { m with Indent = c }
+            | SetIndent c
             | RestoreIndent c -> { m with Indent = c }
             | NodeStart _
             | NodeEnd _
@@ -140,70 +115,54 @@ module WriterModel =
 
         match m.Mode with
         | Dummy
-        | Standard -> updateCmd cmd
-        | ShortExpression infos when (List.exists (fun info -> info.ConfirmedMultiline) infos) -> m
-        | ShortExpression infos ->
-            let nextCmdCausesMultiline =
-                match cmd with
+        | Standard -> apply ()
+        | ConfirmedMultiline -> m
+        | ShortExpression lastColumn ->
+            let needsNewLine: bool =
+                match event with
                 | WriteLine
-                | WriteLineBecauseOfTrivia -> true
+                | WriteLineBecauseOfTrivia
                 | WriteLineInsideStringConst -> true
+                // A trivia line comment after code waits for the end of the line, so nothing can follow it there:
+                //     first // comment
+                //     second
                 | Write _
-                | WriteTrivia _ when (String.isNotNullOrEmpty m.WriteBeforeNewline) -> true
+                | WriteTrivia _ -> String.isNotNullOrEmpty m.WriteBeforeNewline
                 | _ -> false
 
-            // Nearly every event confirms nothing, and then the infos are left as they are: only
-            // rebuild them once one of them is known to be multiline.
-            if not nextCmdCausesMultiline && not (anyTooLong maxPageWidth m.Column infos) then
-                updateCmd cmd
+            // The column is that of before this event. Text that goes past the limit is still counted, and the event
+            // after it ends the attempt. When no event follows, `shortExpressionWithFallback` finds out by the column.
+            let isTooLong: bool = m.Column > min lastColumn maxPageWidth
+
+            if needsNewLine || isTooLong then
+                { m with Mode = ConfirmedMultiline }
             else
-
-            let updatedInfos =
-                infos
-                |> List.map (fun info ->
-                    let tooLong = info.IsTooLong maxPageWidth m.Column
-
-                    { info with
-                        ConfirmedMultiline = tooLong || nextCmdCausesMultiline
-                    }
-                )
-
-            { m with
-                Mode = ShortExpression(updatedInfos)
-            }
+                apply ()
 
 module WriterEvents =
-    let normalize ev =
-        match ev with
-        | Write s
-        | WriteTrivia s when s.Contains("\n") ->
-            let writeLine =
-                match ev with
-                | CommentOrDefineEvent _ -> WriteLineInsideTrivia
-                | _ -> WriteLineInsideStringConst
-
-            // Preserve the event kind so comment lines remain WriteTrivia
-            let wrap =
-                match ev with
-                | WriteTrivia _ -> WriteTrivia
-                | _ -> Write
+    /// Splits text over several lines, a string or a trivia block comment, into an event for each line and each newline.
+    let normalize (event: WriterEvent) : WriterEvent list =
+        match event with
+        | Write text
+        | WriteTrivia text when text.Contains("\n") ->
+            // What is trivia stays trivia.
+            let writeText, writeLine =
+                match event with
+                | WriteTrivia _ -> WriteTrivia, WriteLineInsideTrivia
+                | _ -> Write, WriteLineInsideStringConst
 
             // Trustworthy multiline string in the original AST can contain \r
             // Internally we process everything with \n and at the end we respect the .editorconfig end_of_line setting.
-            s.Replace("\r", "").Split('\n')
-            |> Seq.map (fun x -> [ wrap x ])
-            |> Seq.reduce (fun x y -> x @ [ writeLine ] @ y)
-            |> Seq.toList
-        | _ -> [ ev ]
+            let lines: string array = text.Replace("\r", "").Split('\n')
 
-    let isMultiline (evs: EventList) =
-        evs.ToSeq()
-        |> Seq.exists (
-            function
-            | WriteLine
-            | WriteLineBecauseOfTrivia -> true
-            | _ -> false
-        )
+            [
+                for index, line in Seq.indexed lines do
+                    if index > 0 then
+                        writeLine
+
+                    writeText line
+            ]
+        | _ -> [ event ]
 
 [<System.Diagnostics.DebuggerDisplay("\"{Dump()}\""); NoComparison>]
 type Context =
@@ -227,61 +186,21 @@ type Context =
     static member Create config : Context =
         { Context.Default with Config = config }
 
-    member x.WithDummy(f: Context -> Context, ?keepPageWidth) =
-        let keepPageWidth = keepPageWidth |> Option.defaultValue false
-
+    member x.WithDummy(f: Context -> Context) =
         let backupPoint = x.WriterEvents.CreateBackupPoint()
 
         let dummyCtx =
-            let config =
-                { x.Config with
-                    MaxLineLength =
-                        if keepPageWidth then
-                            x.Config.MaxLineLength
-                        else
-                            Int32.MaxValue
-                }
-
             { x with
                 WriterModel =
                     { x.WriterModel with
                         Mode = Dummy
                         WriteBeforeNewline = ""
                     }
-                Config = config
             }
 
         let result = f dummyCtx
         x.WriterEvents.RollbackTo(backupPoint)
         result
-
-    member x.WithShortExpression(maxWidth, ?startColumn) =
-        let info =
-            {
-                MaxWidth = maxWidth
-                StartColumn = Option.defaultValue x.WriterModel.Column startColumn
-                ConfirmedMultiline = false
-            }
-
-        match x.WriterModel.Mode with
-        | ShortExpression infos ->
-            if List.exists (fun i -> i = info) infos then
-                x
-            else
-
-            { x with
-                WriterModel =
-                    { x.WriterModel with
-                        Mode = ShortExpression(info :: infos)
-                    }
-            }
-        | _ ->
-            { x with
-                WriterModel =
-                    { x.WriterModel with
-                        Mode = ShortExpression([ info ])
-                    }
-            }
 
     member x.Column = x.WriterModel.Column
 
@@ -492,7 +411,7 @@ let tryIndentOfLastBody (ctx: Context) : int option =
 
 let isConfirmedMultiline (ctx: Context) : bool =
     match ctx.WriterModel.Mode with
-    | ShortExpression infos -> infos |> List.exists (fun x -> x.ConfirmedMultiline)
+    | ConfirmedMultiline -> true
     | _ -> false
 
 let (+>) (ctx: Context -> Context) (f: _ -> Context) x =
@@ -642,61 +561,64 @@ let wordAndFixed = !-"and"
 
 let shortExpressionWithFallback
     (shortExpression: Context -> Context)
-    fallbackExpression
-    maxWidth
-    startColumn
+    (fallbackExpression: Context -> Context)
+    (lastColumn: int)
     (ctx: Context)
+    : Context
     =
-    // if the context is already inside a ShortExpression mode and tries to figure out if the expression will go over the page width,
-    // we should try the shortExpression in this case.
+    let withMode (mode: WriteModelMode) (ctx: Context) : Context =
+        { ctx with
+            WriterModel = { ctx.WriterModel with Mode = mode }
+        }
+
+    // Whether the attempt that set the mode did not fit.
+    let isOver (ctx: Context) : bool =
+        match ctx.WriterModel.Mode with
+        | Standard
+        | Dummy -> false
+        | ConfirmedMultiline -> true
+        // The page width is compared as well, because it can change during the attempt.
+        | ShortExpression lastColumn -> ctx.Column > min lastColumn ctx.Config.MaxLineLength
+
+    // Attempts nest, and only the call stack knows how: each call holds the mode of the attempt around it.
     match ctx.WriterModel.Mode with
-    | ShortExpression infos when
-        (List.exists (fun info -> info.ConfirmedMultiline || info.IsTooLong ctx.Config.MaxLineLength ctx.Column) infos)
-        ->
-        ctx
-    | _ ->
-        // Snapshot the DLL before trying the short expression
-        let snapshot = ctx.WriterEvents.CreateBackupPoint()
+    | _ when isOver ctx -> ctx
+    | ShortExpression outer when lastColumn >= outer ->
+        // The attempt around this one is at least as strict, so its limit is the one to keep: the mode stays as it is.
+        // On a page of 40 wide, the call stops at 40, and the sum in it would be allowed up to 118:
+        //     let total = compute (first + second) (third + fourth)
+        // When the short expression does not fit, the attempt around this one is over, and that one rolls back.
+        // So there is no fallback here. This holds as long as a fallback is never the shorter of the two.
+        shortExpression ctx
+    | outerMode ->
 
-        // create special context that will process the writer events slightly different
-        let shortExpressionContext =
-            match startColumn with
-            | Some sc -> ctx.WithShortExpression(maxWidth, sc)
-            | None -> ctx.WithShortExpression(maxWidth)
+    let snapshot: EventNode = ctx.WriterEvents.CreateBackupPoint()
+    let result: Context = shortExpression (withMode (ShortExpression lastColumn) ctx)
+    // The attempt is done, so the mode of the one around it goes back.
+    let restored: Context = withMode outerMode result
 
-        let resultContext = shortExpression shortExpressionContext
+    if not (isOver result) || isOver restored then
+        // It fits, or it is too long for the attempt around this one as well, and then that one rolls back.
+        // On a page of 40 wide, neither the call nor the binding fits:
+        //     let total = compute (first + second) (third // <- column 43
+        // As above, this holds as long as a fallback is never the shorter of the two.
+        restored
+    else
 
-        match resultContext.WriterModel.Mode with
-        | ShortExpression infos ->
-            // verify the expression is not longer than allowed
-            if
-                List.exists
-                    (fun info ->
-                        info.ConfirmedMultiline
-                        || info.IsTooLong ctx.Config.MaxLineLength resultContext.Column
-                    )
-                    infos
-            then
-                // Restore DLL to before the short attempt, then run fallback
-                ctx.WriterEvents.RollbackTo(snapshot)
-                fallbackExpression ctx
-            else
-                { resultContext with
-                    WriterModel =
-                        { resultContext.WriterModel with
-                            Mode = ctx.WriterModel.Mode
-                        }
-                }
-        | _ ->
-            // you should never hit this branch
-            ctx.WriterEvents.RollbackTo(snapshot)
-            fallbackExpression ctx
+    // Only this attempt is over. The one around it, if any, may still fit with the fallback.
+    // With `fsharp_max_infix_operator_expression = 15` the comparison is too wide, and the binding is not:
+    //     let total = check (first.Name = second.Name)
+    ctx.WriterEvents.RollbackTo(snapshot)
+    // `ctx` is from before the attempt, so it still has the mode of the one around it.
+    fallbackExpression ctx
 
 let isShortExpression maxWidth (shortExpression: Context -> Context) fallbackExpression (ctx: Context) =
-    shortExpressionWithFallback shortExpression fallbackExpression maxWidth None ctx
+    // Any setting can be as large as an int gets.
+    let lastColumn: int = ctx.Column + min maxWidth (Int32.MaxValue - ctx.Column)
+    shortExpressionWithFallback shortExpression fallbackExpression lastColumn ctx
 
 let expressionFitsOnRestOfLine expression fallbackExpression (ctx: Context) =
-    shortExpressionWithFallback expression fallbackExpression ctx.Config.MaxLineLength (Some 0) ctx
+    shortExpressionWithFallback expression fallbackExpression ctx.Config.MaxLineLength ctx
 
 let isSmallExpression size (smallExpression: Context -> Context) fallbackExpression (ctx: Context) =
     match size with
@@ -759,52 +681,6 @@ let leadingExpressionIsMultiline (leadingExpression: Context -> Context) continu
         found
 
     continuationExpression hasWriteLineEventsAfterExpression contextAfterLeading
-
-let expressionExceedsPageWidth beforeShort afterShort beforeLong afterLong expr (ctx: Context) =
-    // if the context is already inside a ShortExpression mode, we should try the shortExpression in this case.
-    match ctx.WriterModel.Mode with
-    | ShortExpression infos when
-        (List.exists (fun info -> info.ConfirmedMultiline || info.IsTooLong ctx.Config.MaxLineLength ctx.Column) infos)
-        ->
-        ctx
-    | ShortExpression _ ->
-        // if the context is already inside a ShortExpression mode, we should try the shortExpression in this case.
-        (beforeShort +> expr +> afterShort) ctx
-    | _ ->
-        // Snapshot the DLL before trying the short expression
-        let snapshot = ctx.WriterEvents.CreateBackupPoint()
-
-        let shortExpressionContext = ctx.WithShortExpression(ctx.Config.MaxLineLength, 0)
-
-        let resultContext = (beforeShort +> expr +> afterShort) shortExpressionContext
-
-        let fallbackExpression = beforeLong +> expr +> afterLong
-
-        match resultContext.WriterModel.Mode with
-        | ShortExpression infos ->
-            // verify the expression is not longer than allowed
-            if
-                List.exists
-                    (fun info ->
-                        info.ConfirmedMultiline
-                        || info.IsTooLong ctx.Config.MaxLineLength resultContext.Column
-                    )
-                    infos
-            then
-                // Restore DLL to before the short attempt, then run fallback
-                ctx.WriterEvents.RollbackTo(snapshot)
-                fallbackExpression ctx
-            else
-                { resultContext with
-                    WriterModel =
-                        { resultContext.WriterModel with
-                            Mode = ctx.WriterModel.Mode
-                        }
-                }
-        | _ ->
-            // you should never hit this branch
-            ctx.WriterEvents.RollbackTo(snapshot)
-            fallbackExpression ctx
 
 [<Struct>]
 type LongExpressionLayout =
@@ -931,26 +807,18 @@ let sepNlnUnindentedBody (f: Context -> Context) : Context -> Context =
     sepNln +> f +> writerEvent (UnIndentBy 0)
 
 let expressionExceedsPageWidthWithLayout (layout: LongExpressionLayout) (addSpaceBefore: bool) expr (ctx: Context) =
-    let beforeShort = if addSpaceBefore then sepSpace else sepNone
+    let short: Context -> Context = if addSpaceBefore then sepSpace +> expr else expr
 
-    match layout with
-    | NewlineOnly -> expressionExceedsPageWidth beforeShort sepNone sepNln sepNone expr ctx
-    | IndentAndUnindent
-    | DoubleIndentAndUnindent ->
+    let indented (f: Context -> Context) : Context -> Context =
+        indent +> f +> unindentWithTriviaAwareness
 
-    let beforeLong =
+    let long: Context -> Context =
         match layout with
-        | IndentAndUnindent -> indent +> sepNln
-        | DoubleIndentAndUnindent -> indent +> indent +> sepNln
-        | NewlineOnly -> sepNln
+        | NewlineOnly -> sepNln +> expr
+        | IndentAndUnindent -> indented (sepNln +> expr)
+        | DoubleIndentAndUnindent -> indented (indented (sepNln +> expr))
 
-    let afterLong =
-        match layout with
-        | IndentAndUnindent -> unindentWithTriviaAwareness
-        | DoubleIndentAndUnindent -> unindentWithTriviaAwareness +> unindentWithTriviaAwareness
-        | NewlineOnly -> sepNone
-
-    expressionExceedsPageWidth beforeShort sepNone beforeLong afterLong expr ctx
+    expressionFitsOnRestOfLine short long ctx
 
 let autoIndentAndNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout IndentAndUnindent false expr ctx
@@ -1010,7 +878,7 @@ let futureNlnCheckMem (f, ctx: Context) =
         (false, false)
     else
 
-    let dummyResult = ctx.WithDummy(f, keepPageWidth = true)
+    let dummyResult: Context = ctx.WithDummy(f)
     let isMultiline = dummyResult.WriterModel.LineCount > ctx.WriterModel.LineCount
     let isLong = dummyResult.Column > ctx.Config.MaxLineLength
     isMultiline, isLong
@@ -1022,8 +890,7 @@ let futureNlnCheck f (ctx: Context) =
 let indentPast (column: int) (f: Context -> Context) (ctx: Context) : Context =
     // Nothing is written yet, so this is where a fresh line lands if `f` indents once and
     // breaks right here.
-    let freshLineColumn: int =
-        ctx.WithDummy(indent +> sepNln, keepPageWidth = true).Column
+    let freshLineColumn: int = ctx.WithDummy(indent +> sepNln).Column
 
     if freshLineColumn > column then
         f ctx
@@ -1035,7 +902,7 @@ let indentPast (column: int) (f: Context -> Context) (ctx: Context) : Context =
     (rep levels indent +> f +> rep levels unindentWithTriviaAwareness) ctx
 
 let exceedsWidth maxWidth f (ctx: Context) =
-    let dummyResult = ctx.WithDummy(f, keepPageWidth = true)
+    let dummyResult: Context = ctx.WithDummy(f)
 
     dummyResult.WriterModel.LineCount > ctx.WriterModel.LineCount
     || (dummyResult.Column - ctx.Column) > maxWidth
