@@ -3796,22 +3796,24 @@ let genPatAfterAs (p: Pattern) : Context -> Context =
     autoIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter p)
 
 /// Indents `f` one level more after the bar of a clause when `indent_size` is 2, where `f` indents itself once already.
-/// With only that one level, the items would be on the column of the closing bracket:
+/// Both levels go before any trivia on the opening bracket, or the first item starts on the column of the closer:
 /// | Some(
+///     // trivia
 ///     a // <- two levels in from the bar
 ///   ) ->
 let indentPatInClause (f: Context -> Context) (ctx: Context) : Context =
     if ctx.Config.IndentSize <> 2 then
         f ctx
     else
-        (indent +> f +> unindentWithTriviaAwareness) ctx
+        (indentWithTriviaAwareness +> f +> unindentWithTriviaAwareness) ctx
 
 /// The items of a pattern after the bar of a clause, on lines of their own, one indent level in from the bar, or two
 /// with an indent of 2. Anywhere else `indentSepNlnUnindent` does this.
 /// | Some(
 ///     a
 let genPatItemsOnOwnLinesInClause (items: Context -> Context) : Context -> Context =
-    indentPatInClause (indentSepNlnUnindent items)
+    // Measure the first item from the column where it lands, even when trivia wrote the newline.
+    indentPatInClause (indentSepNlnUnindent (atIndentAfterNewline +> items))
 
 /// The closing bracket, brace or parenthesis of a pattern whose items are on lines of their own.
 /// Some(
@@ -4349,7 +4351,12 @@ let genPatInClause (pat: Pattern) : Context -> Context =
         else
 
         match p with
+        | StroustrupListPattern ctx _
         | StroustrupRecordPattern ctx _ ->
+            // | stops as [
+            //     departure
+            //     arrival
+            //   ] ->
             // | trip as {
             //     Destination = "London"
             //   } ->

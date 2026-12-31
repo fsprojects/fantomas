@@ -1,7 +1,7 @@
 (*---
 # With Stroustrup brackets a list that is the single argument of a name or the value of a named field
 # opens on that line: `Some [`, `Some([` and `bindings = [`. Its closing bracket goes back to where the
-# pattern or the field starts. Anywhere else the list looks the same as aligned.
+# pattern or the field starts. With several arguments the list looks the same as aligned.
 fsharp_experimental_better_patterns = true
 fsharp_multiline_bracket_style = stroustrup
 max_line_length = 60

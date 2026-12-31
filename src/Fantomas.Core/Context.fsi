@@ -139,6 +139,13 @@ val indentWithoutBody: f: (Context -> Context) -> ctx: Context -> Context
 /// every column stays a multiple of the indent size and nothing under `f` is rebased.
 val indentPast: column: int -> f: (Context -> Context) -> ctx: Context -> Context
 
+/// Indent before any trailing trivia that ended the line, without adding a newline.
+val indentWithTriviaAwareness: ctx: Context -> Context
+
+/// After moving a newline or its indent, set both the indentation and the current column
+/// to the greater of `Indent` and `AtColumn`. The model has already counted the newline.
+val atIndentAfterNewline: ctx: Context -> Context
+
 /// Indent and open a new line, taking trailing trivia into account.
 /// When the emitted content ends with a comment, the indent is spliced in ahead of that comment
 /// so it sits at the indented level, and the newline the comment already wrote is reused instead

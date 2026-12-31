@@ -1557,7 +1557,7 @@ let listItem =
 
 ### 1.19 What follows `as` goes on the next line when it does not fit
 
-Implemented. A Stroustrup record at the top of a clause is an exception (1.26).
+Implemented. Stroustrup lists, arrays and records at the top of a clause are exceptions (1.26).
 In the pattern of a `let` the shape is open (2.8).
 
 What comes after `as` is usually a name, but it can be a whole pattern. When it does not fit on the
@@ -2100,17 +2100,18 @@ match e with
 | _ -> ()
 ```
 
-### 1.26 A Stroustrup record opens beside `as` at the top of a clause
+### 1.26 A Stroustrup list or record opens beside `as` at the top of a clause
 
 Implemented.
 
-At the top of a clause, `as {` follows the same rule as `Some {` (1.21) and `field = {`
-(1.22). If the record fits there, it stays on one line. Otherwise the fields and closing
-brace go where they do for a record at the top of a clause (1.25).
+At the top of a clause, lists and records open beside `as`, just as they do after a name
+or a named field. Where a record gives `Some {` or `field = {` (1.21, 1.22), a list gives
+`Some [` or `field = [` (1.16). The same goes for `as {` and `as [`. Arrays follow lists.
 
-The brace stays with `as` even if it takes the line past the width limit or the record
-would fit in one piece on the next line. As after a name, trivia before the brace can
-still force a line break.
+What fits there stays on one line. Otherwise the items and closing bracket go where they
+do at the start of a clause (1.15, 1.25). The opening bracket stays with `as` even if it
+takes the line past the width limit or the pattern would fit in one piece on the next line.
+As after a name, trivia before the bracket can still force a line break.
 
 🟦 Stroustrup:
 
@@ -2120,6 +2121,9 @@ match e with
                                               FirstField = firstField
                                               SecondField = secondField
                                           } -> body
+| SynExpr.Ident someLongIdentifierName as [ firstLongIdentifier
+                                            secondLongIdentifier
+                                            third ] -> body
 | _ -> ()
 ```
 
@@ -2131,6 +2135,12 @@ match e with
     FirstField = firstField
     SecondField = secondField
   } ->
+    body
+| SynExpr.Ident someLongIdentifierName as [
+    firstLongIdentifier
+    secondLongIdentifier
+    third
+  ] ->
     body
 | _ -> ()
 ```
@@ -2825,21 +2835,15 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 2.16 Lists after `as` and records after `as` inside another pattern
+### 2.16 A Stroustrup list or record after `as` inside another pattern
 
-The record at the top of a clause is settled (1.26). Inside another pattern the usual
-rule for `as` still applies to records (1.19).
-
-A list still goes below `as` when it does not fit, even though its bracket can stay after
-a name or a field (1.16).
+At the top of a clause the bracket stays beside `as` (1.26). Inside another pattern
+the usual rule for `as` still applies to both lists and records (1.19).
 
 🟦 Stroustrup:
 
 ```fsharp
 match e with
-| SynExpr.Ident someLongIdentifierName as [ firstLongIdentifier
-                                            secondLongIdentifier
-                                            third ] -> body
 | Some(SynExpr.Ident someLongIdentifierName as [ firstLongIdentifier
                                                  secondLongIdentifier
                                                  third ]) ->
@@ -2851,9 +2855,6 @@ match e with
 
 ```fsharp
 match e with
-| SynExpr.Ident someLongIdentifierName as
-    [ firstLongIdentifier; secondLongIdentifier; third ] ->
-    body
 | Some(
     SynExpr.Ident someLongIdentifierName as
         [ firstLongIdentifier; secondLongIdentifier; third ]
@@ -2866,12 +2867,6 @@ Option, the bracket stays beside `as`, as after `Some`. It parses:
 
 ```fsharp
 match e with
-| SynExpr.Ident someLongIdentifierName as [
-    firstLongIdentifier
-    secondLongIdentifier
-    third
-  ] ->
-    body
 | Some(
     SynExpr.Ident someLongIdentifierName as [
         firstLongIdentifier
@@ -3189,16 +3184,17 @@ match e with
 | _ -> ()
 ```
 
-### 3.8 A comment under a Stroustrup opener with an indent of 2
+### 3.8 A comment under an opening bracket with an indent of 2
 
-Not handled by the flag. At the top of a clause, with `indent_size = 2`, a comment that belongs to the
-opening brace, such as one under it on the same column, does not get both of the levels that the fields
-get. The output is not stable or does not parse. `Some({`, and a list, `Some [` and `Some([`, have it
-too. For a list it is worse: the second pass can join two items on one line, `first second`, which is
-another pattern. A comment on the column of the fields is fine.
+Handled by the flag. At the top of a clause, with `indent_size = 2`, both indent levels go before
+the trivia on the opening bracket. Otherwise the first item starts one level to the left of the
+others. In a record that can end the pattern. In a list the second item can become an argument
+of the first, so that a pattern for two items matches one instead.
 
-The cause: `indentSepNlnUnindent` puts its indent in front of the newline the comment wrote, but the
-extra indent of `indentPatInClause` comes after that newline.
+The first item is measured from the same column as the others. Measuring it from the
+column before the indent can leave it too wide until the second pass.
+
+Stroustrup, `indent_size = 2`:
 
 ```fsharp
 match e with
@@ -3211,21 +3207,17 @@ match e with
 | _ -> ()
 ```
 
-❌ Flag on, Stroustrup, `indent_size = 2`:
+✅
 
 ```fsharp
 match e with
 | Some {
-  // c
-  FieldName = fieldName // <- not on the column of `Range`
+    // c
+    FieldName = fieldName
     Range = range
   } ->
   body
 | _ -> ()
-```
-
-```
-error FS0010: Unexpected symbol '=' in pattern. Expected '}' or other token.
 ```
 
 ## 4. To do for expressions, once patterns are settled

@@ -740,16 +740,15 @@ let findTrailingTriviaNewline (events: EventList) : EventNode =
         if foundTrivia then current else null
     | _ -> null
 
-let indentSepNlnWithTriviaAwareness (ctx: Context) =
+let indentBeforeTriviaOr (fallback: Context -> Context) (ctx: Context) : Context =
     let indentAmount = ctx.Config.IndentSize
     let triviaNewline = findTrailingTriviaNewline ctx.WriterEvents
 
     if isNull triviaNewline then
-        (indent +> sepNln) ctx
+        fallback ctx
     else
 
-    // Find the start of the trivia block — walk backward from the trivia newline
-    // past trivia events to find where the block begins.
+    // Walk back from the newline to the start of the trivia block.
     let mutable start = triviaNewline
 
     while not (isNull start.Prev)
@@ -762,22 +761,25 @@ let indentSepNlnWithTriviaAwareness (ctx: Context) =
           ) do
         start <- start.Prev
 
-    // Splice IndentBy before the trivia block — the trivia's newline acts as sepNln
+    // The trivia and the line it starts both need the indent.
     ctx.WriterEvents.InsertBefore(start, IndentBy indentAmount) |> ignore
 
     { ctx with
         WriterModel = WriterModel.update ctx.Config.MaxLineLength (IndentBy indentAmount) ctx.WriterModel
     }
 
-/// Take out a newline that trivia wrote and write `newline` at the end of the events instead, so the line after
-/// the trivia starts at the indentation of this moment.
-let replaceTriviaNewline (newline: WriterEvent) (triviaNewline: EventNode) (ctx: Context) : Context =
-    ctx.WriterEvents.Remove(triviaNewline)
-    ctx.WriterEvents.Append(newline) |> ignore
+let indentWithTriviaAwareness (ctx: Context) : Context = indentBeforeTriviaOr indent ctx
 
-    // The model already counted the newline at its old position; only the column it lands on changes.
+let indentSepNlnWithTriviaAwareness (ctx: Context) : Context =
+    indentBeforeTriviaOr (indent +> sepNln) ctx
+
+let atIndentAfterNewline (ctx: Context) : Context =
     let m: WriterModel = ctx.WriterModel
     let indentAfterNewline: int = max m.Indent m.AtColumn
+
+    if m.Column = indentAfterNewline && m.Indent = indentAfterNewline then
+        ctx
+    else
 
     { ctx with
         WriterModel =
@@ -786,6 +788,13 @@ let replaceTriviaNewline (newline: WriterEvent) (triviaNewline: EventNode) (ctx:
                 Column = indentAfterNewline
             }
     }
+
+/// Take out a newline that trivia wrote and write `newline` at the end of the events instead, so the line after
+/// the trivia starts at the indentation of this moment.
+let replaceTriviaNewline (newline: WriterEvent) (triviaNewline: EventNode) (ctx: Context) : Context =
+    ctx.WriterEvents.Remove(triviaNewline)
+    ctx.WriterEvents.Append(newline) |> ignore
+    atIndentAfterNewline ctx
 
 /// How to start a new line after what `ctx` ends with. When trivia already ended the line, its newline is replaced
 /// by an ordinary one, which `leadingExpressionIsMultiline` counts. The events that open a scope hide the newline
