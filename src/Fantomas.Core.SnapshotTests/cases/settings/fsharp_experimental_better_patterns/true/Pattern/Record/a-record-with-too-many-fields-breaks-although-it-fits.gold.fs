@@ -19,4 +19,12 @@ match e with
     B = b
   } ->
     body
+| Some(pair as { A = a }) -> body
+| Some(
+    pair as {
+        A = a
+        B = b
+    }
+  ) ->
+    body
 | _ -> ()

@@ -3807,13 +3807,16 @@ let indentPatInClause (f: Context -> Context) (ctx: Context) : Context =
     else
         (indentWithTriviaAwareness +> f +> unindentWithTriviaAwareness) ctx
 
-/// The items of a pattern after the bar of a clause, on lines of their own, one indent level in from the bar, or two
-/// with an indent of 2. Anywhere else `indentSepNlnUnindent` does this.
+/// Measure the first item from the column where it lands, even when trivia wrote the newline.
+let genPatItemsOnOwnLines (items: Context -> Context) : Context -> Context =
+    indentSepNlnUnindent (atIndentAfterNewline +> items)
+
+/// The items of a pattern after the bar of a clause go one indent level in from the bar, or two
+/// with an indent of 2.
 /// | Some(
 ///     a
 let genPatItemsOnOwnLinesInClause (items: Context -> Context) : Context -> Context =
-    // Measure the first item from the column where it lands, even when trivia wrote the newline.
-    indentPatInClause (indentSepNlnUnindent (atIndentAfterNewline +> items))
+    indentPatInClause (genPatItemsOnOwnLines items)
 
 /// The closing bracket, brace or parenthesis of a pattern whose items are on lines of their own.
 /// Some(
@@ -4084,6 +4087,30 @@ let genPatNamePatPairsBetter
     +> expressionFitsOnRestOfLine short long
     |> genNode node
 
+/// An aligned or Stroustrup record. At the top of a clause the bar determines where the fields
+/// and closing brace go. In an argument the closing brace lines up with the start of the argument.
+let genPatRecordBetter
+    (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
+    (genClosingBracket: SingleTextNode -> Context -> Context)
+    (node: PatRecordNode)
+    (ctx: Context)
+    : Context
+    =
+    let short: Context -> Context =
+        genSingleTextNode node.OpeningNode
+        +> addSpaceIfSpaceAroundDelimiter
+        +> col sepSemi node.Fields genNamePatPair
+        +> addSpaceIfSpaceAroundDelimiter
+        +> genSingleTextNode node.ClosingNode
+
+    let long: Context -> Context =
+        genSingleTextNode node.OpeningNode
+        +> genItemsOnOwnLines (col sepNln node.Fields genNamePatPairBetter)
+        +> genClosingBracket node.ClosingNode
+
+    // `genNode` stays outside: a comment under a short record does not make it a long one.
+    (isSmallExpression (getRecordSize ctx node.Fields) short long |> genNode node) ctx
+
 /// A single argument in parentheses, `Some(…)`, breaks after the opening parenthesis, as the argument
 /// of an application does. A Stroustrup list or record, in parentheses or not, opens on the line of the name instead:
 /// Some [      Some([      Some {        Some({
@@ -4115,8 +4142,20 @@ let genPatLongIdentBetter
     | []
     | [ Pattern.Unit _ ] -> genPatLegacy (Pattern.LongIdent node) ctx
     | [ Pattern.Paren parenNode ] ->
+        let genPatAfterAsInArgument (p: Pattern) (ctx: Context) : Context =
+            match p with
+            | StroustrupRecordPattern ctx recordNode ->
+                // Some(
+                //     trip as {
+                //         Origin = origin
+                //     }
+                // )
+                genPatRecordBetter genPatItemsOnOwnLines genPatClosingBracket recordNode ctx
+            | _ -> genPatAfterAs p ctx
+
         let genArgument (sepAfterComma: Context -> Context) : Context -> Context =
             match parenNode.Pattern with
+            | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAsInArgument node
             | Pattern.Tuple tupleNode ->
                 col
                     sepNone
@@ -4453,21 +4492,7 @@ let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
         //     A = a
         //     B = b
         //   } ->
-        | Pattern.Record node ->
-            let short: Context -> Context =
-                genSingleTextNode node.OpeningNode
-                +> addSpaceIfSpaceAroundDelimiter
-                +> col sepSemi node.Fields genNamePatPair
-                +> addSpaceIfSpaceAroundDelimiter
-                +> genSingleTextNode node.ClosingNode
-
-            let long: Context -> Context =
-                genSingleTextNode node.OpeningNode
-                +> genPatItemsOnOwnLinesInClause (col sepNln node.Fields genNamePatPairBetter)
-                +> genPatClosingBracketInClause node.ClosingNode
-
-            // `genNode` stays outside: a comment under a short record does not make it a long one.
-            isSmallExpression (getRecordSize ctx node.Fields) short long |> genNode node
+        | Pattern.Record node -> genPatRecordBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
         // | (
         //     a
         //   ) ->

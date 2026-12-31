@@ -12,4 +12,6 @@ match e with
 | Case(info = { A = a; B = b }) -> body
 | pair as { A = a } -> body
 | pair as { A = a; B = b } -> body
+| Some(pair as { A = a }) -> body
+| Some(pair as { A = a; B = b }) -> body
 | _ -> ()

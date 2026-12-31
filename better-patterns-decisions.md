@@ -1557,7 +1557,8 @@ let listItem =
 
 ### 1.19 What follows `as` goes on the next line when it does not fit
 
-Implemented. Stroustrup lists, arrays and records at the top of a clause are exceptions (1.26).
+Implemented. Exceptions under Stroustrup are lists, arrays and records at the top of a clause
+(1.26) and records after `as` in a single parenthesized argument (1.27).
 In the pattern of a `let` the shape is open (2.8).
 
 What comes after `as` is usually a name, but it can be a whole pattern. When it does not fit on the
@@ -2143,6 +2144,42 @@ match e with
   ] ->
     body
 | _ -> ()
+```
+
+### 1.27 A Stroustrup record opens beside `as` in a single parenthesized argument
+
+Implemented.
+
+Wrapping `trip as { ... }` in `Some(...)` keeps the brace beside `as`, as at the top of
+a clause (1.26). The fields go one indent level in from `trip`. The closing brace goes
+back to `trip` and the closing parenthesis to `Some`. Trivia before the brace can still
+put it on the next line.
+
+🟦 Stroustrup, `fsharp_max_record_width = 40`:
+
+```fsharp
+let route value =
+    match value with
+    | Some(trip as {
+                       Origin = "York"
+                       Destination = "London"
+                   }) -> Some trip
+    | _ -> None
+```
+
+✅ Stroustrup, `fsharp_max_record_width = 40`:
+
+```fsharp
+let route value =
+    match value with
+    | Some(
+        trip as {
+            Origin = "York"
+            Destination = "London"
+        }
+      ) ->
+        Some trip
+    | _ -> None
 ```
 
 ## 2. Decisions still to make
@@ -2837,8 +2874,9 @@ Expected '->' or other token.
 
 ### 2.16 A Stroustrup list or record after `as` inside another pattern
 
-At the top of a clause the bracket stays beside `as` (1.26). Inside another pattern
-the usual rule for `as` still applies to both lists and records (1.19).
+At the top of a clause the bracket stays beside `as` (1.26). In a single parenthesized
+argument the brace of a record also stays beside `as` (1.27). A list there and both
+forms in other nested positions still follow the usual rule for `as` (1.19).
 
 🟦 Stroustrup:
 
