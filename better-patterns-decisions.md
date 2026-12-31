@@ -1557,7 +1557,8 @@ let listItem =
 
 ### 1.19 What follows `as` goes on the next line when it does not fit
 
-Implemented. In the pattern of a `let` the shape is open (2.8).
+Implemented. A Stroustrup record at the top of a clause is an exception (1.26).
+In the pattern of a `let` the shape is open (2.8).
 
 What comes after `as` is usually a name, but it can be a whole pattern. When it does not fit on the
 rest of the line, or goes over several lines, `as` ends the line and what follows goes on the next
@@ -2095,6 +2096,41 @@ match e with
         trivia = trivia
     )
     Range = range } ->
+    body
+| _ -> ()
+```
+
+### 1.26 A Stroustrup record opens beside `as` at the top of a clause
+
+Implemented.
+
+At the top of a clause, `as {` follows the same rule as `Some {` (1.21) and `field = {`
+(1.22). If the record fits there, it stays on one line. Otherwise the fields and closing
+brace go where they do for a record at the top of a clause (1.25).
+
+The brace stays with `as` even if it takes the line past the width limit or the record
+would fit in one piece on the next line. As after a name, trivia before the brace can
+still force a line break.
+
+🟦 Stroustrup:
+
+```fsharp
+match e with
+| SynExpr.Ident someLongIdentifierName as {
+                                              FirstField = firstField
+                                              SecondField = secondField
+                                          } -> body
+| _ -> ()
+```
+
+✅ Stroustrup:
+
+```fsharp
+match e with
+| SynExpr.Ident someLongIdentifierName as {
+    FirstField = firstField
+    SecondField = secondField
+  } ->
     body
 | _ -> ()
 ```
@@ -2789,21 +2825,18 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 2.16 A list or record after `as` with Stroustrup brackets
+### 2.16 Lists after `as` and records after `as` inside another pattern
 
-With `fsharp_multiline_bracket_style = stroustrup` the flag keeps an opening bracket on the line
-before it after a name or a field: `Some [`, `Some([` and `field = [` (1.16), `Some {`
-(1.21), `field = {` (1.22, 1.23) and `Some({` (1.24). After `as` it does not: what
-follows `as` goes on the next line (1.19), bracket and all. To pick up when `as` is finalised.
+The record at the top of a clause is settled (1.26). Inside another pattern the usual
+rule for `as` still applies to records (1.19).
+
+A list still goes below `as` when it does not fit, even though its bracket can stay after
+a name or a field (1.16).
 
 🟦 Stroustrup:
 
 ```fsharp
 match e with
-| SynExpr.Ident someLongIdentifierName as {
-                                              FirstField = firstField
-                                              SecondField = secondField
-                                          } -> body
 | SynExpr.Ident someLongIdentifierName as [ firstLongIdentifier
                                             secondLongIdentifier
                                             third ] -> body
@@ -2819,12 +2852,6 @@ match e with
 ```fsharp
 match e with
 | SynExpr.Ident someLongIdentifierName as
-    {
-        FirstField = firstField
-        SecondField = secondField
-    } ->
-    body
-| SynExpr.Ident someLongIdentifierName as
     [ firstLongIdentifier; secondLongIdentifier; third ] ->
     body
 | Some(
@@ -2835,15 +2862,10 @@ match e with
 | _ -> ()
 ```
 
-Option, the bracket stays on the line of `as`, as after `Some` (preferred). It parses:
+Option, the bracket stays beside `as`, as after `Some`. It parses:
 
 ```fsharp
 match e with
-| SynExpr.Ident someLongIdentifierName as {
-    FirstField = firstField
-    SecondField = secondField
-  } ->
-    body
 | SynExpr.Ident someLongIdentifierName as [
     firstLongIdentifier
     secondLongIdentifier

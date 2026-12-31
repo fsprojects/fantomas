@@ -13,4 +13,10 @@ match e with
     }
   ) ->
     body
+| pair as { A = a } -> body
+| pair as {
+    A = a
+    B = b
+  } ->
+    body
 | _ -> ()

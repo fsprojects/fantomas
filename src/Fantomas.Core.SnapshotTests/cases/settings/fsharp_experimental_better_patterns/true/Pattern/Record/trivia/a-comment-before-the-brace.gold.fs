@@ -9,4 +9,12 @@ match field with
         { FieldName = fieldName; Range = range }
   ) ->
     body
+| field as
+    // before the record
+    {
+        FieldName = fieldName
+        Expr = Some fieldExpression
+        Range = range
+    } ->
+    body
 | _ -> other

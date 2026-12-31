@@ -3776,11 +3776,10 @@ let genPatMiddle (node: PatLeftMiddleRight) : Context -> Context =
     | Choice1Of2 middle -> genSingleTextNode middle
     | Choice2Of2 text -> !-text
 
-/// `a as b`. `genLeft` writes `a`. What follows `as` goes on the next line, one indent level in, when it
-/// does not fit, and `indentRight` can push it further.
-let genPatAs
+/// `a as b` or `a | b`. In a clause, the two sides of `as` can have different layouts.
+let genPatLeftMiddleRight
     (genLeft: Pattern -> Context -> Context)
-    (indentRight: (Context -> Context) -> Context -> Context)
+    (genRight: Pattern -> Context -> Context)
     (node: PatLeftMiddleRight)
     : Context -> Context
     =
@@ -3788,8 +3787,13 @@ let genPatAs
     +> sepSpace
     +> genPatMiddle node
     +> sepSpace
-    +> indentRight (autoIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter node.RightHandSide))
+    +> genRight node.RightHandSide
     |> genNode node
+
+/// a as
+///     someLongAlias
+let genPatAfterAs (p: Pattern) : Context -> Context =
+    autoIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter p)
 
 /// Indents `f` one level more after the bar of a clause when `indent_size` is 2, where `f` indents itself once already.
 /// With only that one level, the items would be on the column of the closing bracket:
@@ -3826,14 +3830,6 @@ let genPatClosingBracket (closingBracket: SingleTextNode) : Context -> Context =
 let genPatClosingBracketInClause (closingBracket: SingleTextNode) (ctx: Context) : Context =
     let barColumn: int = max ctx.WriterModel.Indent ctx.WriterModel.AtColumn
     onNewLineAtColumn (barColumn + 2) (genSingleTextNode closingBracket) ctx
-
-let genPatLeftMiddleRight (node: PatLeftMiddleRight) =
-    genPat node.LeftHandSide
-    +> sepSpace
-    +> genPatMiddle node
-    +> sepSpace
-    +> genPat node.RightHandSide
-    |> genNode node
 
 let genTyparDecl (isFirstTypeParam: bool) (td: TyparDeclNode) =
     genOnelinerAttributes td.Attributes
@@ -3943,9 +3939,7 @@ let genPatBetter (p: Pattern) : Context -> Context =
     //     :: rest
     // )
     | Pattern.ListCons node -> genPatListCons genPatBetter sepNln node
-    // a as
-    //     someLongAlias
-    | Pattern.As node -> genPatAs genPatBetter id node
+    | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAs node
     // A pattern in parentheses on its own:
     // (Some(
     //     a
@@ -4198,7 +4192,8 @@ let genPatListCons
 let genPatLegacy (p: Pattern) : Context -> Context =
     match p with
     | Pattern.OptionalVal n -> genSingleTextNode n
-    | Pattern.Or node -> genPatLeftMiddleRight node
+    | Pattern.Or node
+    | Pattern.As node -> genPatLeftMiddleRight genPat genPat node
     | Pattern.Ands node ->
         let short = col (!-" & ") node.Patterns genPat
 
@@ -4232,7 +4227,6 @@ let genPatLegacy (p: Pattern) : Context -> Context =
         +> genSingleTextNode node.ClosingParen
         |> genNode node
     | Pattern.Named node -> genAccessOpt node.Accessibility +> genSingleTextNode node.Name |> genNode node
-    | Pattern.As node -> genPatLeftMiddleRight node
     | Pattern.ListCons node -> genPatListCons genPat sepSpace node
     | Pattern.NamePatPairs node ->
 
@@ -4349,6 +4343,19 @@ let genPatLegacy (p: Pattern) : Context -> Context =
     | Pattern.QuoteExpr node -> genQuoteExpr node
 
 let genPatInClause (pat: Pattern) : Context -> Context =
+    let genPatAfterAsInClause (p: Pattern) (ctx: Context) : Context =
+        if not ctx.Config.ExperimentalBetterPatterns then
+            genPat p ctx
+        else
+
+        match p with
+        | StroustrupRecordPattern ctx _ ->
+            // | trip as {
+            //     Destination = "London"
+            //   } ->
+            genPatInClauseBetter p ctx
+        | _ -> indentPatInClause (genPatAfterAs p) ctx
+
     let rec genPatMultiline (p: Pattern) : Context -> Context =
         match p with
         | Pattern.Or p ->
@@ -4372,20 +4379,7 @@ let genPatInClause (pat: Pattern) : Context -> Context =
             +> genBar
             +> genPatMultiline p.RightHandSide
 
-        | Pattern.As p ->
-            fun (ctx: Context) ->
-                if ctx.Config.ExperimentalBetterPatterns then
-                    // | a as
-                    //     someLongAlias ->
-                    genPatAs genPatMultiline indentPatInClause p ctx
-                else
-                    (genPatMultiline p.LeftHandSide
-                     +> sepSpace
-                     +> genPatMiddle p
-                     +> sepSpace
-                     +> genPat p.RightHandSide
-                     |> genNode p)
-                        ctx
+        | Pattern.As p -> genPatLeftMiddleRight genPatMultiline genPatAfterAsInClause p
 
         | p ->
             fun ctx ->
@@ -4412,7 +4406,7 @@ let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
         | Pattern.ListCons node -> genPatListCons genPatAfterBar (sepNln +> sepTwoSpaces) node
         // | a as
         //     someLongAlias
-        | Pattern.As node -> genPatAs genPatAfterBar indentPatInClause node
+        | Pattern.As node -> genPatLeftMiddleRight genPatAfterBar (fun p -> indentPatInClause (genPatAfterAs p)) node
         | Pattern.ArrayOrList node when node.Patterns.IsEmpty ->
             // Trivia inside the brackets puts the closing one on a line of its own, as for a cramped list below.
             atCurrentColumn (genSingleTextNode node.OpenToken +> genSingleTextNode node.CloseToken)
