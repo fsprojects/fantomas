@@ -4157,8 +4157,8 @@ module BetterPatterns =
                 // [ a
                 //   b ]
                 | Cramped -> genPatLegacy p ctx
-                // `Some [` under Stroustrup is written by `genPatLongIdentBetter`. `field = [` comes here, and
-                // `genNamePatPairLegacy` keeps it on the line of the field.
+                // Under Stroustrup, `genPatLongIdentBetter` writes `Some [` itself.
+                // For `field = [` and `stops as [` in an argument, the caller leaves us beside `=` or `as`.
                 | Aligned
                 | Stroustrup ->
 
@@ -4170,12 +4170,13 @@ module BetterPatterns =
                     +> genSingleTextNode node.CloseToken
 
                 // [
-                //     a
+                //     // trivia
+                //     a  // <- measure from here even when trivia wrote the newline
                 //     b
                 // ]
                 let long: Context -> Context =
                     genSingleTextNode node.OpenToken
-                    +> indentSepNlnUnindent (col sepNln node.Patterns genPatBetter)
+                    +> indentSepNlnUnindent (atIndentAfterNewline +> col sepNln node.Patterns genPatBetter)
                     +> genPatClosingBracket node.CloseToken
 
                 (expressionFitsOnRestOfLine short long |> genNode node) ctx
@@ -4341,6 +4342,14 @@ module BetterPatterns =
         | [ Pattern.Paren parenNode ] ->
             let genPatAfterAsInArgument (p: Pattern) (ctx: Context) : Context =
                 match p with
+                | StroustrupListPattern ctx _ ->
+                    // Some(
+                    //     stops as [
+                    //         departure
+                    //         arrival
+                    //     ]
+                    // )
+                    genPatBetter p ctx
                 | StroustrupRecordPattern ctx recordNode ->
                     // Some(
                     //     trip as {

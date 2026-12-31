@@ -687,7 +687,7 @@ Stroustrup is the same as aligned, except where the list is the single argument 
 without parentheses, or the value of a named field. There the opening bracket stays on that line:
 `Some [`, `Some([` and `bindings = [`. The items go one indent level in, and the closing bracket
 goes back to where the pattern or the field starts, after `| ` at the top of a clause. With several
-arguments, or a tuple in parentheses, nothing changes.
+arguments, or a tuple in parentheses, nothing changes. For a list after `as` see 1.26 and 1.27.
 
 `Some [` and `bindings = [` are what the Stroustrup expression does. `Some([` is not: the expression
 puts the list on a line of its own inside the parentheses. The pattern keeps the bracket on the line
@@ -1557,8 +1557,8 @@ let listItem =
 
 ### 1.19 What follows `as` goes on the next line when it does not fit
 
-Implemented. Exceptions under Stroustrup are lists, arrays and records at the top of a clause
-(1.26) and records after `as` in a single parenthesized argument (1.27).
+Implemented. Under Stroustrup, lists, arrays and records open beside `as` at the top of a clause
+(1.26) and in a single parenthesized argument (1.27).
 In the pattern of a `let` the shape is open (2.8).
 
 What comes after `as` is usually a name, but it can be a whole pattern. When it does not fit on the
@@ -2146,14 +2146,15 @@ match e with
 | _ -> ()
 ```
 
-### 1.27 A Stroustrup record opens beside `as` in a single parenthesized argument
+### 1.27 A Stroustrup list or record opens beside `as` in a single parenthesized argument
 
 Implemented.
 
-Wrapping `trip as { ... }` in `Some(...)` keeps the brace beside `as`, as at the top of
-a clause (1.26). The fields go one indent level in from `trip`. The closing brace goes
-back to `trip` and the closing parenthesis to `Some`. Trivia before the brace can still
-put it on the next line.
+Wrapping a pattern in `Some(...)` keeps `trip as {` and `stops as [` together, as at the top
+of a clause (1.26). Arrays follow lists. The fields or items go one indent level in from
+`trip` or `stops`. The closing brace or bracket goes back to that name and the closing
+parenthesis to `Some`. Trivia before the opening brace or bracket can still put it on
+the next line.
 
 🟦 Stroustrup, `fsharp_max_record_width = 40`:
 
@@ -2179,6 +2180,34 @@ let route value =
         }
       ) ->
         Some trip
+    | _ -> None
+```
+
+🟦 Stroustrup, `max_line_length = 37`:
+
+```fsharp
+let route value =
+    match value with
+    | Some(stops as [ departure
+                      transfer
+                      arrival ]) ->
+        Some stops
+    | _ -> None
+```
+
+✅ Stroustrup, `max_line_length = 37`:
+
+```fsharp
+let route value =
+    match value with
+    | Some(
+        stops as [
+            departure
+            transfer
+            arrival
+        ]
+      ) ->
+        Some stops
     | _ -> None
 ```
 
@@ -2872,49 +2901,11 @@ error FS0010: Incomplete structured construct at or before this point in pattern
 Expected '->' or other token.
 ```
 
-### 2.16 A Stroustrup list or record after `as` inside another pattern
+### 2.16 A Stroustrup list or record after `as` in other nested positions
 
-At the top of a clause the bracket stays beside `as` (1.26). In a single parenthesized
-argument the brace of a record also stays beside `as` (1.27). A list there and both
-forms in other nested positions still follow the usual rule for `as` (1.19).
-
-🟦 Stroustrup:
-
-```fsharp
-match e with
-| Some(SynExpr.Ident someLongIdentifierName as [ firstLongIdentifier
-                                                 secondLongIdentifier
-                                                 third ]) ->
-    body
-| _ -> ()
-```
-
-✅ Today, Stroustrup:
-
-```fsharp
-match e with
-| Some(
-    SynExpr.Ident someLongIdentifierName as
-        [ firstLongIdentifier; secondLongIdentifier; third ]
-  ) ->
-    body
-| _ -> ()
-```
-
-Option, the bracket stays beside `as`, as after `Some`. It parses:
-
-```fsharp
-match e with
-| Some(
-    SynExpr.Ident someLongIdentifierName as [
-        firstLongIdentifier
-        secondLongIdentifier
-        third
-    ]
-  ) ->
-    body
-| _ -> ()
-```
+At the top of a clause (1.26) and in a single parenthesized argument (1.27), lists and
+records open beside `as`. Should the same rule apply when the pattern is one item of
+a tuple, a named field or an item of a list? These positions still follow 1.19.
 
 ## 3. Edge cases the old code handles
 
