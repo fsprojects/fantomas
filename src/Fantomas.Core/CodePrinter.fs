@@ -3999,58 +3999,26 @@ let genPatLegacy (p: Pattern) : Context -> Context =
     | Pattern.IsInst node -> genSingleTextNode node.Token +> sepSpace +> genType node.Type |> genNode node
     | Pattern.QuoteExpr node -> genQuoteExpr node
 
-let genPatInClause (pat: Pattern) : Context -> Context =
-    let genPatAfterAsInClause (p: Pattern) (ctx: Context) : Context =
-        if not ctx.Config.ExperimentalBetterPatterns then
-            genPat p ctx
-        else
+let genPatInClause (pat: Pattern) (ctx: Context) : Context =
+    if ctx.Config.ExperimentalBetterPatterns then
+        BetterPatterns.genPatInClauseBetter pat ctx
+    else
+        genPatInClauseLegacy pat ctx
 
-        match p with
-        | BetterPatterns.StroustrupListPattern ctx _
-        | BetterPatterns.StroustrupRecordPattern ctx _ ->
-            // | stops as [
-            //     departure
-            //     arrival
-            //   ] ->
-            // | trip as {
-            //     Destination = "London"
-            //   } ->
-            BetterPatterns.genPatInClauseBetter p ctx
-        | _ -> BetterPatterns.indentPatInClause (BetterPatterns.genPatAfterAs p) ctx
+let genPatInClauseLegacy (pat: Pattern) : Context -> Context =
+    match pat with
+    | Pattern.Or node ->
+        let genBar: Context -> Context =
+            match node.Middle with
+            | Choice1Of2 barNode -> genSingleTextNode barNode +> sepSpace
+            | Choice2Of2 _ -> sepBar
 
-    let rec genPatMultiline (p: Pattern) : Context -> Context =
-        match p with
-        | Pattern.Or p ->
-            let genBar: Context -> Context =
-                match p.Middle with
-                | Choice1Of2 barNode -> genSingleTextNode barNode +> sepSpace
-                | Choice2Of2 _ -> sepBar
-
-            // A comment that belongs to the closing bracket ended its line where the left-hand side starts, right of
-            // the bar:
-            // | [
-            //     a
-            //   ]
-            //   // comment
-            // | b
-            let sepNlnBeforeBar: Context -> Context =
-                ifElseCtx (fun (ctx: Context) -> ctx.Config.ExperimentalBetterPatterns) sepNlnWithTriviaAwareness sepNln
-
-            genPatMultiline p.LeftHandSide
-            +> sepNlnBeforeBar
-            +> genBar
-            +> genPatMultiline p.RightHandSide
-
-        | Pattern.As p -> genPatLeftMiddleRight genPatMultiline genPatAfterAsInClause p
-
-        | p ->
-            fun ctx ->
-                if ctx.Config.ExperimentalBetterPatterns then
-                    BetterPatterns.genPatInClauseBetter p ctx
-                else
-                    atCurrentColumn (genPat p) ctx
-
-    genPatMultiline pat
+        genPatInClauseLegacy node.LeftHandSide
+        +> sepNln
+        +> genBar
+        +> genPatInClauseLegacy node.RightHandSide
+    | Pattern.As node -> genPatLeftMiddleRight genPatInClauseLegacy genPatLegacy node
+    | p -> atCurrentColumn (genPatLegacy p)
 
 module BetterPatterns =
     /// How `fsharp_experimental_better_patterns` lays out a clause. What it does not cover yet is left to
@@ -4073,7 +4041,7 @@ module BetterPatterns =
 
         (genBar
          +> leadingExpressionIsMultiline
-             (genPatInClause node.Pattern)
+             (genPatInClauseBetter node.Pattern)
              (fun patternIsMultiline ->
                  if not patternIsMultiline then
                      sepSpace
@@ -4157,7 +4125,7 @@ module BetterPatterns =
              +> sepSpace
              +> genSingleTextNode node.Equals
              +> sepSpace
-             +> expressionFitsOnRestOfLine (genPat node.Pattern) long
+             +> expressionFitsOnRestOfLine (genPatBetter node.Pattern) long
              |> genNode node)
                 ctx
         | _ -> genNamePatPairLegacy node ctx
@@ -4197,7 +4165,7 @@ module BetterPatterns =
                 let short: Context -> Context =
                     genSingleTextNode node.OpenToken
                     +> addSpaceIfSpaceAroundDelimiter
-                    +> col sepSemi node.Patterns genPat
+                    +> col sepSemi node.Patterns genPatBetter
                     +> addSpaceIfSpaceAroundDelimiter
                     +> genSingleTextNode node.CloseToken
 
@@ -4207,7 +4175,7 @@ module BetterPatterns =
                 // ]
                 let long: Context -> Context =
                     genSingleTextNode node.OpenToken
-                    +> indentSepNlnUnindent (col sepNln node.Patterns genPat)
+                    +> indentSepNlnUnindent (col sepNln node.Patterns genPatBetter)
                     +> genPatClosingBracket node.CloseToken
 
                 (expressionFitsOnRestOfLine short long |> genNode node) ctx
@@ -4298,7 +4266,7 @@ module BetterPatterns =
             (genIdentListNode pair.FieldName
              +> sepSpace
              +> genSingleTextNode pair.Equals
-             +> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
+             +> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter p)
              |> genNode pair)
                 ctx
 
@@ -4328,7 +4296,7 @@ module BetterPatterns =
         let short: Context -> Context =
             genSingleTextNode node.OpeningNode
             +> addSpaceIfSpaceAroundDelimiter
-            +> col sepSemi node.Fields genNamePatPair
+            +> col sepSemi node.Fields genNamePatPairBetter
             +> addSpaceIfSpaceAroundDelimiter
             +> genSingleTextNode node.ClosingNode
 
@@ -4357,7 +4325,7 @@ module BetterPatterns =
         =
         let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
             genSingleTextNode listNode.OpenToken
-            +> genItemsOnOwnLines (col sepNln listNode.Patterns genPat)
+            +> genItemsOnOwnLines (col sepNln listNode.Patterns genPatBetter)
             +> genClosingBracket listNode.CloseToken
             |> genNode listNode
 
@@ -4391,11 +4359,11 @@ module BetterPatterns =
                         tupleNode.Items
                         (fun (item: Choice<Pattern, SingleTextNode>) ->
                             match item with
-                            | Choice1Of2 p -> genPat p
+                            | Choice1Of2 p -> genPatBetter p
                             | Choice2Of2 comma -> genSingleTextNode comma +> sepAfterComma
                         )
                     |> genNode tupleNode
-                | p -> genPat p
+                | p -> genPatBetter p
 
             let short: Context -> Context =
                 genArgument addSpaceIfSpaceAfterComma
@@ -4425,13 +4393,13 @@ module BetterPatterns =
         // Curried arguments that do not fit go on lines of their own, one indent level in, as the arguments
         // of an application do.
         | parameters ->
-            let short: Context -> Context = sepSpace +> col sepSpace parameters genPat
+            let short: Context -> Context = sepSpace +> col sepSpace parameters genPatBetter
 
             let long (ctx: Context) : Context =
                 match parameters with
                 | [ StroustrupListPattern ctx listNode ] -> (sepSpace +> genListStroustrup listNode) ctx
                 | [ StroustrupRecordPattern ctx recordNode ] -> (sepSpace +> genRecordStroustrup recordNode) ctx
-                | _ -> genItemsOnOwnLines (col sepNln parameters genPat) ctx
+                | _ -> genItemsOnOwnLines (col sepNln parameters genPatBetter) ctx
 
             (genAccessOpt node.Accessibility
              +> genIdentListNode node.Identifier
@@ -4454,9 +4422,11 @@ module BetterPatterns =
             // | a
             //   :: rest ->
             | Pattern.ListCons node -> genPatListCons genPatAfterBar (sepNln +> sepTwoSpaces) node
-            // | a as
-            //     someLongAlias
             | Pattern.As node ->
+                // An item of a tuple or a `::` chain:
+                // | a as
+                //     someLongAlias,
+                //   otherArgument ->
                 genPatLeftMiddleRight genPatAfterBar (fun p -> indentPatInClause (genPatAfterAs p)) node
             | Pattern.ArrayOrList node when node.Patterns.IsEmpty ->
                 // Trivia inside the brackets puts the closing one on a line of its own, as for a cramped list below.
@@ -4475,7 +4445,7 @@ module BetterPatterns =
                 let short: Context -> Context =
                     genSingleTextNode node.OpenToken
                     +> addSpaceIfSpaceAroundDelimiter
-                    +> col sepSemi node.Patterns genPat
+                    +> col sepSemi node.Patterns genPatBetter
                     +> addSpaceIfSpaceAroundDelimiter
                     +> genSingleTextNode node.CloseToken
 
@@ -4485,7 +4455,7 @@ module BetterPatterns =
                 //   ] ->
                 let long: Context -> Context =
                     genSingleTextNode node.OpenToken
-                    +> genPatItemsOnOwnLinesInClause (col sepNln node.Patterns genPat)
+                    +> genPatItemsOnOwnLinesInClause (col sepNln node.Patterns genPatBetter)
                     +> genPatClosingBracketInClause node.CloseToken
 
                 expressionFitsOnRestOfLine short long |> genNode node
@@ -4516,6 +4486,38 @@ module BetterPatterns =
             | _ -> genPatBetter p
 
         match p with
+        | Pattern.Or node ->
+            let genBar: Context -> Context =
+                match node.Middle with
+                | Choice1Of2 barNode -> genSingleTextNode barNode +> sepSpace
+                | Choice2Of2 _ -> sepBar
+
+            // | [
+            //     a
+            //   ]
+            //   // trivia
+            // | b  // <- return to the bar even when trivia ended the previous line
+            (genPatInClauseBetter node.LeftHandSide
+             +> sepNlnWithTriviaAwareness
+             +> genBar
+             +> genPatInClauseBetter node.RightHandSide)
+                ctx
+        | Pattern.As node ->
+            let genPatAfterAsInClause (p: Pattern) (ctx: Context) : Context =
+                match p with
+                | StroustrupListPattern ctx _
+                | StroustrupRecordPattern ctx _ ->
+                    // | stops as [
+                    //     departure
+                    //     arrival
+                    //   ] ->
+                    // | trip as {
+                    //     Destination = "London"
+                    //   } ->
+                    genPatAfterBar p ctx
+                | _ -> indentPatInClause (genPatAfterAs p) ctx
+
+            genPatLeftMiddleRight genPatInClauseBetter genPatAfterAsInClause node ctx
         | Pattern.Tuple node ->
             // A tuple that does not fit puts one item per line, each where the first one starts, after `| `,
             // and each laid out as a pattern there.
