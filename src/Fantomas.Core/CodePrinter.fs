@@ -2121,14 +2121,17 @@ let genExpr (e: Expr) =
                         // ) ->    no bar, so the closer goes back to where the pattern starts
                         // A line comment after the bar the input had still needs its line ended.
                         (onlyIf (hasWriteBeforeNewlineContent ctx) sepNln
-                         +> genPatBetter clauseNode.Pattern)
+                         +> BetterPatterns.genPatBetter clauseNode.Pattern)
                             ctx
                     else
                         // with SynExpr.App(
                         //         a = a
                         //     ) ->    a closer may start one column left of the pattern, no further,
                         //             so the closer goes strictly past two columns left of the pattern
-                        indentPast (ctx.Column - 2) (indent +> genPatBetter clauseNode.Pattern +> unindent) ctx
+                        indentPast
+                            (ctx.Column - 2)
+                            (indent +> BetterPatterns.genPatBetter clauseNode.Pattern +> unindent)
+                            ctx
                 )
             +> optSingle
                 (fun (whenNode, e) ->
@@ -3024,49 +3027,9 @@ let genClauses (clauses: MatchClauseNode list) =
 
 let genClause (isLastItem: bool) (node: MatchClauseNode) (ctx: Context) : Context =
     if ctx.Config.ExperimentalBetterPatterns then
-        genClauseBetter isLastItem node ctx
+        BetterPatterns.genClauseBetter isLastItem node ctx
     else
         genClauseLegacy isLastItem node ctx
-
-/// How `fsharp_experimental_better_patterns` lays out a clause. What it does not cover yet is left to
-/// `genClauseLegacy`.
-let genClauseBetter (isLastItem: bool) (node: MatchClauseNode) (ctx: Context) : Context =
-    let isCovered: bool =
-        node.WhenExpr.IsNone
-        && not node.Arrow.HasContentBefore
-        && not (isStroustrupStyleExpr ctx.Config node.BodyExpr)
-        && not (ctx.Config.ExperimentalKeepIndentInBranch && isLastItem)
-
-    if not isCovered then
-        genClauseLegacy isLastItem node ctx
-    else
-
-    let genBar: Context -> Context =
-        match node.Bar with
-        | None -> sepBar
-        | Some barNode -> genSingleTextNodeWithSpaceSuffix sepSpace barNode
-
-    (genBar
-     +> leadingExpressionIsMultiline
-         (genPatInClause node.Pattern)
-         (fun patternIsMultiline ->
-             if not patternIsMultiline then
-                 sepSpace
-                 +> genSingleTextNodeWithSpaceSuffix sepSpace node.Arrow
-                 +> autoIndentAndNlnIfExpressionExceedsPageWidth (genExpr node.BodyExpr)
-             // After a multiline pattern the body goes on a line of its own, however short it is, as it
-             // does after the multiline signature of a binding. The arrow follows the `=` of that binding:
-             // with `fsharp_align_function_signature_to_indentation` it gets a line of its own, on the
-             // column of the body.
-             elif ctx.Config.AlignFunctionSignatureToIndentation then
-                 indentSepNlnUnindent (genSingleTextNode node.Arrow +> sepNln +> genExpr node.BodyExpr)
-             else
-                 sepSpace
-                 +> genSingleTextNodeWithSpaceSuffix sepSpace node.Arrow
-                 +> indentSepNlnUnindent (genExpr node.BodyExpr)
-         )
-     |> genNode node)
-        ctx
 
 let genClauseLegacy (isLastItem: bool) (node: MatchClauseNode) : Context -> Context =
     let genBar =
@@ -3790,52 +3753,6 @@ let genPatLeftMiddleRight
     +> genRight node.RightHandSide
     |> genNode node
 
-/// a as
-///     someLongAlias
-let genPatAfterAs (p: Pattern) : Context -> Context =
-    autoIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter p)
-
-/// Indents `f` one level more after the bar of a clause when `indent_size` is 2, where `f` indents itself once already.
-/// Both levels go before any trivia on the opening bracket, or the first item starts on the column of the closer:
-/// | Some(
-///     // trivia
-///     a // <- two levels in from the bar
-///   ) ->
-let indentPatInClause (f: Context -> Context) (ctx: Context) : Context =
-    if ctx.Config.IndentSize <> 2 then
-        f ctx
-    else
-        (indentWithTriviaAwareness +> f +> unindentWithTriviaAwareness) ctx
-
-/// Measure the first item from the column where it lands, even when trivia wrote the newline.
-let genPatItemsOnOwnLines (items: Context -> Context) : Context -> Context =
-    indentSepNlnUnindent (atIndentAfterNewline +> items)
-
-/// The items of a pattern after the bar of a clause go one indent level in from the bar, or two
-/// with an indent of 2.
-/// | Some(
-///     a
-let genPatItemsOnOwnLinesInClause (items: Context -> Context) : Context -> Context =
-    indentPatInClause (genPatItemsOnOwnLines items)
-
-/// The closing bracket, brace or parenthesis of a pattern whose items are on lines of their own.
-/// Some(
-///     a
-/// )
-let genPatClosingBracket (closingBracket: SingleTextNode) : Context -> Context =
-    sepNlnUnlessLastEventIsNewline +> genSingleTextNode closingBracket
-
-/// `genPatClosingBracket` for a pattern after the bar of a clause. The bracket goes where the pattern starts, because
-/// on the column of the bar it would end the clause. The lines that trivia of the bracket begins start there too, or
-/// the bracket, or an `as` behind that trivia, would still end up on the column of the bar.
-/// | {
-///     A = a
-///   // trivia
-///   } ->
-let genPatClosingBracketInClause (closingBracket: SingleTextNode) (ctx: Context) : Context =
-    let barColumn: int = max ctx.WriterModel.Indent ctx.WriterModel.AtColumn
-    onNewLineAtColumn (barColumn + 2) (genSingleTextNode closingBracket) ctx
-
 let genTyparDecl (isFirstTypeParam: bool) (td: TyparDeclNode) =
     genOnelinerAttributes td.Attributes
     +> onlyIf (isFirstTypeParam && String.startsWithOrdinal "^" td.TypeParameter.Text) sepSpace
@@ -3892,7 +3809,7 @@ let genTuplePat (node: PatTupleNode) =
 
 let genNamePatPair (node: NamePatPairNode) (ctx: Context) : Context =
     if ctx.Config.ExperimentalBetterPatterns then
-        genNamePatPairBetter node ctx
+        BetterPatterns.genNamePatPairBetter node ctx
     else
         genNamePatPairLegacy node ctx
 
@@ -3904,312 +3821,11 @@ let genNamePatPairLegacy (node: NamePatPairNode) : Context -> Context =
     +> genPat node.Pattern
     |> genNode node
 
-/// How `fsharp_experimental_better_patterns` lays out a field and its pattern. With Stroustrup brackets
-/// the fields of a record go one indent level in from the field that holds it:
-/// field = {
-///     A = a
-/// }
-let genNamePatPairBetter (node: NamePatPairNode) (ctx: Context) : Context =
-    match node.Pattern with
-    | StroustrupRecordPattern ctx recordNode ->
-        let long: Context -> Context =
-            genSingleTextNode recordNode.OpeningNode
-            +> indentSepNlnUnindent (col sepNln recordNode.Fields genNamePatPairBetter)
-            +> genPatClosingBracket recordNode.ClosingNode
-            |> genNode recordNode
-
-        (genIdentListNode node.FieldName
-         +> sepSpace
-         +> genSingleTextNode node.Equals
-         +> sepSpace
-         +> expressionFitsOnRestOfLine (genPat node.Pattern) long
-         |> genNode node)
-            ctx
-    | _ -> genNamePatPairLegacy node ctx
-
 let genPat (p: Pattern) (ctx: Context) : Context =
     if ctx.Config.ExperimentalBetterPatterns then
-        genPatBetter p ctx
+        BetterPatterns.genPatBetter p ctx
     else
         genPatLegacy p ctx
-
-/// How `fsharp_experimental_better_patterns` lays out a pattern. What it does not cover yet is left
-/// to `genPatLegacy`.
-let genPatBetter (p: Pattern) : Context -> Context =
-    match p with
-    | Pattern.NamePatPairs node -> genPatNamePatPairsBetter indentSepNlnUnindent genPatClosingBracket node
-    | Pattern.LongIdent node -> genPatLongIdentBetter indentSepNlnUnindent genPatClosingBracket node
-    // Some(
-    //     a
-    //     :: rest
-    // )
-    | Pattern.ListCons node -> genPatListCons genPatBetter sepNln node
-    | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAs node
-    // A pattern in parentheses on its own:
-    // (Some(
-    //     a
-    // ))
-    | Pattern.Paren node ->
-        genSingleTextNode node.OpeningParen
-        +> genPatBetter node.Pattern
-        +> genSingleTextNode node.ClosingParen
-        |> genNode node
-    | Pattern.ArrayOrList node when not node.Patterns.IsEmpty ->
-        fun (ctx: Context) ->
-            match ctx.Config.MultilineBracketStyle with
-            // [ a
-            //   b ]
-            | Cramped -> genPatLegacy p ctx
-            // `Some [` under Stroustrup is written by `genPatLongIdentBetter`. `field = [` comes here, and
-            // `genNamePatPairLegacy` keeps it on the line of the field.
-            | Aligned
-            | Stroustrup ->
-
-            let short: Context -> Context =
-                genSingleTextNode node.OpenToken
-                +> addSpaceIfSpaceAroundDelimiter
-                +> col sepSemi node.Patterns genPat
-                +> addSpaceIfSpaceAroundDelimiter
-                +> genSingleTextNode node.CloseToken
-
-            // [
-            //     a
-            //     b
-            // ]
-            let long: Context -> Context =
-                genSingleTextNode node.OpenToken
-                +> indentSepNlnUnindent (col sepNln node.Patterns genPat)
-                +> genPatClosingBracket node.CloseToken
-
-            (expressionFitsOnRestOfLine short long |> genNode node) ctx
-    | _ -> genPatLegacy p
-
-/// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment,
-/// directive or blank line above the bracket takes it off the line it would open on, so then it is laid
-/// out as with aligned brackets. So does a line comment still waiting on that line, `Some( // comment`. It
-/// is found in `ctx`, so match in the context right before the bracket, or check the token before the bracket
-/// yourself, as `genPatNamePatPairsBetter` does for `=`.
-[<return: Struct>]
-let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode voption =
-    match p with
-    | Pattern.ArrayOrList listNode when
-        ctx.Config.IsStroustrupStyle
-        && not listNode.Patterns.IsEmpty
-        && not listNode.HasContentBefore
-        && not (hasWriteBeforeNewlineContent ctx)
-        ->
-        ValueSome listNode
-    | _ -> ValueNone
-
-/// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment, directive or blank
-/// line above the brace, or a line comment before it, takes it off the line it would open on, as it does for
-/// `StroustrupListPattern`.
-[<return: Struct>]
-let (|StroustrupRecordPattern|_|) (ctx: Context) (p: Pattern) : PatRecordNode voption =
-    match p with
-    | Pattern.Record recordNode when
-        ctx.Config.IsStroustrupStyle
-        && not recordNode.HasContentBefore
-        && not (hasWriteBeforeNewlineContent ctx)
-        ->
-        ValueSome recordNode
-    | _ -> ValueNone
-
-/// The pattern inside parentheses, when no trivia sits between it and the `)`. Only then can the closer of a
-/// Stroustrup list or record share a line with the `)`, as `])` or `})`. This one does not match:
-/// Some(
-///     [
-///         a
-///     ]
-///     // trivia
-/// )
-[<return: Struct>]
-let (|ParenPatternWithoutTrailingTrivia|_|) (node: PatParenNode) : Pattern voption =
-    // Trivia under a `]` or `}` can belong to that token instead of to the whole pattern.
-    let closeTokenHasTrivia: bool =
-        match node.Pattern with
-        | Pattern.ArrayOrList listNode -> listNode.CloseToken.HasContentAfter
-        | Pattern.Record recordNode -> recordNode.ClosingNode.HasContentAfter
-        | _ -> false
-
-    if
-        closeTokenHasTrivia
-        || (Pattern.Node node.Pattern).HasContentAfter
-        || node.ClosingParen.HasContentBefore
-    then
-        ValueNone
-    else
-        ValueSome node.Pattern
-
-/// A pattern that does not fit behind the `=` of its field goes on the next line, one indent level in,
-/// as the value of a named argument does. With Stroustrup brackets a list or record opens behind the `=`.
-/// The fields of a record pattern cannot break after their `=`, so they keep `genNamePatPairBetter`.
-/// Where the lines go differs after the bar of a clause, so the caller passes `genItemsOnOwnLines` and
-/// `genClosingBracket`.
-let genPatNamePatPairsBetter
-    (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
-    (genClosingBracket: SingleTextNode -> Context -> Context)
-    (node: PatNamePatPairsNode)
-    : Context -> Context
-    =
-    let genPair (pair: NamePatPairNode) (ctx: Context) : Context =
-        match pair.Pattern with
-        // field = [      field = {
-        //     a              A = a
-        // ]              }
-        // A comment behind the `=`, line or block, leaves the bracket to the branch below:
-        // field = // comment
-        //     {
-        //         A = a
-        //     }
-        | StroustrupListPattern ctx _
-        | StroustrupRecordPattern ctx _ when not pair.Equals.HasContentAfter -> genNamePatPairBetter pair ctx
-        | p ->
-
-        (genIdentListNode pair.FieldName
-         +> sepSpace
-         +> genSingleTextNode pair.Equals
-         +> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
-         |> genNode pair)
-            ctx
-
-    let short: Context -> Context =
-        col sepSemi node.Pairs genPair +> genSingleTextNode node.ClosingParen
-
-    let long: Context -> Context =
-        genItemsOnOwnLines (col sepNln node.Pairs genPair)
-        +> genClosingBracket node.ClosingParen
-
-    genIdentListNode node.Identifier
-    +> optSingle genTyparDecls node.TyparDecls
-    +> addSpaceBeforeParenInPattern node.Identifier
-    +> genSingleTextNode node.OpeningParen
-    +> expressionFitsOnRestOfLine short long
-    |> genNode node
-
-/// An aligned or Stroustrup record. At the top of a clause the bar determines where the fields
-/// and closing brace go. In an argument the closing brace lines up with the start of the argument.
-let genPatRecordBetter
-    (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
-    (genClosingBracket: SingleTextNode -> Context -> Context)
-    (node: PatRecordNode)
-    (ctx: Context)
-    : Context
-    =
-    let short: Context -> Context =
-        genSingleTextNode node.OpeningNode
-        +> addSpaceIfSpaceAroundDelimiter
-        +> col sepSemi node.Fields genNamePatPair
-        +> addSpaceIfSpaceAroundDelimiter
-        +> genSingleTextNode node.ClosingNode
-
-    let long: Context -> Context =
-        genSingleTextNode node.OpeningNode
-        +> genItemsOnOwnLines (col sepNln node.Fields genNamePatPairBetter)
-        +> genClosingBracket node.ClosingNode
-
-    // `genNode` stays outside: a comment under a short record does not make it a long one.
-    (isSmallExpression (getRecordSize ctx node.Fields) short long |> genNode node) ctx
-
-/// A single argument in parentheses, `Some(…)`, breaks after the opening parenthesis, as the argument
-/// of an application does. A Stroustrup list or record, in parentheses or not, opens on the line of the name instead:
-/// Some [      Some([      Some {        Some({
-///     a           a           A = a         A = a
-/// ]           ])          }             })
-/// A tuple in parentheses puts one item per line, as the arguments of a method call do. Curried arguments go on
-/// lines of their own. Where the lines go differs after the bar of a clause, so the caller passes
-/// `genItemsOnOwnLines` and `genClosingBracket`.
-let genPatLongIdentBetter
-    (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
-    (genClosingBracket: SingleTextNode -> Context -> Context)
-    (node: PatLongIdentNode)
-    (ctx: Context)
-    : Context
-    =
-    let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
-        genSingleTextNode listNode.OpenToken
-        +> genItemsOnOwnLines (col sepNln listNode.Patterns genPat)
-        +> genClosingBracket listNode.CloseToken
-        |> genNode listNode
-
-    let genRecordStroustrup (recordNode: PatRecordNode) : Context -> Context =
-        genSingleTextNode recordNode.OpeningNode
-        +> genItemsOnOwnLines (col sepNln recordNode.Fields genNamePatPairBetter)
-        +> genClosingBracket recordNode.ClosingNode
-        |> genNode recordNode
-
-    match node.Parameters with
-    | []
-    | [ Pattern.Unit _ ] -> genPatLegacy (Pattern.LongIdent node) ctx
-    | [ Pattern.Paren parenNode ] ->
-        let genPatAfterAsInArgument (p: Pattern) (ctx: Context) : Context =
-            match p with
-            | StroustrupRecordPattern ctx recordNode ->
-                // Some(
-                //     trip as {
-                //         Origin = origin
-                //     }
-                // )
-                genPatRecordBetter genPatItemsOnOwnLines genPatClosingBracket recordNode ctx
-            | _ -> genPatAfterAs p ctx
-
-        let genArgument (sepAfterComma: Context -> Context) : Context -> Context =
-            match parenNode.Pattern with
-            | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAsInArgument node
-            | Pattern.Tuple tupleNode ->
-                col
-                    sepNone
-                    tupleNode.Items
-                    (fun (item: Choice<Pattern, SingleTextNode>) ->
-                        match item with
-                        | Choice1Of2 p -> genPat p
-                        | Choice2Of2 comma -> genSingleTextNode comma +> sepAfterComma
-                    )
-                |> genNode tupleNode
-            | p -> genPat p
-
-        let short: Context -> Context =
-            genArgument addSpaceIfSpaceAfterComma
-            +> genSingleTextNode parenNode.ClosingParen
-
-        let long (ctx: Context) : Context =
-            match parenNode with
-            | ParenPatternWithoutTrailingTrivia(StroustrupListPattern ctx listNode) ->
-                (genListStroustrup listNode +> genSingleTextNode parenNode.ClosingParen) ctx
-            | ParenPatternWithoutTrailingTrivia(StroustrupRecordPattern ctx recordNode) ->
-                (genRecordStroustrup recordNode +> genSingleTextNode parenNode.ClosingParen) ctx
-            | _ ->
-
-            (genItemsOnOwnLines (genArgument sepNln)
-             +> genClosingBracket parenNode.ClosingParen)
-                ctx
-
-        (genAccessOpt node.Accessibility
-         +> genIdentListNode node.Identifier
-         +> optSingle genTyparDecls node.TyparDecls
-         +> addSpaceBeforeParenInPattern node.Identifier
-         +> (genSingleTextNode parenNode.OpeningParen
-             +> expressionFitsOnRestOfLine short long
-             |> genNode parenNode)
-         |> genNode node)
-            ctx
-    // Curried arguments that do not fit go on lines of their own, one indent level in, as the arguments
-    // of an application do.
-    | parameters ->
-        let short: Context -> Context = sepSpace +> col sepSpace parameters genPat
-
-        let long (ctx: Context) : Context =
-            match parameters with
-            | [ StroustrupListPattern ctx listNode ] -> (sepSpace +> genListStroustrup listNode) ctx
-            | [ StroustrupRecordPattern ctx recordNode ] -> (sepSpace +> genRecordStroustrup recordNode) ctx
-            | _ -> genItemsOnOwnLines (col sepNln parameters genPat) ctx
-
-        (genAccessOpt node.Accessibility
-         +> genIdentListNode node.Identifier
-         +> optSingle genTyparDecls node.TyparDecls
-         +> expressionFitsOnRestOfLine short long
-         |> genNode node)
-            ctx
 
 /// A `::` chain. `genItem` writes each item. When the chain does not fit on the rest of the line,
 /// `sepBeforeOperator` goes before every `::`: `sepNln` puts each `::` at the start of a line, as the `::`
@@ -4332,7 +3948,7 @@ let genPatLegacy (p: Pattern) : Context -> Context =
                         (fun (p: Pattern) ->
                             ifElseCtx
                                 (fun (ctx: Context) -> ctx.Config.ExperimentalBetterPatterns)
-                                (genPatBetter p)
+                                (BetterPatterns.genPatBetter p)
                                 (genPatInClause p)
                         )
                         ctx
@@ -4390,8 +4006,8 @@ let genPatInClause (pat: Pattern) : Context -> Context =
         else
 
         match p with
-        | StroustrupListPattern ctx _
-        | StroustrupRecordPattern ctx _ ->
+        | BetterPatterns.StroustrupListPattern ctx _
+        | BetterPatterns.StroustrupRecordPattern ctx _ ->
             // | stops as [
             //     departure
             //     arrival
@@ -4399,8 +4015,8 @@ let genPatInClause (pat: Pattern) : Context -> Context =
             // | trip as {
             //     Destination = "London"
             //   } ->
-            genPatInClauseBetter p ctx
-        | _ -> indentPatInClause (genPatAfterAs p) ctx
+            BetterPatterns.genPatInClauseBetter p ctx
+        | _ -> BetterPatterns.indentPatInClause (BetterPatterns.genPatAfterAs p) ctx
 
     let rec genPatMultiline (p: Pattern) : Context -> Context =
         match p with
@@ -4430,104 +4046,493 @@ let genPatInClause (pat: Pattern) : Context -> Context =
         | p ->
             fun ctx ->
                 if ctx.Config.ExperimentalBetterPatterns then
-                    genPatInClauseBetter p ctx
+                    BetterPatterns.genPatInClauseBetter p ctx
                 else
                     atCurrentColumn (genPat p) ctx
 
     genPatMultiline pat
 
-/// How `fsharp_experimental_better_patterns` lays out a pattern after the bar of a clause, or after the bar
-/// of one of its alternatives.
-let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
-    // A pattern starts two columns right of the bar, after `| `, and its closing bracket goes back there
-    // (see `genPatClosingBracketInClause`).
-    let rec genPatAfterBar (p: Pattern) : Context -> Context =
-        match p with
-        | Pattern.NamePatPairs node ->
-            genPatNamePatPairsBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
-        | Pattern.LongIdent node ->
-            genPatLongIdentBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
-        // | a
-        //   :: rest ->
-        | Pattern.ListCons node -> genPatListCons genPatAfterBar (sepNln +> sepTwoSpaces) node
-        // | a as
-        //     someLongAlias
-        | Pattern.As node -> genPatLeftMiddleRight genPatAfterBar (fun p -> indentPatInClause (genPatAfterAs p)) node
-        | Pattern.ArrayOrList node when node.Patterns.IsEmpty ->
-            // Trivia inside the brackets puts the closing one on a line of its own, as for a cramped list below.
-            atCurrentColumn (genSingleTextNode node.OpenToken +> genSingleTextNode node.CloseToken)
-            |> genNode node
-        // | [ a
-        //     b ] ->
-        // Trivia before the closing bracket still puts it on a line of its own, and then the column set here keeps
-        // it off the column of the bar:
-        // | [ a
-        //     b
-        //   // trivia
-        //   ] ->
-        | Pattern.ArrayOrList _ when ctx.Config.MultilineBracketStyle = Cramped -> atCurrentColumn (genPatLegacy p)
-        | Pattern.ArrayOrList node ->
-            let short: Context -> Context =
-                genSingleTextNode node.OpenToken
-                +> addSpaceIfSpaceAroundDelimiter
-                +> col sepSemi node.Patterns genPat
-                +> addSpaceIfSpaceAroundDelimiter
-                +> genSingleTextNode node.CloseToken
+module BetterPatterns =
+    /// How `fsharp_experimental_better_patterns` lays out a clause. What it does not cover yet is left to
+    /// `genClauseLegacy`.
+    let genClauseBetter (isLastItem: bool) (node: MatchClauseNode) (ctx: Context) : Context =
+        let isCovered: bool =
+            node.WhenExpr.IsNone
+            && not node.Arrow.HasContentBefore
+            && not (isStroustrupStyleExpr ctx.Config node.BodyExpr)
+            && not (ctx.Config.ExperimentalKeepIndentInBranch && isLastItem)
 
-            // | [
-            //     a
-            //     b
-            //   ] ->
-            let long: Context -> Context =
-                genSingleTextNode node.OpenToken
-                +> genPatItemsOnOwnLinesInClause (col sepNln node.Patterns genPat)
-                +> genPatClosingBracketInClause node.CloseToken
+        if not isCovered then
+            genClauseLegacy isLastItem node ctx
+        else
 
-            expressionFitsOnRestOfLine short long |> genNode node
-        // As a cramped list above:
-        // | { A = a
-        //     B = b } ->
-        | Pattern.Record _ when ctx.Config.MultilineBracketStyle = Cramped -> atCurrentColumn (genPatLegacy p)
-        // | {
-        //     A = a
-        //     B = b
-        //   } ->
-        | Pattern.Record node -> genPatRecordBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
-        // | (
-        //     a
-        //   ) ->
-        | Pattern.Paren node ->
-            let short: Context -> Context =
-                genSingleTextNode node.OpeningParen
-                +> genPatBetter node.Pattern
-                +> genSingleTextNode node.ClosingParen
+        let genBar: Context -> Context =
+            match node.Bar with
+            | None -> sepBar
+            | Some barNode -> genSingleTextNodeWithSpaceSuffix sepSpace barNode
 
-            let long: Context -> Context =
-                genSingleTextNode node.OpeningParen
-                +> genPatItemsOnOwnLinesInClause (genPatBetter node.Pattern)
-                +> genPatClosingBracketInClause node.ClosingParen
-
-            expressionFitsOnRestOfLine short long |> genNode node
-        | _ -> genPatBetter p
-
-    match p with
-    | Pattern.Tuple node ->
-        // A tuple that does not fit puts one item per line, each where the first one starts, after `| `,
-        // and each laid out as a pattern there.
-        let genItems (sepAfterComma: Context -> Context) : Context -> Context =
-            col
-                sepNone
-                node.Items
-                (fun (item: Choice<Pattern, SingleTextNode>) ->
-                    match item with
-                    | Choice1Of2 p -> genPatAfterBar p
-                    | Choice2Of2 comma -> genSingleTextNode comma +> sepAfterComma
-                )
-
-        (expressionFitsOnRestOfLine (genItems addSpaceIfSpaceAfterComma) (genItems (sepNln +> sepTwoSpaces))
+        (genBar
+         +> leadingExpressionIsMultiline
+             (genPatInClause node.Pattern)
+             (fun patternIsMultiline ->
+                 if not patternIsMultiline then
+                     sepSpace
+                     +> genSingleTextNodeWithSpaceSuffix sepSpace node.Arrow
+                     +> autoIndentAndNlnIfExpressionExceedsPageWidth (genExpr node.BodyExpr)
+                 // After a multiline pattern the body goes on a line of its own, however short it is, as it
+                 // does after the multiline signature of a binding. The arrow follows the `=` of that binding:
+                 // with `fsharp_align_function_signature_to_indentation` it gets a line of its own, on the
+                 // column of the body.
+                 elif ctx.Config.AlignFunctionSignatureToIndentation then
+                     indentSepNlnUnindent (genSingleTextNode node.Arrow +> sepNln +> genExpr node.BodyExpr)
+                 else
+                     sepSpace
+                     +> genSingleTextNodeWithSpaceSuffix sepSpace node.Arrow
+                     +> indentSepNlnUnindent (genExpr node.BodyExpr)
+             )
          |> genNode node)
             ctx
-    | _ -> genPatAfterBar p ctx
+
+    /// a as
+    ///     someLongAlias
+    let genPatAfterAs (p: Pattern) : Context -> Context =
+        autoIndentAndNlnIfExpressionExceedsPageWidth (genPatBetter p)
+
+    /// Indents `f` one level more after the bar of a clause when `indent_size` is 2, where `f` indents itself once already.
+    /// Both levels go before any trivia on the opening bracket, or the first item starts on the column of the closer:
+    /// | Some(
+    ///     // trivia
+    ///     a // <- two levels in from the bar
+    ///   ) ->
+    let indentPatInClause (f: Context -> Context) (ctx: Context) : Context =
+        if ctx.Config.IndentSize <> 2 then
+            f ctx
+        else
+            (indentWithTriviaAwareness +> f +> unindentWithTriviaAwareness) ctx
+
+    /// Measure the first item from the column where it lands, even when trivia wrote the newline.
+    let genPatItemsOnOwnLines (items: Context -> Context) : Context -> Context =
+        indentSepNlnUnindent (atIndentAfterNewline +> items)
+
+    /// The items of a pattern after the bar of a clause go one indent level in from the bar, or two
+    /// with an indent of 2.
+    /// | Some(
+    ///     a
+    let genPatItemsOnOwnLinesInClause (items: Context -> Context) : Context -> Context =
+        indentPatInClause (genPatItemsOnOwnLines items)
+
+    /// The closing bracket, brace or parenthesis of a pattern whose items are on lines of their own.
+    /// Some(
+    ///     a
+    /// )
+    let genPatClosingBracket (closingBracket: SingleTextNode) : Context -> Context =
+        sepNlnUnlessLastEventIsNewline +> genSingleTextNode closingBracket
+
+    /// `genPatClosingBracket` for a pattern after the bar of a clause. The bracket goes where the pattern starts, because
+    /// on the column of the bar it would end the clause. The lines that trivia of the bracket begins start there too, or
+    /// the bracket, or an `as` behind that trivia, would still end up on the column of the bar.
+    /// | {
+    ///     A = a
+    ///   // trivia
+    ///   } ->
+    let genPatClosingBracketInClause (closingBracket: SingleTextNode) (ctx: Context) : Context =
+        let barColumn: int = max ctx.WriterModel.Indent ctx.WriterModel.AtColumn
+        onNewLineAtColumn (barColumn + 2) (genSingleTextNode closingBracket) ctx
+
+    /// How `fsharp_experimental_better_patterns` lays out a field and its pattern. With Stroustrup brackets
+    /// the fields of a record go one indent level in from the field that holds it:
+    /// field = {
+    ///     A = a
+    /// }
+    let genNamePatPairBetter (node: NamePatPairNode) (ctx: Context) : Context =
+        match node.Pattern with
+        | StroustrupRecordPattern ctx recordNode ->
+            let long: Context -> Context =
+                genSingleTextNode recordNode.OpeningNode
+                +> indentSepNlnUnindent (col sepNln recordNode.Fields genNamePatPairBetter)
+                +> genPatClosingBracket recordNode.ClosingNode
+                |> genNode recordNode
+
+            (genIdentListNode node.FieldName
+             +> sepSpace
+             +> genSingleTextNode node.Equals
+             +> sepSpace
+             +> expressionFitsOnRestOfLine (genPat node.Pattern) long
+             |> genNode node)
+                ctx
+        | _ -> genNamePatPairLegacy node ctx
+
+    /// How `fsharp_experimental_better_patterns` lays out a pattern. What it does not cover yet is left
+    /// to `genPatLegacy`.
+    let genPatBetter (p: Pattern) : Context -> Context =
+        match p with
+        | Pattern.NamePatPairs node -> genPatNamePatPairsBetter indentSepNlnUnindent genPatClosingBracket node
+        | Pattern.LongIdent node -> genPatLongIdentBetter indentSepNlnUnindent genPatClosingBracket node
+        // Some(
+        //     a
+        //     :: rest
+        // )
+        | Pattern.ListCons node -> genPatListCons genPatBetter sepNln node
+        | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAs node
+        // A pattern in parentheses on its own:
+        // (Some(
+        //     a
+        // ))
+        | Pattern.Paren node ->
+            genSingleTextNode node.OpeningParen
+            +> genPatBetter node.Pattern
+            +> genSingleTextNode node.ClosingParen
+            |> genNode node
+        | Pattern.ArrayOrList node when not node.Patterns.IsEmpty ->
+            fun (ctx: Context) ->
+                match ctx.Config.MultilineBracketStyle with
+                // [ a
+                //   b ]
+                | Cramped -> genPatLegacy p ctx
+                // `Some [` under Stroustrup is written by `genPatLongIdentBetter`. `field = [` comes here, and
+                // `genNamePatPairLegacy` keeps it on the line of the field.
+                | Aligned
+                | Stroustrup ->
+
+                let short: Context -> Context =
+                    genSingleTextNode node.OpenToken
+                    +> addSpaceIfSpaceAroundDelimiter
+                    +> col sepSemi node.Patterns genPat
+                    +> addSpaceIfSpaceAroundDelimiter
+                    +> genSingleTextNode node.CloseToken
+
+                // [
+                //     a
+                //     b
+                // ]
+                let long: Context -> Context =
+                    genSingleTextNode node.OpenToken
+                    +> indentSepNlnUnindent (col sepNln node.Patterns genPat)
+                    +> genPatClosingBracket node.CloseToken
+
+                (expressionFitsOnRestOfLine short long |> genNode node) ctx
+        | _ -> genPatLegacy p
+
+    /// A list or array pattern with items, when `fsharp_multiline_bracket_style` is Stroustrup. A comment,
+    /// directive or blank line above the bracket takes it off the line it would open on, so then it is laid
+    /// out as with aligned brackets. So does a line comment still waiting on that line, `Some( // comment`. It
+    /// is found in `ctx`, so match in the context right before the bracket, or check the token before the bracket
+    /// yourself, as `genPatNamePatPairsBetter` does for `=`.
+    [<return: Struct>]
+    let (|StroustrupListPattern|_|) (ctx: Context) (p: Pattern) : PatArrayOrListNode voption =
+        match p with
+        | Pattern.ArrayOrList listNode when
+            ctx.Config.IsStroustrupStyle
+            && not listNode.Patterns.IsEmpty
+            && not listNode.HasContentBefore
+            && not (hasWriteBeforeNewlineContent ctx)
+            ->
+            ValueSome listNode
+        | _ -> ValueNone
+
+    /// A record pattern, when `fsharp_multiline_bracket_style` is Stroustrup. A comment, directive or blank
+    /// line above the brace, or a line comment before it, takes it off the line it would open on, as it does for
+    /// `StroustrupListPattern`.
+    [<return: Struct>]
+    let (|StroustrupRecordPattern|_|) (ctx: Context) (p: Pattern) : PatRecordNode voption =
+        match p with
+        | Pattern.Record recordNode when
+            ctx.Config.IsStroustrupStyle
+            && not recordNode.HasContentBefore
+            && not (hasWriteBeforeNewlineContent ctx)
+            ->
+            ValueSome recordNode
+        | _ -> ValueNone
+
+    /// The pattern inside parentheses, when no trivia sits between it and the `)`. Only then can the closer of a
+    /// Stroustrup list or record share a line with the `)`, as `])` or `})`. This one does not match:
+    /// Some(
+    ///     [
+    ///         a
+    ///     ]
+    ///     // trivia
+    /// )
+    [<return: Struct>]
+    let (|ParenPatternWithoutTrailingTrivia|_|) (node: PatParenNode) : Pattern voption =
+        // Trivia under a `]` or `}` can belong to that token instead of to the whole pattern.
+        let closeTokenHasTrivia: bool =
+            match node.Pattern with
+            | Pattern.ArrayOrList listNode -> listNode.CloseToken.HasContentAfter
+            | Pattern.Record recordNode -> recordNode.ClosingNode.HasContentAfter
+            | _ -> false
+
+        if
+            closeTokenHasTrivia
+            || (Pattern.Node node.Pattern).HasContentAfter
+            || node.ClosingParen.HasContentBefore
+        then
+            ValueNone
+        else
+            ValueSome node.Pattern
+
+    /// A pattern that does not fit behind the `=` of its field goes on the next line, one indent level in,
+    /// as the value of a named argument does. With Stroustrup brackets a list or record opens behind the `=`.
+    /// The fields of a record pattern cannot break after their `=`, so they keep `genNamePatPairBetter`.
+    /// Where the lines go differs after the bar of a clause, so the caller passes `genItemsOnOwnLines` and
+    /// `genClosingBracket`.
+    let genPatNamePatPairsBetter
+        (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
+        (genClosingBracket: SingleTextNode -> Context -> Context)
+        (node: PatNamePatPairsNode)
+        : Context -> Context
+        =
+        let genPair (pair: NamePatPairNode) (ctx: Context) : Context =
+            match pair.Pattern with
+            // field = [      field = {
+            //     a              A = a
+            // ]              }
+            // A comment behind the `=`, line or block, leaves the bracket to the branch below:
+            // field = // comment
+            //     {
+            //         A = a
+            //     }
+            | StroustrupListPattern ctx _
+            | StroustrupRecordPattern ctx _ when not pair.Equals.HasContentAfter -> genNamePatPairBetter pair ctx
+            | p ->
+
+            (genIdentListNode pair.FieldName
+             +> sepSpace
+             +> genSingleTextNode pair.Equals
+             +> sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth (genPat p)
+             |> genNode pair)
+                ctx
+
+        let short: Context -> Context =
+            col sepSemi node.Pairs genPair +> genSingleTextNode node.ClosingParen
+
+        let long: Context -> Context =
+            genItemsOnOwnLines (col sepNln node.Pairs genPair)
+            +> genClosingBracket node.ClosingParen
+
+        genIdentListNode node.Identifier
+        +> optSingle genTyparDecls node.TyparDecls
+        +> addSpaceBeforeParenInPattern node.Identifier
+        +> genSingleTextNode node.OpeningParen
+        +> expressionFitsOnRestOfLine short long
+        |> genNode node
+
+    /// An aligned or Stroustrup record. At the top of a clause the bar determines where the fields
+    /// and closing brace go. In an argument the closing brace lines up with the start of the argument.
+    let genPatRecordBetter
+        (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
+        (genClosingBracket: SingleTextNode -> Context -> Context)
+        (node: PatRecordNode)
+        (ctx: Context)
+        : Context
+        =
+        let short: Context -> Context =
+            genSingleTextNode node.OpeningNode
+            +> addSpaceIfSpaceAroundDelimiter
+            +> col sepSemi node.Fields genNamePatPair
+            +> addSpaceIfSpaceAroundDelimiter
+            +> genSingleTextNode node.ClosingNode
+
+        let long: Context -> Context =
+            genSingleTextNode node.OpeningNode
+            +> genItemsOnOwnLines (col sepNln node.Fields genNamePatPairBetter)
+            +> genClosingBracket node.ClosingNode
+
+        // `genNode` stays outside: a comment under a short record does not make it a long one.
+        (isSmallExpression (getRecordSize ctx node.Fields) short long |> genNode node) ctx
+
+    /// A single argument in parentheses, `Some(…)`, breaks after the opening parenthesis, as the argument
+    /// of an application does. A Stroustrup list or record, in parentheses or not, opens on the line of the name instead:
+    /// Some [      Some([      Some {        Some({
+    ///     a           a           A = a         A = a
+    /// ]           ])          }             })
+    /// A tuple in parentheses puts one item per line, as the arguments of a method call do. Curried arguments go on
+    /// lines of their own. Where the lines go differs after the bar of a clause, so the caller passes
+    /// `genItemsOnOwnLines` and `genClosingBracket`.
+    let genPatLongIdentBetter
+        (genItemsOnOwnLines: (Context -> Context) -> Context -> Context)
+        (genClosingBracket: SingleTextNode -> Context -> Context)
+        (node: PatLongIdentNode)
+        (ctx: Context)
+        : Context
+        =
+        let genListStroustrup (listNode: PatArrayOrListNode) : Context -> Context =
+            genSingleTextNode listNode.OpenToken
+            +> genItemsOnOwnLines (col sepNln listNode.Patterns genPat)
+            +> genClosingBracket listNode.CloseToken
+            |> genNode listNode
+
+        let genRecordStroustrup (recordNode: PatRecordNode) : Context -> Context =
+            genSingleTextNode recordNode.OpeningNode
+            +> genItemsOnOwnLines (col sepNln recordNode.Fields genNamePatPairBetter)
+            +> genClosingBracket recordNode.ClosingNode
+            |> genNode recordNode
+
+        match node.Parameters with
+        | []
+        | [ Pattern.Unit _ ] -> genPatLegacy (Pattern.LongIdent node) ctx
+        | [ Pattern.Paren parenNode ] ->
+            let genPatAfterAsInArgument (p: Pattern) (ctx: Context) : Context =
+                match p with
+                | StroustrupRecordPattern ctx recordNode ->
+                    // Some(
+                    //     trip as {
+                    //         Origin = origin
+                    //     }
+                    // )
+                    genPatRecordBetter genPatItemsOnOwnLines genPatClosingBracket recordNode ctx
+                | _ -> genPatAfterAs p ctx
+
+            let genArgument (sepAfterComma: Context -> Context) : Context -> Context =
+                match parenNode.Pattern with
+                | Pattern.As node -> genPatLeftMiddleRight genPatBetter genPatAfterAsInArgument node
+                | Pattern.Tuple tupleNode ->
+                    col
+                        sepNone
+                        tupleNode.Items
+                        (fun (item: Choice<Pattern, SingleTextNode>) ->
+                            match item with
+                            | Choice1Of2 p -> genPat p
+                            | Choice2Of2 comma -> genSingleTextNode comma +> sepAfterComma
+                        )
+                    |> genNode tupleNode
+                | p -> genPat p
+
+            let short: Context -> Context =
+                genArgument addSpaceIfSpaceAfterComma
+                +> genSingleTextNode parenNode.ClosingParen
+
+            let long (ctx: Context) : Context =
+                match parenNode with
+                | ParenPatternWithoutTrailingTrivia(StroustrupListPattern ctx listNode) ->
+                    (genListStroustrup listNode +> genSingleTextNode parenNode.ClosingParen) ctx
+                | ParenPatternWithoutTrailingTrivia(StroustrupRecordPattern ctx recordNode) ->
+                    (genRecordStroustrup recordNode +> genSingleTextNode parenNode.ClosingParen) ctx
+                | _ ->
+
+                (genItemsOnOwnLines (genArgument sepNln)
+                 +> genClosingBracket parenNode.ClosingParen)
+                    ctx
+
+            (genAccessOpt node.Accessibility
+             +> genIdentListNode node.Identifier
+             +> optSingle genTyparDecls node.TyparDecls
+             +> addSpaceBeforeParenInPattern node.Identifier
+             +> (genSingleTextNode parenNode.OpeningParen
+                 +> expressionFitsOnRestOfLine short long
+                 |> genNode parenNode)
+             |> genNode node)
+                ctx
+        // Curried arguments that do not fit go on lines of their own, one indent level in, as the arguments
+        // of an application do.
+        | parameters ->
+            let short: Context -> Context = sepSpace +> col sepSpace parameters genPat
+
+            let long (ctx: Context) : Context =
+                match parameters with
+                | [ StroustrupListPattern ctx listNode ] -> (sepSpace +> genListStroustrup listNode) ctx
+                | [ StroustrupRecordPattern ctx recordNode ] -> (sepSpace +> genRecordStroustrup recordNode) ctx
+                | _ -> genItemsOnOwnLines (col sepNln parameters genPat) ctx
+
+            (genAccessOpt node.Accessibility
+             +> genIdentListNode node.Identifier
+             +> optSingle genTyparDecls node.TyparDecls
+             +> expressionFitsOnRestOfLine short long
+             |> genNode node)
+                ctx
+
+    /// How `fsharp_experimental_better_patterns` lays out a pattern after the bar of a clause, or after the bar
+    /// of one of its alternatives.
+    let genPatInClauseBetter (p: Pattern) (ctx: Context) : Context =
+        // A pattern starts two columns right of the bar, after `| `, and its closing bracket goes back there
+        // (see `genPatClosingBracketInClause`).
+        let rec genPatAfterBar (p: Pattern) : Context -> Context =
+            match p with
+            | Pattern.NamePatPairs node ->
+                genPatNamePatPairsBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
+            | Pattern.LongIdent node ->
+                genPatLongIdentBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
+            // | a
+            //   :: rest ->
+            | Pattern.ListCons node -> genPatListCons genPatAfterBar (sepNln +> sepTwoSpaces) node
+            // | a as
+            //     someLongAlias
+            | Pattern.As node ->
+                genPatLeftMiddleRight genPatAfterBar (fun p -> indentPatInClause (genPatAfterAs p)) node
+            | Pattern.ArrayOrList node when node.Patterns.IsEmpty ->
+                // Trivia inside the brackets puts the closing one on a line of its own, as for a cramped list below.
+                atCurrentColumn (genSingleTextNode node.OpenToken +> genSingleTextNode node.CloseToken)
+                |> genNode node
+            // | [ a
+            //     b ] ->
+            // Trivia before the closing bracket still puts it on a line of its own, and then the column set here keeps
+            // it off the column of the bar:
+            // | [ a
+            //     b
+            //   // trivia
+            //   ] ->
+            | Pattern.ArrayOrList _ when ctx.Config.MultilineBracketStyle = Cramped -> atCurrentColumn (genPatLegacy p)
+            | Pattern.ArrayOrList node ->
+                let short: Context -> Context =
+                    genSingleTextNode node.OpenToken
+                    +> addSpaceIfSpaceAroundDelimiter
+                    +> col sepSemi node.Patterns genPat
+                    +> addSpaceIfSpaceAroundDelimiter
+                    +> genSingleTextNode node.CloseToken
+
+                // | [
+                //     a
+                //     b
+                //   ] ->
+                let long: Context -> Context =
+                    genSingleTextNode node.OpenToken
+                    +> genPatItemsOnOwnLinesInClause (col sepNln node.Patterns genPat)
+                    +> genPatClosingBracketInClause node.CloseToken
+
+                expressionFitsOnRestOfLine short long |> genNode node
+            // As a cramped list above:
+            // | { A = a
+            //     B = b } ->
+            | Pattern.Record _ when ctx.Config.MultilineBracketStyle = Cramped -> atCurrentColumn (genPatLegacy p)
+            // | {
+            //     A = a
+            //     B = b
+            //   } ->
+            | Pattern.Record node -> genPatRecordBetter genPatItemsOnOwnLinesInClause genPatClosingBracketInClause node
+            // | (
+            //     a
+            //   ) ->
+            | Pattern.Paren node ->
+                let short: Context -> Context =
+                    genSingleTextNode node.OpeningParen
+                    +> genPatBetter node.Pattern
+                    +> genSingleTextNode node.ClosingParen
+
+                let long: Context -> Context =
+                    genSingleTextNode node.OpeningParen
+                    +> genPatItemsOnOwnLinesInClause (genPatBetter node.Pattern)
+                    +> genPatClosingBracketInClause node.ClosingParen
+
+                expressionFitsOnRestOfLine short long |> genNode node
+            | _ -> genPatBetter p
+
+        match p with
+        | Pattern.Tuple node ->
+            // A tuple that does not fit puts one item per line, each where the first one starts, after `| `,
+            // and each laid out as a pattern there.
+            let genItems (sepAfterComma: Context -> Context) : Context -> Context =
+                col
+                    sepNone
+                    node.Items
+                    (fun (item: Choice<Pattern, SingleTextNode>) ->
+                        match item with
+                        | Choice1Of2 p -> genPatAfterBar p
+                        | Choice2Of2 comma -> genSingleTextNode comma +> sepAfterComma
+                    )
+
+            (expressionFitsOnRestOfLine (genItems addSpaceIfSpaceAfterComma) (genItems (sepNln +> sepTwoSpaces))
+             |> genNode node)
+                ctx
+        | _ -> genPatAfterBar p ctx
 
 let genReturnTypeBinding (node: BindingReturnInfoNode option) =
     match node with
