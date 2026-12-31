@@ -540,6 +540,7 @@ let sepEqFixed = !-"="
 let sepArrow = !-" -> "
 let sepArrowRev = !-" <- "
 let sepBar = !-"| "
+let sepTwoSpaces: Context -> Context = !-"  "
 
 let addSpaceIfSpaceAroundDelimiter (ctx: Context) =
     onlyIf ctx.Config.SpaceAroundDelimiter sepSpace ctx
@@ -739,16 +740,15 @@ let findTrailingTriviaNewline (events: EventList) : EventNode =
         if foundTrivia then current else null
     | _ -> null
 
-let indentSepNlnWithTriviaAwareness (ctx: Context) =
+let indentBeforeTriviaOr (fallback: Context -> Context) (ctx: Context) : Context =
     let indentAmount = ctx.Config.IndentSize
     let triviaNewline = findTrailingTriviaNewline ctx.WriterEvents
 
     if isNull triviaNewline then
-        (indent +> sepNln) ctx
+        fallback ctx
     else
 
-    // Find the start of the trivia block — walk backward from the trivia newline
-    // past trivia events to find where the block begins.
+    // Walk back from the newline to the start of the trivia block.
     let mutable start = triviaNewline
 
     while not (isNull start.Prev)
@@ -761,12 +761,60 @@ let indentSepNlnWithTriviaAwareness (ctx: Context) =
           ) do
         start <- start.Prev
 
-    // Splice IndentBy before the trivia block — the trivia's newline acts as sepNln
+    // The trivia and the line it starts both need the indent.
     ctx.WriterEvents.InsertBefore(start, IndentBy indentAmount) |> ignore
 
     { ctx with
         WriterModel = WriterModel.update ctx.Config.MaxLineLength (IndentBy indentAmount) ctx.WriterModel
     }
+
+let indentWithTriviaAwareness (ctx: Context) : Context = indentBeforeTriviaOr indent ctx
+
+let indentSepNlnWithTriviaAwareness (ctx: Context) : Context =
+    indentBeforeTriviaOr (indent +> sepNln) ctx
+
+let atIndentAfterNewline (ctx: Context) : Context =
+    let m: WriterModel = ctx.WriterModel
+    let indentAfterNewline: int = max m.Indent m.AtColumn
+
+    if m.Column = indentAfterNewline && m.Indent = indentAfterNewline then
+        ctx
+    else
+
+    { ctx with
+        WriterModel =
+            { m with
+                Indent = indentAfterNewline
+                Column = indentAfterNewline
+            }
+    }
+
+/// Take out a newline that trivia wrote and write `newline` at the end of the events instead, so the line after
+/// the trivia starts at the indentation of this moment.
+let replaceTriviaNewline (newline: WriterEvent) (triviaNewline: EventNode) (ctx: Context) : Context =
+    ctx.WriterEvents.Remove(triviaNewline)
+    ctx.WriterEvents.Append(newline) |> ignore
+    atIndentAfterNewline ctx
+
+/// How to start a new line after what `ctx` ends with. When trivia already ended the line, its newline is replaced
+/// by an ordinary one, which `leadingExpressionIsMultiline` counts. The events that open a scope hide the newline
+/// of the trivia, so ask before opening one.
+let newLineAfter (ctx: Context) : Context -> Context =
+    let triviaNewline: EventNode =
+        if not (lastWriteEventIsNewline ctx) then
+            null
+        else
+            findTrailingTriviaNewline ctx.WriterEvents
+
+    if isNull triviaNewline then
+        sepNlnUnlessLastEventIsNewline
+    else
+        replaceTriviaNewline WriteLine triviaNewline
+
+let sepNlnWithTriviaAwareness (ctx: Context) : Context = newLineAfter ctx ctx
+
+let onNewLineAtColumn (column: int) (f: Context -> Context) (ctx: Context) : Context =
+    atIndentLevel false column (newLineAfter ctx +> f) ctx
 
 let unindentWithTriviaAwareness (ctx: Context) =
     let unindentAmount = ctx.Config.IndentSize
@@ -782,23 +830,8 @@ let unindentWithTriviaAwareness (ctx: Context) =
     // undone before the next line is written. See https://github.com/fsprojects/fantomas/issues/3481.
     // Move the newline past the unwinding events instead, with the UnIndentBy right before it, so the
     // line after the trivia starts at the unindented column.
-    ctx.WriterEvents.Remove(triviaNewline)
-    ctx.WriterEvents.Append(UnIndentBy unindentAmount) |> ignore
-    ctx.WriterEvents.Append(WriteLineBecauseOfTrivia) |> ignore
-
-    // The model already counted the newline at its old position; only the column it lands on changes.
-    let m: WriterModel =
-        WriterModel.update ctx.Config.MaxLineLength (UnIndentBy unindentAmount) ctx.WriterModel
-
-    let indentAfterNewline: int = max m.Indent m.AtColumn
-
-    { ctx with
-        WriterModel =
-            { m with
-                Indent = indentAfterNewline
-                Column = indentAfterNewline
-            }
-    }
+    writerEvent (UnIndentBy unindentAmount) ctx
+    |> replaceTriviaNewline WriteLineBecauseOfTrivia triviaNewline
 
 let indentSepNlnUnindent f =
     indentSepNlnWithTriviaAwareness +> f +> unindentWithTriviaAwareness
@@ -829,46 +862,39 @@ let sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
 let sepSpaceOrDoubleIndentAndNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout DoubleIndentAndUnindent true expr ctx
 
-let isStroustrupStyleExpr (config: FormatConfig) (e: Expr) =
-    let isStroustrupEnabled = config.MultilineBracketStyle = Stroustrup
+let isStroustrupStyleExpr (config: FormatConfig) (e: Expr) : bool =
+    let isStroustrupKind: bool =
+        match e with
+        | Expr.Record _
+        | Expr.AnonStructRecord _
+        | Expr.ObjExpr _
+        | Expr.ArrayOrList _ -> config.IsStroustrupStyle
+        | Expr.NamedComputation _ -> not config.NewlineBeforeMultilineComputationExpression
+        | _ -> false
 
-    match e with
-    | Expr.Record _
-    | Expr.AnonStructRecord _
-    | Expr.ObjExpr _
-    | Expr.ArrayOrList _ -> isStroustrupEnabled
-    | Expr.NamedComputation _ -> not config.NewlineBeforeMultilineComputationExpression
-    | _ -> false
+    isStroustrupKind && not (Expr.Node e).HasContentBefore
 
-let isStroustrupStyleType (config: FormatConfig) (t: Type) =
-    let isStroustrupEnabled = config.MultilineBracketStyle = Stroustrup
-
+let isStroustrupStyleType (config: FormatConfig) (t: Type) : bool =
     match t with
-    | Type.AnonRecord _ when isStroustrupEnabled -> true
+    | Type.AnonRecord node -> config.IsStroustrupStyle && not node.HasContentBefore
     | _ -> false
 
-let canSafelyUseStroustrup (node: Node) (ctx: Context) =
-    not node.HasContentBefore && not (hasWriteBeforeNewlineContent ctx)
-
-let sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup isStroustrup f (node: Node) (ctx: Context) =
-    if isStroustrup && canSafelyUseStroustrup node ctx then
+let sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
+    (isStroustrup: bool)
+    (f: Context -> Context)
+    (ctx: Context)
+    : Context
+    =
+    if isStroustrup && not (hasWriteBeforeNewlineContent ctx) then
         (sepSpace +> f) ctx
     else
         sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidth f ctx
 
 let sepSpaceOrIndentAndNlnIfExpressionExceedsPageWidthUnlessStroustrup f (expr: Expr) (ctx: Context) =
-    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
-        (isStroustrupStyleExpr ctx.Config expr)
-        (f expr)
-        (Expr.Node expr)
-        ctx
+    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup (isStroustrupStyleExpr ctx.Config expr) (f expr) ctx
 
 let sepSpaceOrIndentAndNlnIfTypeExceedsPageWidthUnlessStroustrup f (t: Type) (ctx: Context) =
-    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup
-        (isStroustrupStyleType ctx.Config t)
-        (f t)
-        (Type.Node t)
-        ctx
+    sepSpaceOrIndentAndNlnIfExceedsPageWidthUnlessStroustrup (isStroustrupStyleType ctx.Config t) (f t) ctx
 
 let autoNlnIfExpressionExceedsPageWidth expr (ctx: Context) =
     expressionExceedsPageWidthWithLayout NewlineOnly false expr ctx
@@ -1027,7 +1053,7 @@ let indentSepNlnUnindentUnlessStroustrup f (e: Expr) (ctx: Context) =
             | _ -> true
 
         isStroustrupStyleExpr ctx.Config e
-        && canSafelyUseStroustrup (Expr.Node e) ctx
+        && not (hasWriteBeforeNewlineContent ctx)
         && isArrayOrListWithHashDirectiveBeforeClosingBracket ()
         && namedComputationNameFitsOnOneLine ()
 
@@ -1038,7 +1064,7 @@ let indentSepNlnUnindentUnlessStroustrup f (e: Expr) (ctx: Context) =
 
 let autoIndentAndNlnTypeUnlessStroustrup f (t: Type) (ctx: Context) =
     let shouldUseStroustrup =
-        isStroustrupStyleType ctx.Config t && canSafelyUseStroustrup (Type.Node t) ctx
+        isStroustrupStyleType ctx.Config t && not (hasWriteBeforeNewlineContent ctx)
 
     if shouldUseStroustrup then
         f t ctx
@@ -1047,7 +1073,7 @@ let autoIndentAndNlnTypeUnlessStroustrup f (t: Type) (ctx: Context) =
 
 let autoIndentAndNlnIfExpressionExceedsPageWidthUnlessStroustrup f (e: Expr) (ctx: Context) =
     let isStroustrup =
-        isStroustrupStyleExpr ctx.Config e && canSafelyUseStroustrup (Expr.Node e) ctx
+        isStroustrupStyleExpr ctx.Config e && not (hasWriteBeforeNewlineContent ctx)
 
     if isStroustrup then
         f e ctx

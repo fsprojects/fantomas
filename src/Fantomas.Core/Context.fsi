@@ -139,6 +139,13 @@ val indentWithoutBody: f: (Context -> Context) -> ctx: Context -> Context
 /// every column stays a multiple of the indent size and nothing under `f` is rebased.
 val indentPast: column: int -> f: (Context -> Context) -> ctx: Context -> Context
 
+/// Indent before any trailing trivia that ended the line, without adding a newline.
+val indentWithTriviaAwareness: ctx: Context -> Context
+
+/// After moving a newline or its indent, set both the indentation and the current column
+/// to the greater of `Indent` and `AtColumn`. The model has already counted the newline.
+val atIndentAfterNewline: ctx: Context -> Context
+
 /// Indent and open a new line, taking trailing trivia into account.
 /// When the emitted content ends with a comment, the indent is spliced in ahead of that comment
 /// so it sits at the indented level, and the newline the comment already wrote is reused instead
@@ -166,6 +173,8 @@ val sepEqFixed: (Context -> Context)
 val sepArrow: (Context -> Context)
 val sepArrowRev: (Context -> Context)
 val sepBar: (Context -> Context)
+/// Two spaces, as wide as `sepBar`: from the column of a bar to where the pattern after it starts.
+val sepTwoSpaces: (Context -> Context)
 val addSpaceIfSpaceAroundDelimiter: ctx: Context -> Context
 val addSpaceIfSpaceAfterComma: ctx: Context -> Context
 /// opening token of list
@@ -288,6 +297,14 @@ val getRecordSize: ctx: Context -> fields: 'a list -> Size
 /// Use this rather than `unindent` after an expression that may carry trailing trivia.
 val unindentWithTriviaAwareness: ctx: Context -> Context
 
+/// A newline, unless trivia already ended the line. Then the line after that trivia starts at the current
+/// indentation, instead of at the one the trivia was written with.
+val sepNlnWithTriviaAwareness: ctx: Context -> Context
+
+/// Write `f` on a new line that starts at `column`, as do the lines `f` begins. Trivia that already ended the
+/// line is handled as in `sepNlnWithTriviaAwareness`.
+val onNewLineAtColumn: column: int -> f: (Context -> Context) -> ctx: Context -> Context
+
 /// Describes how an expression should be laid out when it doesn't fit on a single line.
 /// Used by expressionExceedsPageWidthWithLayout to centralize indentation and unindentation logic.
 [<Struct>]
@@ -382,12 +399,16 @@ val autoIndentAndNlnWhenWriteBeforeNewlineNotEmpty: f: (Context -> Context) -> c
 // Stroustrup-specific
 // =============================================================================
 
+/// Does the bracket of `e` open on the line of what precedes it, as in `fun x -> {`? The kind of
+/// expression and the settings decide, unless a comment, directive or blank line above the bracket
+/// puts it on a line of its own.
+///
+/// A line comment behind what precedes it, `fun x -> // comment`, takes the rest of that line too. It
+/// is not part of `e`: right before writing the bracket, ask `hasWriteBeforeNewlineContent` as well.
 val isStroustrupStyleExpr: config: FormatConfig -> e: Expr -> bool
-val isStroustrupStyleType: config: FormatConfig -> t: Type -> bool
 
-/// A bracket can only open on the line of what precedes it when nothing else wants that line first,
-/// which a comment in front of the node does.
-val canSafelyUseStroustrup: node: Node -> ctx: Context -> bool
+/// `isStroustrupStyleExpr` for a type, as in `type T = {|`.
+val isStroustrupStyleType: config: FormatConfig -> t: Type -> bool
 
 val ifAlignOrStroustrupBrackets: f: (Context -> Context) -> g: (Context -> Context) -> (Context -> Context)
 
