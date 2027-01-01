@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The closing `)` of a dotted call, or the closing `}` of a Stroustrup record copy, is indented too far when a comment is the last thing inside it. [#3564](https://github.com/fsprojects/fantomas/issues/3564)
+
 ## [8.1.8] - 2026-12-30
 
 ### Fixed
